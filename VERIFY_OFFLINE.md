@@ -32,7 +32,7 @@ The starter does not enable WebRTC by default. If the application copies `compon
 
 `connect-src 'none'` remains expected. The direct WebRTC DataChannel is intentional peer-to-peer application traffic, not a hidden runtime dependency.
 
-## v1.0.0 release checks
+## Release checks
 
 1. Open `dist/index.html` directly using `file://` in a supported Chrome or Edge browser.
 2. Keep DevTools Network open while inspecting, extracting, converting, previewing, and saving. No runtime external request should appear.
@@ -41,4 +41,6 @@ The starter does not enable WebRTC by default. If the application copies `compon
 5. Repeat with `dist/index.self-extract.html` and verify the restored app behaves the same way.
 6. Confirm `video-audio-extractor.html` is byte-identical to `dist/index.html`.
 7. On desktop, finish one extraction and use “Change settings and extract again”; confirm the Format section is scrolled into view and focused.
-8. Confirm the visible app version is v1.0.0 and Help contains no release-candidate wording.
+8. Compare the version in the header and Help with `app.config.json`.
+9. With a multi-track video, listen to two tracks at the same position while offline.
+10. Save a short range as WAV, MP3 and M4A. For each download, compare its filename and audible range with the completed Result.

@@ -1,5 +1,15 @@
 # Video Audio Extractor regression checklist
 
+## v1.2.0 track comparison and edited exports
+
+- [x] Compare 440 Hz Opus and 880 Hz FLAC tracks at 2.5 seconds in Chrome. Verify the decoded pitch, MP3 playback fallback, independent extraction selection, rapid cancellation, source replacement and release of old preview URLs on both standalone builds.
+- [x] Check the capacity notice with 18-minute and 32-minute stereo 48 kHz videos at desktop and phone widths. Extract the complete 32-minute track when its PCM estimate exceeds the editing limit.
+- [x] Enable editing from stream copy, MP3 and M4A. The format and capacity unit tests cover temporary WAV selection, restoration, resizing, bitrate estimates and invalid intervals.
+- [x] Download and decode trimmed WAV, MP3 and M4A with the embedded encoder and Chrome. The browser checks cover fractional duration, bitrate, MP3 mono output and the captured filename and interval. The codec tests also cover PCM identity and AAC priming.
+- [x] Change the filename and settings after a successful export. Exercise language changes, cancellation and failed retries in the result and filename test suites.
+- [x] Open the readable and self-extract HTML under `file://` and check Japanese and English layouts and external runtime requests in Chrome.
+- [ ] Repeat track comparison and edited downloads on physical iOS and Android devices.
+
 ## v1.1.0 release-candidate deep review (2026-11-21)
 
 Automated checks:

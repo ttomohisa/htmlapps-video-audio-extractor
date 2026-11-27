@@ -10,7 +10,7 @@ The user-provided formal specification dated 2026-09-29 is authoritative. Browse
 - **Repository:** `ttomohisa/htmlapps-video-audio-extractor`
 - **Development version:** `0.1.0`
 - **First stable release:** `1.0.0`
-- **Current version:** `1.1.0`
+- **Current version:** `1.2.0`
 - **Base template:** htmlapps-template v1.3.0 or newer current template at development start
 - **FFmpeg base:** `ttomohisa/htmlapps-ffmpeg-wasm-builder`
 - **Builder profile:** `video-audio-extractor`
@@ -23,11 +23,16 @@ Extract audio contained in a video file entirely in the browser. The primary tas
 1. extract one selected audio stream without decoding/re-encoding when a tested safe container mapping exists;
 2. convert one selected audio stream to MP3, M4A/AAC, or WAV.
 
-The app is not a video editor. From v1.1.0 onward it supports optional time-range extraction and volume/peak normalization with a WAV-only PCM editing path. The main flow is: choose video → choose audio track when needed → choose save method and optional edits → create → preview when supported → save.
+Choose a video, compare tracks if needed, select a save method and optional edits, then extract and save one track. Time-range extraction, gain and peak normalization operate on local PCM samples. Edited audio can be saved as WAV, MP3 or M4A.
 
 Primary users include people extracting audio from phone videos, meetings, lectures, interviews, podcast/source material, multi-audio MP4/MOV/MKV files, and videos whose picture cannot be played natively by the browser.
 
 Codec expertise is not assumed.
+
+## v1.2.0 — Comparing audio tracks
+
+- For multi-track input, each track has a **Listen / 試聴** action separate from selection for extraction. Start a preview on demand. Use one player and carry its playback position when switching tracks so the listener can compare the same passage.
+- Prepare the track locally using an available copy or conversion path. Limit temporary preview data, cancel obsolete preparation, stop previous playback and release its Blob URL. An unavailable preview leaves ordinary track selection and extraction usable.
 
 ## v1.1.0 — Compact introductory spacing, file picker and Help
 
@@ -44,14 +49,14 @@ Codec expertise is not assumed.
 - Prevent concurrent extraction and preview preparation. If preview loading fails or is canceled, manual time entry remains available.
 - Process files in the browser with no additional network use. Real iPhone/Android and long recordings still require device validation.
 
-## v1.1.0 — WAV-based time-range and volume editing
+## Time-range and volume editing (v1.2.0)
 
 - The Format step allows an optional Start/End time (`seconds`, `m:ss`, `h:mm:ss`, with fractional seconds) and a gain preset (-12 / -6 / +3 / +6 dB) or **peak normalization to -1 dBFS**. Initially prefill End from the selected audio track's duration, falling back to the container duration when needed. Refresh the default from the actual decoded WAV length only while End remains untouched; preserve manually edited/dragged values. A blank End still means the end of the track. Validate before starting and keep an error near the fields for invalid or unknown duration.
-- With either edit enabled, select WAV output and disable stream-copy and other lossy output choices. Do not silently describe the operation as no re-encoding. Switching edits off leaves ordinary stream copy and M4A/MP3/WAV conversion available.
-- The pinned Builder runner has no packet seek, audio filters or direct trimming options. Therefore the first (and only) FFmpeg pass converts the full selected audio track to PCM16 WAV using the current WORKERFS-mounted source; JavaScript then parses WAV chunks, slices precise PCM frames, applies fixed dB gain with int16 saturation or performs a two-pass peak scan targeting -1 dBFS, and builds a new WAV header. No CDN or remote API is involved.
-- Safety limit for this editing path: audio track duration must be known, channel count 1 or 2, sample rate known; estimated temporary PCM size must fit 128 MiB on mobile ≤560px or 256 MiB on desktop. The entire original selected track is decoded even when requesting a small range, which can make long recordings unavailable for edits. This restriction does not apply to the existing no-edit extraction/convert paths.
+- When either edit is enabled, disable stream copy. When starting from stream copy, default to WAV. Keep a selected conversion format and offer PCM16 WAV, MP3 or AAC/M4A as supported. Use the selected AAC/MP3 bitrate and MP3 channel setting.
+- Decode the full selected track from its WORKERFS-mounted source to PCM16 WAV, or reuse the decoded waveform audio for that source and track. Slice the requested PCM frames. Apply the selected fixed gain with int16 saturation or a two-pass peak scan targeting -1 dBFS. Save the resulting WAV directly, or pass it through the embedded encoder for the selected compressed format. For compressed exports, the app wraps edited samples in verbatim FLAC subframes inside Ogg. This gives the pinned runner a supported, lossless input for its AAC and MP3 encoders.
+- Before edits are selected, evaluate support for WAV decoding, the track duration, channel count, sample rate and estimated full-track PCM size. Require a known duration and rate, mono or stereo, and temporary PCM that fits 128 MiB at widths up to 560 px or 256 MiB at wider widths. When the track is ineligible, explain why near the edit controls and keep whole-track extraction and conversion usable.
 - Peak normalization is **not** perceived-loudness/LUFS normalization or noise reduction. Fixed positive gain can clip; normalized output may amplify background noise. Empty/silent data must not divide by zero. A range must be nonempty, within the known source duration, and must not produce an output larger than the configured limit.
-- Snapshot edit settings before asynchronous processing; disable them during preparation/processing. Cancellation must abort both FFmpeg decoding and asynchronous chunked sample editing, leaving existing completed audio intact if a retry is cancelled/failed.
+- Capture edit and encoding settings before processing and lock them until completion. Support cancellation during decoding, sample editing and final encoding. If a retry is cancelled or fails, retain the previous completed audio.
 - Keep the editable output filename, localized Help/controls, PC/mobile format flow and accessible form labels; translate dynamic errors after switching languages.
 
 ## 3. Core user flow and states
@@ -158,7 +163,7 @@ The basename belongs to the next extraction. Choosing a source video automatical
 
 Remove only the source filename's final extension when deriving the default. Keep internal dots in both source-derived and user-entered basenames (`lecture.part1.mov` → `lecture.part1-audio.m4a`). Repeated blur, extraction and save must not remove further segments. Sanitize path separators, Windows-invalid characters, control characters, trailing spaces/dots, and reserved device names even before a dot (`CON.v2` → `CON-file.v2`). Keep the existing 110 UTF-16 code-unit basename limit without splitting a surrogate pair; source defaults reserve six characters for `-audio`. Empty/all-dot input falls back to `audio`. The format-owned extension is separate from the editable basename, including when the user types a dot suffix.
 
-A completed result retains the filename captured when it was created and its Blob URL. Editing the next-run field does not rename that result; a successful new extraction captures the new name. Failed or cancelled retries preserve the previous result.
+A completed result displays its captured download filename, including the format extension, and the source interval used to create it. Show the whole track for a full or volume-only extraction. For a selected range, show its start and end on the source timeline and a duration with enough fractional precision to distinguish short clips. Keep this information with the result and its Blob URL when settings change or a retry fails or is cancelled.
 
 Success state includes format, duration, size, preview if the browser can play the generated audio, and an explicit save action such as `M4Aを保存 / Save M4A`. Do not use a context-free `保存 / Save` button.
 
@@ -252,7 +257,7 @@ Output may be generated in MEMFS for v1.0, so output size remains constrained by
 
 Before stable release, stream-copy a multi-GB video in desktop Chrome/Edge and verify no full-input JS/WASM duplication, responsive UI, cancellation, output Blob/save and memory release.
 
-For re-encoded output, estimate size approximately from bitrate × duration. For stream copy, use source audio bitrate × duration when available. Always label estimates as approximate.
+For MP3 and M4A, estimate output size from the selected bitrate and output duration. For PCM16 WAV, use sample rate, channel count and two bytes per sample. A valid selected interval supplies the duration for an edited export. For stream copy, use the source audio bitrate and duration when available. Label estimates as approximate.
 
 Display the currently selected encoding method (e.g. `PCM 16bit`) and the approximate size (e.g. `目安 1.3 MB`) together in a horizontally arranged facts row immediately before/above the Extract audio action, on both desktop and mobile. The output filename remains in a separate full-width field; do not align the estimate beside that input or separate the two facts across the width. Keep both fact IDs and dynamic formatting intact, including when one is unavailable. Prefer one line, with graceful wrapping only on constrained widths; maintain an accessible localized group label and the existing 8px spacing scale.
 
@@ -514,7 +519,7 @@ Prefer reliable completion of one task over adding features.
 
 - Rendering a completed result again (including on language changes or save) must not reset the audio element's current source or playback position. Unsupported-preview guidance remains visible and localized after a language change.
 - Source inspection errors and retry/cancel messages must be derived from translation keys so a language change updates visible dynamic errors without reloading media.
-- Output duration and size estimates favor the selected audio track's positive duration over the whole video duration. Where playback metadata becomes available, update the displayed result duration with that measured value. Keep the fallback for browsers unable to decode the output for preview.
+- For full-track output, duration and size estimates favor the selected audio track's positive duration over the whole video duration. Use playback metadata to refine the full-track result duration when available. For a selected range, retain the source interval and edited clip duration captured at export.
 - Capture the output basename, encoding bitrate and channel choice at extraction start, before asynchronous runtime preparation. Track selection, format, bitrate, channel options and output basename remain unavailable for editing during preparation and processing, including on language rerenders. Source replacement and cancellation remain supported.
 - Preserve completed results and their captured filenames on failed/cancelled retries.
 

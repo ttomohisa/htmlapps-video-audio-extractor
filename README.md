@@ -9,7 +9,7 @@
 
 A privacy-focused, single-HTML Browser Kitty app for extracting one audio track from a video without uploading the selected media to a server. Supported audio can be saved unchanged, or converted locally to M4A, MP3, or WAV.
 
-Current app version: **v1.1.0**.
+This version is **v1.2.0**.
 
 ## 🚀 Live demo
 
@@ -25,9 +25,9 @@ GitHub Pages delivers the initial HTML. After it loads, video inspection, audio 
 
 - **Extract without re-encoding when supported** — AAC → M4A, ALAC → M4A, MP3 → MP3, Opus → OPUS, Vorbis → OGG, and FLAC → FLAC use verified stream-copy paths.
 - **Convert to common audio formats** — Convert to M4A/AAC, MP3 with LAME 4.0, or uncompressed PCM16 WAV.
-- **Choose the audio track you need** — Multi-audio files expose language, title, and default-track metadata when available.
-- **Extract only a time range** — Show the waveform to play and choose start/end using draggable handles, playhead markers or manual time fields. Edited output is WAV.
-- **Adjust or normalize volume** — Choose -12, -6, +3 or +6 dB, or peak-normalize to -1 dBFS. Edited output is currently WAV; this is peak normalization, not LUFS loudness matching.
+- **Compare audio tracks** — Listen at the same point in different tracks before choosing one. Language, title and default-track labels are shown when available.
+- **Extract a time range** — Set the start and end on a waveform or enter times directly, then save as M4A, MP3 or WAV.
+- **Adjust volume** — Choose -12, -6, +3 or +6 dB, or normalize the highest peak to -1 dBFS.
 - **Avoid an initial full-file JavaScript copy** — The original `File` / `Blob` is mounted through WORKERFS instead of being read in full with `File.arrayBuffer()`.
 - **Use one HTML file** — FFmpeg JavaScript, WebAssembly, the browser runtime, and the app UI are embedded in the standalone build.
 - **Work offline after obtaining the HTML** — The standalone file can be opened directly with `file://` in supported browsers.
@@ -64,23 +64,25 @@ This wrapper restores the normal standalone HTML locally with `DecompressionStre
 ## Usage
 
 1. Add a video with the file picker or drag and drop.
-2. Wait for local inspection to finish. If multiple audio tracks are present, choose the track you want.
+2. If the video has multiple audio tracks, choose **Listen** beside a track in the Audio step. Seek in the player, then choose **Listen** on another track to compare the same position. Select the track you want to extract separately.
 3. Choose the output method.
 4. For M4A or MP3, choose the available bitrate. MP3 also offers mono or stereo output.
-5. Choose **Set a time range** to prepare the waveform automatically. Play the audio, tap/click to seek, mark start and end at the playhead, or drag the handles. End initially contains the track's end time; you can edit either time manually. To change volume, select a dB adjustment or **Normalize peak to -1 dBFS**. Either edit switches the result to WAV only.
+5. To extract a clip, choose **Set a time range**. Drag the waveform handles, mark the start and end during playback, or type the times. To change volume, select a dB adjustment or **Normalize peak to -1 dBFS**. If you started with **Keep original quality**, the first edit selects WAV. You can then choose MP3 or M4A.
 6. The output filename is filled automatically from the selected video. Edit it if needed, then select **Extract audio**.
-7. Preview the result when the browser supports the generated audio format, then save it.
+7. In Result, check the exact download filename, source range and duration. Preview the audio if your browser supports it, then save the file.
 8. Use **Change settings and extract again** to return to the Format section without replacing the source video.
 
-The filename field applies to the next extraction. Internal dots are preserved (`lecture.part1.mov` → `lecture.part1-audio.m4a`), and the output format adds the extension automatically. A completed result keeps its captured filename when you edit this field. Track, format, encoding settings and output filename cannot be edited during extraction; the settings and filename are captured when extraction starts. Changing language or saving does not restart audio preview. The result uses the selected track's duration when available, and updates to the output's actual duration when browser playback metadata is available.
+The filename field applies to the next extraction. For example, `lecture.part1.mov` becomes `lecture.part1-audio.m4a` when saved as M4A. The completed file keeps its name and source range when you change the settings for another extraction. A volume-only edit covers the full track. For a clip, the result shows its source start and end times and preserves fractional seconds in its duration.
 
 If you open a new video while a completed result has not been saved, the app asks before replacing it.
 
 ## Advanced time and volume editing
 
-Time-range and volume editing first decode the selected audio stream into temporary PCM16 WAV using the embedded FFmpeg WASM core. Selecting a time range automatically prepares the waveform using this decoded audio for local playback and seeking; exporting the edited selection reuses the data without a second decode. If waveform loading is unavailable, the time fields remain usable. The browser then cuts the requested PCM samples and applies a fixed gain or peak normalization; only the modified WAV is saved. The source video is still read with WORKERFS, but **the complete decoded audio is temporarily held in memory**. This is why editing is limited to input audio with one or two channels, a known duration and a predicted temporary WAV size up to **128 MiB on smartphones** or **256 MiB on desktops**. Longer recordings may exceed these limits even when only a short segment is requested. Without edits, normal stream-copy and M4A/MP3/WAV conversion do not have this extra PCM-memory limit.
+The app decodes the entire selected track to temporary PCM16 audio, even for a short clip. Time and volume edits require a supported mono or stereo track with a known duration and sample rate. The temporary audio must fit **128 MiB at screen widths up to 560 px** or **256 MiB at wider widths**. If the track exceeds the limit, the Format step explains why editing is unavailable. You can still extract or convert the full track.
 
-Start/end accept seconds, `m:ss`, or `h:mm:ss` (optional milliseconds). End is prefilled from the selected track's duration and updated with the decoded WAV length if unchanged. Users may change the time; leaving End empty also includes the remainder of the track. The requested range must be within the detected track duration. Fixed gains can clip loud peaks. Peak normalization scales the highest absolute sample toward -1 dBFS, but does not balance perceived loudness or eliminate background noise. The editing path always produces **WAV**; M4A/MP3 are unavailable while edits are selected. The temporary PCM data is not stored on a server or uploaded.
+Start and End accept seconds, `m:ss` or `h:mm:ss`, including fractional seconds. End defaults to the end of the track. You can leave it blank to include the rest of the track. If the waveform cannot load, you can still enter times manually. Positive gain can clip loud peaks. Peak normalization scales all samples by the same factor and can also raise background noise.
+
+The app uses the prepared waveform audio for editing when available. WAV saves the edited PCM samples directly. For MP3 or M4A, the app encodes those samples locally at the bitrate you choose. The size estimate uses the selected range and output format.
 
 ## Supported outputs
 
@@ -169,7 +171,7 @@ Do not edit generated HTML directly. Edit `src/index.template.html` and rebuild.
 
 ### Refresh the pinned FFmpeg Release core
 
-The v1.0.0 production build is pinned to:
+The production build uses the following pinned FFmpeg core.
 
 ```text
 Builder tag: v1.10.0
@@ -206,6 +208,7 @@ The GitHub Pages version needs the initial HTML request to load the app. After t
 - The normal file picker is intended for video input. Selecting an audio-only file is rejected because this tool is specifically for extracting audio from video.
 - AC-3 / E-AC-3 are not exposed as unchanged outputs because dedicated compatibility cases are not part of the verified profile matrix.
 - Very large or long videos can still be limited by browser/WASM memory, output size, device performance, and available storage even though WORKERFS avoids an initial full-file JavaScript copy.
+- Comparing tracks prepares the chosen track locally on demand. Long tracks can take time, and a large or unsupported track may be unavailable for listening. You can still select it for extraction.
 - Preview availability depends on whether the browser can play the generated audio format. Saving can still work when inline preview is unavailable.
 - Processing is single-threaded and does not require `SharedArrayBuffer` or cross-origin isolation.
 

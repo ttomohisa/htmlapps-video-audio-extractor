@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0] - 2026-11-27
+
+- Compare audio tracks locally at the same playback position before extracting one.
+- Save a trimmed, volume-adjusted or peak-normalized track as PCM16 WAV, MP3 or AAC/M4A. MP3 and M4A use the selected bitrate, and MP3 also uses the selected channel setting.
+- Show why time and volume editing are unavailable before the user chooses an edit. Whole-track extraction remains available when the decoded audio would exceed the editing limit.
+- Show the exact download filename, source range and fractional clip duration in Result. These details stay with the completed file when settings change for the next extraction.
+
 ## [1.1.0] - 2026-11-21
 
 ### Release-candidate regression review

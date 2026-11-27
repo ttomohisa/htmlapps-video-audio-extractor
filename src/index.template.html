@@ -51,6 +51,11 @@
     .drop-zone .drop-icon svg{width:40px;height:40px;margin:0}
     .source-card{padding:8px 0 8px 16px;border:0;border-left:3px solid var(--accent);border-radius:0;background:transparent}
     .track-list{gap:0}
+    .audition-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+    .audition-row .track-option{min-width:0;border-bottom:0}
+    .audition-row .track-name{overflow-wrap:anywhere}
+    #trackAuditionPlayer audio{width:100%;margin:8px 0}
+    #trackAuditionStatus:not(:empty){margin:8px 0;color:var(--muted);font-size:13px}
     .track-option{padding:16px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
     .track-option.selected{border-color:var(--line);background:color-mix(in srgb,var(--accent-soft) 36%,var(--surface));box-shadow:inset 2px 0 var(--accent)}
     .track-badges .badge{border-color:transparent;border-radius:5px;background:var(--surface-muted)}
@@ -69,6 +74,10 @@
     .result-grid{gap:0;margin-bottom:16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
     .result-stat{padding:8px 16px;border-right:1px solid var(--line);border-radius:0;background:transparent}
     .result-stat:last-child{border-right:0}
+    .result-file-details{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:8px 0}
+    .result-file-details dt{color:var(--muted);font-size:12px}
+    .result-file-details dd{margin:0;overflow-wrap:anywhere;font-size:13px;font-weight:650}
+    #resultDuration{overflow-wrap:anywhere}
     @media(max-width:760px){
       .format-options{grid-template-columns:1fr}
       .format-choice:nth-child(odd){border-right:0}
@@ -121,7 +130,7 @@
   </style>
 </head>
 <body>
-  <header class="app-header"><div class="header-inner"><div class="brand"><div class="brand-mark" aria-hidden="true"><img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt=""></div><div class="brand-copy"><p class="brand-name"><span id="brandName">Video Audio Extractor</span><span class="version-badge" id="versionBadge">v1.1.0</span></p><p class="brand-meta" data-i18n="brandMeta">動画の音声を取り出す・変換する</p></div></div><div class="header-actions"><button class="language-button" id="languageButton" type="button" title="英語に切り替え" aria-label="英語に切り替え">EN</button><button class="header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button></div></div></header>
+  <header class="app-header"><div class="header-inner"><div class="brand"><div class="brand-mark" aria-hidden="true"><img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt=""></div><div class="brand-copy"><p class="brand-name"><span id="brandName">Video Audio Extractor</span><span class="version-badge" id="versionBadge">v1.2.0</span></p><p class="brand-meta" data-i18n="brandMeta">動画の音声を取り出す・変換する</p></div></div><div class="header-actions"><button class="language-button" id="languageButton" type="button" title="英語に切り替え" aria-label="英語に切り替え">EN</button><button class="header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg></button></div></div></header>
 
   <main class="main">
     <h1 class="sr-only" data-i18n="introTitle">動画から音声を取り出す</h1><section class="page-intro"><div><p data-i18n="lead">動画に入っている音声を、そのまま取り出すかM4A / MP3 / WAVへ変換して保存します。</p></div><div class="local-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.8 8 7 10 4.2-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-5"/></svg><span data-i18n="localBadge">完全ローカル処理</span></div></section>
@@ -136,7 +145,7 @@
         <div class="notice error" id="sourceError" role="alert" aria-live="assertive" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><div class="notice-body"><span id="sourceErrorText"></span><details class="diagnostic-details" id="sourceErrorDetails" hidden><summary data-i18n="diagnosticTitle">詳細情報</summary><pre id="sourceErrorDiagnostic"></pre></details></div></div>
       </div></section>
 
-      <section class="panel" id="audioPanel" data-mobile-page="audio" aria-disabled="true" aria-labelledby="audioTitle"><div class="panel-head"><div class="step-title"><span class="step-number">2</span><div><h2 id="audioTitle" tabindex="-1" data-i18n="audioTitle">音声</h2><p data-i18n="audioBody">音声が複数ある場合だけ、取り出すトラックを選びます。</p></div></div></div><div class="panel-body"><div class="track-list" id="trackList" role="radiogroup" aria-labelledby="audioTitle"></div><div class="notice info" id="singleTrackNote" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg><span data-i18n="singleTrack">音声トラックは1つです。この音声を取り出します。</span></div><div class="audio-summary" id="audioSummary"></div></div></section>
+      <section class="panel" id="audioPanel" data-mobile-page="audio" aria-disabled="true" aria-labelledby="audioTitle"><div class="panel-head"><div class="step-title"><span class="step-number">2</span><div><h2 id="audioTitle" tabindex="-1" data-i18n="audioTitle">音声</h2><p data-i18n="audioBody">音声が複数ある場合だけ、取り出すトラックを選びます。</p></div></div></div><div class="panel-body"><div class="track-list" id="trackList" role="group" aria-labelledby="audioTitle"></div><div id="trackAuditionStatus" role="status"></div><div id="trackAuditionPlayer"></div><div class="notice info" id="singleTrackNote" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg><span data-i18n="singleTrack">音声トラックは1つです。この音声を取り出します。</span></div><div class="audio-summary" id="audioSummary"></div></div></section>
 
       <section class="panel" id="formatPanel" data-mobile-page="format" aria-disabled="true" aria-labelledby="formatTitle"><div class="panel-head"><div class="step-title"><span class="step-number">3</span><div><h2 id="formatTitle" tabindex="-1" data-i18n="formatTitle">形式</h2><p data-i18n="formatBody">保存方法を選びます。元の音質のまま取り出すほか、M4A / MP3 / WAVへ変換できます。</p></div></div></div><div class="panel-body">
         <div class="format-options" id="formatOptions" role="radiogroup" aria-labelledby="formatTitle">
@@ -152,7 +161,8 @@
         <div class="notice warning" id="copyUnsupported" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 3 2.8 19h18.4z"/><path d="M12 9v4m0 3h.01"/></svg><span id="copyUnsupportedText"></span></div>
         <div class="edit-settings" id="editSettings">
           <div class="edit-heading" data-i18n="trimTitle">抽出する時間</div>
-          <div class="setting-row"><label for="trimMode" data-i18n="trimModeTitle">範囲</label><select id="trimMode"><option value="full" data-i18n="trimFull">動画全体</option><option value="range" data-i18n="trimRange">時間を指定</option></select></div>
+          <p class="edit-hint" id="editAvailability" aria-live="polite" hidden></p>
+          <div class="setting-row"><label for="trimMode" data-i18n="trimModeTitle">範囲</label><select id="trimMode" aria-describedby="editAvailability"><option value="full" data-i18n="trimFull">動画全体</option><option value="range" data-i18n="trimRange">時間を指定</option></select></div>
           <div class="time-fields" id="timeFields" hidden>
             <div class="field"><label for="trimStart" data-i18n="trimStart">開始</label><input id="trimStart" type="text" inputmode="text" autocomplete="off" placeholder="0:00" value="0:00"></div>
             <div class="field"><label for="trimEnd" data-i18n="trimEnd">終了</label><input id="trimEnd" type="text" inputmode="text" autocomplete="off" data-i18n-placeholder="trimEndPlaceholder" placeholder="最後まで"></div>
@@ -182,8 +192,8 @@
               </div>
             </div>
           </div>
-          <div class="setting-row"><label for="gainMode" data-i18n="volumeTitle">音量</label><select id="gainMode"><option value="none" data-i18n="gainNone">変更しない</option><option value="-12">-12 dB</option><option value="-6">-6 dB</option><option value="3">+3 dB</option><option value="6">+6 dB</option><option value="normalize" data-i18n="gainNormalize">ピークを -1 dBFS に正規化</option></select></div>
-          <p class="edit-hint" id="editNote" data-i18n="editWavOnly" hidden>時間や音量を変更した場合はWAV形式で保存します。</p>
+          <div class="setting-row"><label for="gainMode" data-i18n="volumeTitle">音量</label><select id="gainMode" aria-describedby="editAvailability"><option value="none" data-i18n="gainNone">変更しない</option><option value="-12">-12 dB</option><option value="-6">-6 dB</option><option value="3">+3 dB</option><option value="6">+6 dB</option><option value="normalize" data-i18n="gainNormalize">ピークを -1 dBFS に正規化</option></select></div>
+          <p class="edit-hint" id="editNote" data-i18n="editFormats" hidden>編集した音声はWAV・MP3・M4Aで保存できます。</p>
           <p class="edit-error" id="editError" role="alert" aria-live="polite" hidden></p>
         </div>
         <div class="filename-row"><div class="field"><label for="outputFilename" data-i18n="outputFilename">出力ファイル名</label><div class="filename-control"><input class="filename-input" id="outputFilename" type="text" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="filenameExtension"><span class="filename-extension" id="filenameExtension">—</span></div></div></div>
@@ -191,7 +201,7 @@
         <div class="processing-box" id="processingBox" role="status" aria-live="polite" aria-atomic="true"><div class="processing-top"><span id="processingText" data-i18n="extracting">音声を取り出しています…</span><strong id="progressText"></strong></div><div class="progress-track indeterminate" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-aria-label="processing" aria-label="処理中"><div class="progress-bar" id="progressBar"></div></div><div style="margin-top:8px"><button class="button" id="cancelButton" type="button" data-i18n="cancel">キャンセル</button></div></div>
       </div></section>
 
-      <section class="panel" id="resultPanel" data-mobile-page="result" aria-disabled="true" aria-labelledby="resultTitle"><div class="panel-head"><div class="step-title"><span class="step-number">4</span><div><h2 id="resultTitle" tabindex="-1" data-i18n="resultTitle">結果</h2><p data-i18n="resultBody">作成した音声を確認して保存します。</p></div></div></div><div class="panel-body"><div class="result-empty" id="resultEmpty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg><div data-i18n="resultEmpty">音声を取り出すと、ここに結果が表示されます。</div></div><div class="result-attempt notice" id="resultAttempt" hidden role="status" aria-live="polite" aria-atomic="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path id="resultAttemptIcon" d="M12 7v6m0 4h.01"/></svg><div class="notice-body"><strong id="resultAttemptTitle"></strong><div id="resultAttemptText"></div><details class="diagnostic-details" id="resultAttemptDetails" hidden><summary data-i18n="diagnosticTitle">詳細情報</summary><pre id="resultAttemptDiagnostic"></pre></details><div class="result-failure-actions" id="resultFailureActions" hidden><button class="button" id="resultBackButton" type="button" data-i18n="backToSettings">設定に戻る</button><button class="button" id="resultRetryButton" type="button" data-i18n="retry">もう一度試す</button></div></div></div><div class="result-card" id="resultCard"><div class="notice success" style="margin-bottom:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.4 2.4L16.5 8.5"/></svg><span data-i18n="complete">音声を取り出しました。</span></div><div class="result-grid"><div class="result-stat"><span data-i18n="resultFormat">形式</span><strong id="resultFormat">—</strong></div><div class="result-stat"><span data-i18n="resultDuration">長さ</span><strong id="resultDuration">—</strong></div><div class="result-stat"><span data-i18n="resultSize">サイズ</span><strong id="resultSize">—</strong></div></div><audio class="audio-preview" id="audioPreview" controls preload="metadata" data-i18n-aria-label="audioPreviewLabel" aria-label="作成した音声のプレビュー"></audio><p class="preview-note" id="previewNote"></p><div class="result-save-state" id="resultSaveState"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 20h14"/></svg><span id="resultSaveStateText"></span></div><div class="result-actions"><button class="button primary save-button" id="saveButton" type="button"></button><button class="button" id="extractAgainButton" type="button" data-i18n="extractAgain">設定を変えてもう一度</button></div></div></div></section>
+      <section class="panel" id="resultPanel" data-mobile-page="result" aria-disabled="true" aria-labelledby="resultTitle"><div class="panel-head"><div class="step-title"><span class="step-number">4</span><div><h2 id="resultTitle" tabindex="-1" data-i18n="resultTitle">結果</h2><p data-i18n="resultBody">作成した音声を確認して保存します。</p></div></div></div><div class="panel-body"><div class="result-empty" id="resultEmpty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg><div data-i18n="resultEmpty">音声を取り出すと、ここに結果が表示されます。</div></div><div class="result-attempt notice" id="resultAttempt" hidden role="status" aria-live="polite" aria-atomic="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path id="resultAttemptIcon" d="M12 7v6m0 4h.01"/></svg><div class="notice-body"><strong id="resultAttemptTitle"></strong><div id="resultAttemptText"></div><details class="diagnostic-details" id="resultAttemptDetails" hidden><summary data-i18n="diagnosticTitle">詳細情報</summary><pre id="resultAttemptDiagnostic"></pre></details><div class="result-failure-actions" id="resultFailureActions" hidden><button class="button" id="resultBackButton" type="button" data-i18n="backToSettings">設定に戻る</button><button class="button" id="resultRetryButton" type="button" data-i18n="retry">もう一度試す</button></div></div></div><div class="result-card" id="resultCard"><div class="notice success" style="margin-bottom:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.4 2.4L16.5 8.5"/></svg><span data-i18n="complete">音声を取り出しました。</span></div><div class="result-grid"><div class="result-stat"><span data-i18n="resultFormat">形式</span><strong id="resultFormat">—</strong></div><div class="result-stat"><span data-i18n="resultDuration">長さ</span><strong id="resultDuration">—</strong></div><div class="result-stat"><span data-i18n="resultSize">サイズ</span><strong id="resultSize">—</strong></div></div><audio class="audio-preview" id="audioPreview" controls preload="metadata" data-i18n-aria-label="audioPreviewLabel" aria-label="作成した音声のプレビュー"></audio><p class="preview-note" id="previewNote"></p><dl class="result-file-details"><dt data-i18n="outputFilename">出力ファイル名</dt><dd id="resultFilename" dir="auto"></dd><dt data-i18n="resultRangeLabel">抽出範囲</dt><dd id="resultRange"></dd></dl><div class="result-save-state" id="resultSaveState"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 20h14"/></svg><span id="resultSaveStateText"></span></div><div class="result-actions"><button class="button primary save-button" id="saveButton" type="button"></button><button class="button" id="extractAgainButton" type="button" data-i18n="extractAgain">設定を変えてもう一度</button></div></div></div></section>
     </div>
     <!-- APP:END -->
 
@@ -206,7 +216,7 @@
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite"><span class="app-toast-message" id="appToastMessage"></span><button class="app-toast-action" id="appToastAction" type="button" hidden></button></div>
 
-  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitleHeading"><div class="dialog-head"><h2 id="helpTitleHeading" data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="closeHelpButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><h3 data-i18n="helpBasicsTitle">基本操作</h3><ul><li data-i18n="help1">動画を選びます。音声が複数あれば、取り出すものを選びます。</li><li data-i18n="help2">保存形式を選びます。必要なら時間や音量も調整できます。</li><!-- APP:HELP:BEGIN --><li data-i18n="help3">「音声を取り出す」を押し、完了したら保存します。</li><!-- APP:HELP:END --></ul><h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacyBody">選んだ動画と作成した音声はブラウザー内だけで処理され、このアプリから外部へ送信されません。</p><h3 data-i18n="helpStorageTitle">端末に保存する設定</h3><p data-i18n="helpStorageBody">言語、最後に選んだ保存形式、M4A / MP3のビットレート、MP3のモノラル / ステレオ設定だけをブラウザーに保存します。動画名、ファイル内容、処理履歴、生成音声は保存しません。</p><h3 data-i18n="helpOfflineTitle">オフライン利用</h3><p data-i18n="helpOfflineBody">処理エンジンをHTML内に含み、実行中の外部通信はありません。保存したHTMLは対応ブラウザーで file:// から直接開いて使えます。</p><h3 data-i18n="helpLimitsTitle">対応範囲</h3><p data-i18n="helpLimitsBody">無劣化抽出は AAC→M4A、ALAC→M4A、MP3→MP3、Opus→OPUS、Vorbis→OGG、FLAC→FLAC を検証済みです。変換は M4A（AAC 128 / 192 / 256 kbps）、MP3（128 / 192 / 256 / 320 kbps、モノラル / ステレオ）、WAV（PCM 16bit）に対応します。AC-3 / E-AC-3 はこのバージョンでは未対応です。</p><p data-i18n="helpLimitsNote">音声がない動画からは抽出できません。プレビューできない形式でも、作成した音声は保存できます。</p>
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitleHeading"><div class="dialog-head"><h2 id="helpTitleHeading" data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="closeHelpButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><h3 data-i18n="helpBasicsTitle">基本操作</h3><ul><li data-i18n="help1">動画を選びます。音声が複数あれば、試聴して取り出すトラックを選べます。</li><li data-i18n="help2">保存形式を選びます。必要なら時間や音量も調整できます。</li><!-- APP:HELP:BEGIN --><li data-i18n="help3">「音声を取り出す」を押し、ファイル名と区間を確認して保存します。</li><!-- APP:HELP:END --></ul><h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacyBody">選んだ動画と作成した音声はブラウザー内だけで処理され、このアプリから外部へ送信されません。</p><h3 data-i18n="helpStorageTitle">端末に保存する設定</h3><p data-i18n="helpStorageBody">言語、最後に選んだ保存形式、M4A / MP3のビットレート、MP3のモノラル / ステレオ設定だけをブラウザーに保存します。動画名、ファイル内容、処理履歴、生成音声は保存しません。</p><h3 data-i18n="helpOfflineTitle">オフライン利用</h3><p data-i18n="helpOfflineBody">処理エンジンをHTML内に含み、実行中の外部通信はありません。保存したHTMLは対応ブラウザーで file:// から直接開いて使えます。</p><h3 data-i18n="helpLimitsTitle">対応範囲</h3><p data-i18n="helpLimitsBody">無劣化抽出は AAC→M4A、ALAC→M4A、MP3→MP3、Opus→OPUS、Vorbis→OGG、FLAC→FLAC を検証済みです。変換は M4A（AAC 128 / 192 / 256 kbps）、MP3（128 / 192 / 256 / 320 kbps、モノラル / ステレオ）、WAV（PCM 16bit）に対応します。AC-3 / E-AC-3 はこのバージョンでは未対応です。</p><p data-i18n="helpLimitsNote">音声がない動画からは抽出できません。プレビューできない形式でも、作成した音声は保存できます。</p>
       <div class="build-details"><details><summary data-i18n="detailsTitle">このアプリについて</summary><div class="dialog-body" style="padding-top:0"><p data-i18n="detailsBody">動画と作成した音声は端末内だけで処理され、実行中の外部通信はありません。動画全体をJavaScriptメモリへ複製せず、ブラウザーのファイルを直接読みながら処理します。</p></div><div class="build-info"><div><span data-i18n="appVersion">アプリバージョン</span><strong id="buildVersion">—</strong></div><div><span data-i18n="coreVersion">処理エンジン</span><strong id="coreVersion">—</strong></div><div><span data-i18n="runtimeNetwork">実行時通信</span><strong data-i18n="none">なし</strong></div></div></details></div>
     </div></dialog>
 
@@ -230,8 +240,8 @@
     const $=s=>document.querySelector(s); const $$=s=>[...document.querySelectorAll(s)];
     const storageKeys={language:'video-audio-extractor.language',outputMode:'video-audio-extractor.output-mode',aacBitrate:'video-audio-extractor.aac-bitrate',mp3Bitrate:'video-audio-extractor.mp3-bitrate',mp3Channels:'video-audio-extractor.mp3-channels'};
     const translations={
-      ja:{brandMeta:'動画の音声を取り出す・変換する',helpTitle:'使い方と注意事項',close:'閉じる',introTitle:'動画から音声を取り出す',lead:'動画に入っている音声を、そのまま取り出すかM4A / MP3 / WAVへ変換して保存します。',localBadge:'完全ローカル処理',videoTitle:'動画',videoBody:'端末内の動画を選ぶと、音声トラックを確認します。',dropTitle:'動画をここにドロップ',dropBody:'MP4 / MOV / MKV / WebM など',chooseVideo:'動画を選択',fileFallback:'ファイルから選択',replaceVideo:'動画を変更',inspecting:'動画を確認しています…',audioTitle:'音声',audioBody:'音声が複数ある場合だけ、取り出すトラックを選びます。',singleTrack:'音声トラックは1つです。この音声を取り出します。',formatTitle:'形式',formatBody:'保存方法を選びます。元の音質のまま取り出すほか、M4A / MP3 / WAVへ変換できます。',originalQuality:'元の音質のまま',originalQualityBody:'再圧縮せず音声だけを取り出します。速く、音質も変わりません。',m4aBody:'AACへ変換します。互換性とファイルサイズのバランスが取りやすい形式です。',mp3Body:'MP3へ変換します。幅広い機器やアプリで再生しやすい形式です。',wavBody:'PCM 16bitへ変換します。圧縮しないためファイルサイズは大きくなります。',aacBitrate:'M4Aの音質',mp3Bitrate:'MP3の音質',mp3ChannelsSetting:'チャンネル',stereo:'ステレオ',mono:'モノラル',mp3ChannelWarning:'3チャンネル以上の音声は、MP3ではステレオまたはモノラルへ変換されます。',waveRetry:'波形を再読み込み',waveCancelled:'波形の準備をキャンセルしました。',waveLoading:'波形を準備しています…',waveError:'波形を読み込めませんでした。時刻を入力して抽出することはできます。',waveNoPreview:'この音声はプレビューできません。時刻を入力して抽出してください。',wavePlay:'再生',wavePause:'一時停止',waveMarkStart:'現在位置を開始に',waveMarkEnd:'現在位置を終了に',waveStartSlider:'開始位置',waveEndSlider:'終了位置',waveStartShort:'始',waveEndShort:'終',wavePlotLabel:'音声波形。押して再生位置を移動',trimTitle:'抽出する時間',trimModeTitle:'範囲',trimFull:'動画全体',trimRange:'時間を指定',trimStart:'開始',trimEnd:'終了',trimEndPlaceholder:'最後まで',volumeTitle:'音量',gainNone:'変更しない',gainNormalize:'ピークを -1 dBFS に正規化',editWavOnly:'時間や音量を変更した場合はWAV形式で保存します。',trimInvalid:'開始・終了時刻を確認してください。終了は開始より後に指定します。',trimDurationUnknown:'この動画は長さを確認できないため、時間・音量加工ができません。',editTooLarge:'この動画は加工用の音声が大きすぎます。短い動画で試すか、時間・音量の加工を解除してください。',editMultichannel:'3チャンネル以上の音声には、この加工を適用できません。',editUnsupported:'この音声はWAVへの変換に対応していないため、加工できません。',outputFilename:'出力ファイル名',outputDetails:'出力情報',extractAudio:'音声を取り出す',extracting:'音声を取り出しています…',converting:'音声を変換しています…',cancel:'キャンセル',cancelling:'キャンセルしています…',resultTitle:'結果',resultBody:'作成した音声を確認して保存します。',resultEmpty:'音声を取り出すと、ここに結果が表示されます。',complete:'音声を取り出しました。',resultFormat:'形式',resultDuration:'長さ',resultSize:'サイズ',extractAgain:'設定を変えてもう一度',tabVideo:'動画',tabAudio:'音声',tabFormat:'形式',tabResult:'結果',detailsTitle:'このアプリについて',detailsBody:'動画と作成した音声は端末内で処理され、実行中の外部通信はありません。通常の抽出は動画全体をJavaScriptメモリへ複製しませんが、時間・音量加工では一時的なWAV音声をメモリ内で扱います。',appVersion:'アプリバージョン',coreVersion:'処理エンジン',runtimeNetwork:'実行時通信',none:'なし',footer:'音声の抽出はブラウザー内で完結',helpBasicsTitle:'基本操作',help1:'動画を選びます。音声が複数あれば、取り出すものを選びます。',help2:'保存形式を選びます。必要なら時間や音量も調整できます。',help3:'「音声を取り出す」を押し、完了したら保存します。',helpPrivacyTitle:'プライバシー',helpPrivacyBody:'選んだ動画と作成した音声はブラウザー内だけで処理され、このアプリから外部へ送信されません。',helpStorageTitle:'端末に保存する設定',helpStorageBody:'言語、最後に選んだ保存形式、M4A / MP3のビットレート、MP3のモノラル / ステレオ設定だけをブラウザーに保存します。動画名、ファイル内容、処理履歴、生成音声は保存しません。',helpOfflineTitle:'オフライン利用',helpOfflineBody:'処理エンジンをHTML内に含み、実行中の外部通信はありません。保存したHTMLは対応ブラウザーで file:// から直接開いて使えます。',helpLimitsTitle:'対応範囲',helpLimitsNote:'音声がない動画からは抽出できません。プレビューできない形式でも、作成した音声は保存できます。',helpLimitsBody:'無劣化抽出は AAC→M4A、ALAC→M4A、MP3→MP3、Opus→OPUS、Vorbis→OGG、FLAC→FLAC を検証済みです。変換は M4A（AAC 128 / 192 / 256 kbps）、MP3（128 / 192 / 256 / 320 kbps、モノラル / ステレオ）、WAV（PCM 16bit）に対応します。AC-3 / E-AC-3 はこのバージョンでは未対応です。',confirmTitle:'確認',openNewVideo:'開く',replaceConfirm:'新しい動画を開きますか？ まだ保存していない音声があります。',noAudio:'この動画には音声がありません。',audioOnly:'音声ファイルが選ばれています。このツールは動画から音声を取り出すためのものです。',inspectFailed:'動画を確認できませんでした。対応していない形式か、ファイルが壊れている可能性があります。',copyUnavailable:'この音声は元の音質のままでは保存できません。M4A、MP3、WAVのいずれかへの変換を選んでください。',defaultTrack:'標準',unknown:'不明',channels:'ch',saveFormat:'{format}を保存',saved:'保存を開始しました',cancelled:'処理をキャンセルしました',processFailed:'音声を取り出せませんでした。別の音声トラックまたは動画で試してください。',processFailedTitle:'処理に失敗しました',cancelledTitle:'処理をキャンセルしました',previousResultKept:'前回作成した音声はそのまま利用できます。',noResultCreated:'新しい音声ファイルは作成されませんでした。',backToSettings:'設定に戻る',retry:'もう一度試す',notSavedYet:'まだ保存操作をしていません',savedState:'保存操作を開始しました',saveAgain:'もう一度保存',previewUnavailable:'このブラウザーでは作成した音声をプレビューできません。ファイルの保存はできます。',approx:'目安 {size}',copyMethod:'再圧縮なし',m4aMethod:'AAC {bitrate} kbps',mp3Method:'MP3 {bitrate} kbps · {channels}',wavMethod:'PCM 16bit',trackLabel:'音声 {n}',runtimeFailed:'音声処理の準備に失敗しました。最新のChromeまたはEdgeで開き直してください。',diagnosticTitle:'詳細情報',workflowNav:'操作手順',audioPreviewLabel:'作成した音声のプレビュー',switchLanguage:'英語に切り替え',processing:'処理中',memoryError:'ブラウザーの利用可能メモリが不足しました。ほかのタブを閉じるか、短い動画で試してください。',formatProcessError:'この音声と選んだ保存形式の組み合わせを処理できませんでした。別の形式を選んでください。',outputWriteError:'音声ファイルの作成を完了できませんでした。設定を変えてもう一度試してください。',genericVideo:'動画',audioCodecLabel:'音声形式',bitrateLabel:'ビットレート',sampleRateLabel:'サンプルレート',channelsLabel:'チャンネル'},
-      en:{brandMeta:'Extract or convert video audio',helpTitle:'How to use & notes',close:'Close',introTitle:'Extract audio from a video',lead:'Save video audio unchanged or convert it to M4A / MP3 / WAV.',localBadge:'Fully local processing',videoTitle:'Video',videoBody:'Choose a video on this device to inspect its audio tracks.',dropTitle:'Drop a video here',dropBody:'MP4 / MOV / MKV / WebM and more',chooseVideo:'Choose video',fileFallback:'Choose from files',replaceVideo:'Change video',inspecting:'Inspecting video…',audioTitle:'Audio',audioBody:'Choose a track only when the video contains multiple audio tracks.',singleTrack:'This video has one audio track. It will be extracted.',formatTitle:'Format',formatBody:'Choose how to save the audio: unchanged, M4A, MP3, or WAV.',originalQuality:'Keep original quality',originalQualityBody:'Copies only the audio without re-encoding. It is fast and does not change audio quality.',m4aBody:'Converts to AAC. A practical balance of compatibility and file size.',mp3Body:'Converts to MP3 for broad playback compatibility across devices and apps.',wavBody:'Converts to 16-bit PCM. It is uncompressed, so files are much larger.',aacBitrate:'M4A quality',mp3Bitrate:'MP3 quality',mp3ChannelsSetting:'Channels',stereo:'Stereo',mono:'Mono',mp3ChannelWarning:'Audio with more than 2 channels is converted to stereo or mono for MP3.',waveRetry:'Reload waveform',waveCancelled:'Waveform preparation was cancelled.',waveLoading:'Preparing waveform…',waveError:'Could not load the waveform. You can still enter the times manually.',waveNoPreview:'Preview unavailable for this audio. Enter the times to extract it.',wavePlay:'Play',wavePause:'Pause',waveMarkStart:'Set start here',waveMarkEnd:'Set end here',waveStartSlider:'Start position',waveEndSlider:'End position',waveStartShort:'IN',waveEndShort:'OUT',wavePlotLabel:'Audio waveform. Click or tap to seek',trimTitle:'Extracted segment',trimModeTitle:'Range',trimFull:'Whole video',trimRange:'Set a time range',trimStart:'Start',trimEnd:'End',trimEndPlaceholder:'To end of video',volumeTitle:'Volume',gainNone:'Unchanged',gainNormalize:'Normalize peak to -1 dBFS',editWavOnly:'Time and volume edits are saved as WAV.',trimInvalid:'Check the start/end times. End must be after Start.',trimDurationUnknown:'The duration of this video is unknown, so time and volume edits are unavailable.',editTooLarge:'The audio is too large for in-browser editing. Try a shorter video or turn off time and volume edits.',editMultichannel:'Editing audio with more than two channels is not supported.',editUnsupported:'This audio cannot be converted to WAV for editing.',outputFilename:'Output filename',outputDetails:'Output details',extractAudio:'Extract audio',extracting:'Extracting audio…',converting:'Converting audio…',cancel:'Cancel',cancelling:'Cancelling…',resultTitle:'Result',resultBody:'Review the created audio and save it.',resultEmpty:'The result will appear here after extraction.',complete:'Audio extracted.',resultFormat:'Format',resultDuration:'Duration',resultSize:'Size',extractAgain:'Change settings and extract again',tabVideo:'Video',tabAudio:'Audio',tabFormat:'Format',tabResult:'Result',detailsTitle:'About this app',detailsBody:'Video and audio stay on this device, with no runtime external requests. Normal extraction does not copy the entire source video into JavaScript memory, but time and volume edits temporarily hold decoded WAV audio in memory.',appVersion:'App version',coreVersion:'Processing engine',runtimeNetwork:'Runtime network',none:'None',footer:'Audio extraction stays in the browser',helpBasicsTitle:'Basics',help1:'Choose a video. If there are multiple audio tracks, select the one you want.',help2:'Choose an output format. You can also set a time range or adjust the volume.',help3:'Choose Extract audio, then save the finished file.',helpPrivacyTitle:'Privacy',helpPrivacyBody:'The selected video and created audio are processed only in your browser and are not sent outside this app.',helpStorageTitle:'Settings saved on this device',helpStorageBody:'Only the UI language, last output format, M4A / MP3 bitrate, and MP3 mono / stereo setting are saved in browser storage. Video names, file contents, processing history, and generated audio are not stored.',helpOfflineTitle:'Offline use',helpOfflineBody:'The processing engine is embedded in the HTML and there is no runtime external network access. A saved HTML file can be opened directly with file:// in a supported browser.',helpLimitsTitle:'Supported scope',helpLimitsNote:'Videos without audio cannot be extracted. You can still save generated audio if preview is unavailable.',helpLimitsBody:'Lossless extraction covers AAC→M4A, ALAC→M4A, MP3→MP3, Opus→OPUS, Vorbis→OGG, and FLAC→FLAC. Conversion supports M4A (AAC 128 / 192 / 256 kbps), MP3 (128 / 192 / 256 / 320 kbps, mono / stereo), and WAV (PCM 16-bit). AC-3 / E-AC-3 are not exposed in this version.',confirmTitle:'Confirm',openNewVideo:'Open',replaceConfirm:'Open a new video? You have audio that has not been saved yet.',noAudio:'This video has no audio.',audioOnly:'An audio file was selected. This tool is for extracting audio from a video.',inspectFailed:'The video could not be inspected. The format may be unsupported or the file may be damaged.',copyUnavailable:'This audio cannot be saved unchanged. Choose M4A, MP3, or WAV conversion instead.',defaultTrack:'Default',unknown:'Unknown',channels:'ch',saveFormat:'Save {format}',saved:'Download started',cancelled:'Processing cancelled',processFailed:'The audio could not be created. Change the settings and try again.',processFailedTitle:'Processing failed',cancelledTitle:'Processing cancelled',previousResultKept:'The previously created audio is still available.',noResultCreated:'No new audio file was created.',backToSettings:'Back to settings',retry:'Try again',notSavedYet:'Download has not been started yet',savedState:'Download started',saveAgain:'Save again',previewUnavailable:'This browser cannot preview the created audio, but you can still save the file.',approx:'Approx. {size}',copyMethod:'No re-encoding',m4aMethod:'AAC {bitrate} kbps',mp3Method:'MP3 {bitrate} kbps · {channels}',wavMethod:'PCM 16-bit',trackLabel:'Audio {n}',runtimeFailed:'Could not prepare audio processing. Reopen the app in a current Chrome or Edge browser.',diagnosticTitle:'Technical details',workflowNav:'Workflow steps',audioPreviewLabel:'Preview of created audio',switchLanguage:'Switch to Japanese',processing:'Processing',memoryError:'The browser ran out of available memory. Close other tabs or try a shorter video.',formatProcessError:'This audio could not be processed with the selected output format. Choose another format.',outputWriteError:'The audio file could not be completed. Change the settings and try again.',genericVideo:'Video',audioCodecLabel:'Audio format',bitrateLabel:'Bitrate',sampleRateLabel:'Sample rate',channelsLabel:'Channels'}
+      ja:{listenTrack:'試聴',stopListen:'試聴を停止',prepareListen:'{track} の試聴を準備しています…',playingTrack:'試聴中 · {track}',listenReady:'{track} を再生できます。',listenFailed:'このトラックは試聴できません。抽出するトラックとして選択できます。',listenTooLarge:'このトラックは試聴用の容量上限を超えています。全体の抽出は利用できます。',brandMeta:'動画の音声を取り出す・変換する',helpTitle:'使い方と注意事項',close:'閉じる',introTitle:'動画から音声を取り出す',lead:'動画に入っている音声を、そのまま取り出すかM4A / MP3 / WAVへ変換して保存します。',localBadge:'完全ローカル処理',videoTitle:'動画',videoBody:'端末内の動画を選ぶと、音声トラックを確認します。',dropTitle:'動画をここにドロップ',dropBody:'MP4 / MOV / MKV / WebM など',chooseVideo:'動画を選択',fileFallback:'ファイルから選択',replaceVideo:'動画を変更',inspecting:'動画を確認しています…',audioTitle:'音声',audioBody:'音声が複数ある場合だけ、取り出すトラックを選びます。',singleTrack:'音声トラックは1つです。この音声を取り出します。',formatTitle:'形式',formatBody:'保存方法を選びます。元の音質のまま取り出すほか、M4A / MP3 / WAVへ変換できます。',originalQuality:'元の音質のまま',originalQualityBody:'再圧縮せず音声だけを取り出します。速く、音質も変わりません。',m4aBody:'AACへ変換します。互換性とファイルサイズのバランスが取りやすい形式です。',mp3Body:'MP3へ変換します。幅広い機器やアプリで再生しやすい形式です。',wavBody:'PCM 16bitへ変換します。圧縮しないためファイルサイズは大きくなります。',aacBitrate:'M4Aの音質',mp3Bitrate:'MP3の音質',mp3ChannelsSetting:'チャンネル',stereo:'ステレオ',mono:'モノラル',mp3ChannelWarning:'3チャンネル以上の音声は、MP3ではステレオまたはモノラルへ変換されます。',waveRetry:'波形を再読み込み',waveCancelled:'波形の準備をキャンセルしました。',waveLoading:'波形を準備しています…',waveError:'波形を読み込めませんでした。時刻を入力して抽出することはできます。',waveNoPreview:'この音声はプレビューできません。時刻を入力して抽出してください。',wavePlay:'再生',wavePause:'一時停止',waveMarkStart:'現在位置を開始に',waveMarkEnd:'現在位置を終了に',waveStartSlider:'開始位置',waveEndSlider:'終了位置',waveStartShort:'始',waveEndShort:'終',wavePlotLabel:'音声波形。押して再生位置を移動',trimTitle:'抽出する時間',trimModeTitle:'範囲',trimFull:'動画全体',trimRange:'時間を指定',trimStart:'開始',trimEnd:'終了',trimEndPlaceholder:'最後まで',volumeTitle:'音量',gainNone:'変更しない',gainNormalize:'ピークを -1 dBFS に正規化',editFormats:'編集した音声はWAV・MP3・M4Aで保存できます。',trimInvalid:'開始・終了時刻を確認してください。終了は開始より後に指定します。',trimDurationUnknown:'この動画は長さを確認できないため、時間・音量加工ができません。',editTooLarge:'編集用の音声が容量の上限を超えるため、時間・音量を変更できません。',editMultichannel:'3チャンネル以上の音声には、この加工を適用できません。',editUnsupported:'この音声はWAVへの変換に対応していないため、加工できません。',editCapacity:'編集用の音声容量（概算） {needed} MiB / 上限 {limit} MiB',editMetadataMissing:'音声のチャンネル数またはサンプルレートを確認できないため、時間・音量を変更できません。',editSampleRate:'時間・音量の変更は 8～192 kHz の音声に対応しています。',editClearToExtract:'トラック全体を取り出すには、範囲を「動画全体」、音量を「変更しない」に戻してください。',editFullAvailable:'トラック全体の抽出は利用できます。',resultFullTrack:'トラック全体',resultRangeLabel:'抽出範囲',outputFilename:'出力ファイル名',outputDetails:'出力情報',extractAudio:'音声を取り出す',extracting:'音声を取り出しています…',converting:'音声を変換しています…',cancel:'キャンセル',cancelling:'キャンセルしています…',resultTitle:'結果',resultBody:'作成した音声を確認して保存します。',resultEmpty:'音声を取り出すと、ここに結果が表示されます。',complete:'音声を取り出しました。',resultFormat:'形式',resultDuration:'長さ',resultSize:'サイズ',extractAgain:'設定を変えてもう一度',tabVideo:'動画',tabAudio:'音声',tabFormat:'形式',tabResult:'結果',detailsTitle:'このアプリについて',detailsBody:'動画と作成した音声は端末内で処理され、実行中の外部通信はありません。通常の抽出は動画全体をJavaScriptメモリへ複製しませんが、時間・音量加工では一時的なWAV音声をメモリ内で扱います。',appVersion:'アプリバージョン',coreVersion:'処理エンジン',runtimeNetwork:'実行時通信',none:'なし',footer:'音声の抽出はブラウザー内で完結',helpBasicsTitle:'基本操作',help1:'動画を選びます。音声が複数あれば、試聴して取り出すトラックを選べます。',help2:'保存形式を選びます。必要なら時間や音量も調整できます。',help3:'「音声を取り出す」を押し、ファイル名と区間を確認して保存します。',helpPrivacyTitle:'プライバシー',helpPrivacyBody:'選んだ動画と作成した音声はブラウザー内だけで処理され、このアプリから外部へ送信されません。',helpStorageTitle:'端末に保存する設定',helpStorageBody:'言語、最後に選んだ保存形式、M4A / MP3のビットレート、MP3のモノラル / ステレオ設定だけをブラウザーに保存します。動画名、ファイル内容、処理履歴、生成音声は保存しません。',helpOfflineTitle:'オフライン利用',helpOfflineBody:'処理エンジンをHTML内に含み、実行中の外部通信はありません。保存したHTMLは対応ブラウザーで file:// から直接開いて使えます。',helpLimitsTitle:'対応範囲',helpLimitsNote:'音声がない動画からは抽出できません。プレビューできない形式でも、作成した音声は保存できます。',helpLimitsBody:'無劣化抽出は AAC→M4A、ALAC→M4A、MP3→MP3、Opus→OPUS、Vorbis→OGG、FLAC→FLAC を検証済みです。変換は M4A（AAC 128 / 192 / 256 kbps）、MP3（128 / 192 / 256 / 320 kbps、モノラル / ステレオ）、WAV（PCM 16bit）に対応します。AC-3 / E-AC-3 はこのバージョンでは未対応です。',confirmTitle:'確認',openNewVideo:'開く',replaceConfirm:'新しい動画を開きますか？ まだ保存していない音声があります。',noAudio:'この動画には音声がありません。',audioOnly:'音声ファイルが選ばれています。このツールは動画から音声を取り出すためのものです。',inspectFailed:'動画を確認できませんでした。対応していない形式か、ファイルが壊れている可能性があります。',copyUnavailable:'この音声は元の音質のままでは保存できません。M4A、MP3、WAVのいずれかへの変換を選んでください。',defaultTrack:'標準',unknown:'不明',channels:'ch',saveFormat:'{format}を保存',saved:'保存を開始しました',cancelled:'処理をキャンセルしました',processFailed:'音声を取り出せませんでした。別の音声トラックまたは動画で試してください。',processFailedTitle:'処理に失敗しました',cancelledTitle:'処理をキャンセルしました',previousResultKept:'前回作成した音声はそのまま利用できます。',noResultCreated:'新しい音声ファイルは作成されませんでした。',backToSettings:'設定に戻る',retry:'もう一度試す',notSavedYet:'まだ保存操作をしていません',savedState:'保存操作を開始しました',saveAgain:'もう一度保存',previewUnavailable:'このブラウザーでは作成した音声をプレビューできません。ファイルの保存はできます。',approx:'目安 {size}',copyMethod:'再圧縮なし',m4aMethod:'AAC {bitrate} kbps',mp3Method:'MP3 {bitrate} kbps · {channels}',wavMethod:'PCM 16bit',trackLabel:'音声 {n}',runtimeFailed:'音声処理の準備に失敗しました。最新のChromeまたはEdgeで開き直してください。',diagnosticTitle:'詳細情報',workflowNav:'操作手順',audioPreviewLabel:'作成した音声のプレビュー',switchLanguage:'英語に切り替え',processing:'処理中',memoryError:'ブラウザーの利用可能メモリが不足しました。ほかのタブを閉じるか、短い動画で試してください。',formatProcessError:'この音声と選んだ保存形式の組み合わせを処理できませんでした。別の形式を選んでください。',outputWriteError:'音声ファイルの作成を完了できませんでした。設定を変えてもう一度試してください。',genericVideo:'動画',audioCodecLabel:'音声形式',bitrateLabel:'ビットレート',sampleRateLabel:'サンプルレート',channelsLabel:'チャンネル'},
+      en:{listenTrack:'Listen',stopListen:'Stop preview',prepareListen:'Preparing a preview of {track}…',playingTrack:'Listening to {track}',listenReady:'Ready to play {track}.',listenFailed:'Preview is unavailable. You can still select this track for extraction.',listenTooLarge:'This track exceeds the preview size limit. Whole-track extraction is still available.',brandMeta:'Extract or convert video audio',helpTitle:'How to use & notes',close:'Close',introTitle:'Extract audio from a video',lead:'Save video audio unchanged or convert it to M4A / MP3 / WAV.',localBadge:'Fully local processing',videoTitle:'Video',videoBody:'Choose a video on this device to inspect its audio tracks.',dropTitle:'Drop a video here',dropBody:'MP4 / MOV / MKV / WebM and more',chooseVideo:'Choose video',fileFallback:'Choose from files',replaceVideo:'Change video',inspecting:'Inspecting video…',audioTitle:'Audio',audioBody:'Choose a track only when the video contains multiple audio tracks.',singleTrack:'This video has one audio track. It will be extracted.',formatTitle:'Format',formatBody:'Choose how to save the audio: unchanged, M4A, MP3, or WAV.',originalQuality:'Keep original quality',originalQualityBody:'Copies only the audio without re-encoding. It is fast and does not change audio quality.',m4aBody:'Converts to AAC. A practical balance of compatibility and file size.',mp3Body:'Converts to MP3 for broad playback compatibility across devices and apps.',wavBody:'Converts to 16-bit PCM. It is uncompressed, so files are much larger.',aacBitrate:'M4A quality',mp3Bitrate:'MP3 quality',mp3ChannelsSetting:'Channels',stereo:'Stereo',mono:'Mono',mp3ChannelWarning:'Audio with more than 2 channels is converted to stereo or mono for MP3.',waveRetry:'Reload waveform',waveCancelled:'Waveform preparation was cancelled.',waveLoading:'Preparing waveform…',waveError:'Could not load the waveform. You can still enter the times manually.',waveNoPreview:'Preview unavailable for this audio. Enter the times to extract it.',wavePlay:'Play',wavePause:'Pause',waveMarkStart:'Set start here',waveMarkEnd:'Set end here',waveStartSlider:'Start position',waveEndSlider:'End position',waveStartShort:'IN',waveEndShort:'OUT',wavePlotLabel:'Audio waveform. Click or tap to seek',trimTitle:'Extracted segment',trimModeTitle:'Range',trimFull:'Whole video',trimRange:'Set a time range',trimStart:'Start',trimEnd:'End',trimEndPlaceholder:'To end of video',volumeTitle:'Volume',gainNone:'Unchanged',gainNormalize:'Normalize peak to -1 dBFS',editFormats:'Save edited audio as WAV, MP3 or M4A.',trimInvalid:'Check the start/end times. End must be after Start.',trimDurationUnknown:'The duration of this video is unknown, so time and volume edits are unavailable.',editTooLarge:'The decoded track exceeds the size limit for time and volume edits.',editMultichannel:'Editing audio with more than two channels is not supported.',editUnsupported:'This audio cannot be converted to WAV for editing.',editCapacity:'Estimated decoded audio for editing · {needed} MiB / {limit} MiB limit',editMetadataMissing:'Time and volume edits need a known channel count and sample rate.',editSampleRate:'Time and volume edits support sample rates from 8 to 192 kHz.',editClearToExtract:'To extract the whole track, choose the full video and turn off volume changes.',editFullAvailable:'You can still extract the full track.',resultFullTrack:'Full track',resultRangeLabel:'Extracted range',outputFilename:'Output filename',outputDetails:'Output details',extractAudio:'Extract audio',extracting:'Extracting audio…',converting:'Converting audio…',cancel:'Cancel',cancelling:'Cancelling…',resultTitle:'Result',resultBody:'Review the created audio and save it.',resultEmpty:'The result will appear here after extraction.',complete:'Audio extracted.',resultFormat:'Format',resultDuration:'Duration',resultSize:'Size',extractAgain:'Change settings and extract again',tabVideo:'Video',tabAudio:'Audio',tabFormat:'Format',tabResult:'Result',detailsTitle:'About this app',detailsBody:'Video and audio stay on this device, with no runtime external requests. Normal extraction does not copy the entire source video into JavaScript memory, but time and volume edits temporarily hold decoded WAV audio in memory.',appVersion:'App version',coreVersion:'Processing engine',runtimeNetwork:'Runtime network',none:'None',footer:'Audio extraction stays in the browser',helpBasicsTitle:'Basics',help1:'Choose a video. If it has multiple tracks, listen and select the one to extract.',help2:'Choose an output format. You can also set a time range or adjust the volume.',help3:'Choose Extract audio, check the filename and range, then save.',helpPrivacyTitle:'Privacy',helpPrivacyBody:'The selected video and created audio are processed only in your browser and are not sent outside this app.',helpStorageTitle:'Settings saved on this device',helpStorageBody:'Only the UI language, last output format, M4A / MP3 bitrate, and MP3 mono / stereo setting are saved in browser storage. Video names, file contents, processing history, and generated audio are not stored.',helpOfflineTitle:'Offline use',helpOfflineBody:'The processing engine is embedded in the HTML and there is no runtime external network access. A saved HTML file can be opened directly with file:// in a supported browser.',helpLimitsTitle:'Supported scope',helpLimitsNote:'Videos without audio cannot be extracted. You can still save generated audio if preview is unavailable.',helpLimitsBody:'Lossless extraction covers AAC→M4A, ALAC→M4A, MP3→MP3, Opus→OPUS, Vorbis→OGG, and FLAC→FLAC. Conversion supports M4A (AAC 128 / 192 / 256 kbps), MP3 (128 / 192 / 256 / 320 kbps, mono / stereo), and WAV (PCM 16-bit). AC-3 / E-AC-3 are not exposed in this version.',confirmTitle:'Confirm',openNewVideo:'Open',replaceConfirm:'Open a new video? You have audio that has not been saved yet.',noAudio:'This video has no audio.',audioOnly:'An audio file was selected. This tool is for extracting audio from a video.',inspectFailed:'The video could not be inspected. The format may be unsupported or the file may be damaged.',copyUnavailable:'This audio cannot be saved unchanged. Choose M4A, MP3, or WAV conversion instead.',defaultTrack:'Default',unknown:'Unknown',channels:'ch',saveFormat:'Save {format}',saved:'Download started',cancelled:'Processing cancelled',processFailed:'The audio could not be created. Change the settings and try again.',processFailedTitle:'Processing failed',cancelledTitle:'Processing cancelled',previousResultKept:'The previously created audio is still available.',noResultCreated:'No new audio file was created.',backToSettings:'Back to settings',retry:'Try again',notSavedYet:'Download has not been started yet',savedState:'Download started',saveAgain:'Save again',previewUnavailable:'This browser cannot preview the created audio, but you can still save the file.',approx:'Approx. {size}',copyMethod:'No re-encoding',m4aMethod:'AAC {bitrate} kbps',mp3Method:'MP3 {bitrate} kbps · {channels}',wavMethod:'PCM 16-bit',trackLabel:'Audio {n}',runtimeFailed:'Could not prepare audio processing. Reopen the app in a current Chrome or Edge browser.',diagnosticTitle:'Technical details',workflowNav:'Workflow steps',audioPreviewLabel:'Preview of created audio',switchLanguage:'Switch to Japanese',processing:'Processing',memoryError:'The browser ran out of available memory. Close other tabs or try a shorter video.',formatProcessError:'This audio could not be processed with the selected output format. Choose another format.',outputWriteError:'The audio file could not be completed. Change the settings and try again.',genericVideo:'Video',audioCodecLabel:'Audio format',bitrateLabel:'Bitrate',sampleRateLabel:'Sample rate',channelsLabel:'Channels'}
     };
     function readStorage(k){try{return localStorage.getItem(k)}catch{return null}} function writeStorage(k,v){try{localStorage.setItem(k,v)}catch{}}
     function storedChoice(key,allowed,fallback){const value=readStorage(key);return allowed.includes(value)?value:fallback} function storedNumber(key,allowed,fallback){const value=Number(readStorage(key));return allowed.includes(value)?value:fallback}
@@ -244,6 +254,13 @@
     function bytesText(n){if(!Number.isFinite(n)||n<0)return '—';const u=['B','KB','MB','GB'];let i=0,v=n;while(v>=1024&&i<u.length-1){v/=1024;i++}return `${v>=100||i===0?v.toFixed(0):v.toFixed(1)} ${u[i]}`}
     function sourceAudioDuration(track){const duration=track?.duration;const container=state.report?.format?.duration;return Number.isFinite(duration)&&duration>0?duration:Number.isFinite(container)&&container>0?container:null}
     function durationText(s){if(!Number.isFinite(s)||s<0)return '—';const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=Math.floor(s%60);return h?`${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`:`${m}:${String(sec).padStart(2,'0')}`}
+    function resultTime(seconds){
+      if(!Number.isFinite(seconds)||seconds<0)return '—';
+      const ticks=Math.round(seconds*1e6);
+      const clock=durationText(Math.floor(ticks/1e6));
+      const fraction=String(ticks%1e6).padStart(6,'0').replace(/0+$/,'');
+      return fraction?clock+'.'+fraction.padEnd(2,'0'):clock;
+    }
 
     function editsEnabled(){return state.trimMode==='range'||state.gainMode!=='none'}
     function parseAudioTime(value){
@@ -257,64 +274,81 @@
       const seconds=parts.length===3?values[0]*3600+values[1]*60+values[2]:parts.length===2?values[0]*60+values[1]:values[0];
       return Number.isFinite(seconds)&&seconds>=0?seconds:null;
     }
-    function editConfiguration(track){
-      if(!editsEnabled())return null;
+    function trackEditCapacity(track){
       if(!track?.transcode?.supported||!track.transcode.formats?.includes('wav'))return{error:'editUnsupported'};
       const cached=state.wavePreview?.generation===state.generation&&state.wavePreview?.trackIndex===track.index?state.wavePreview:null;
       const duration=cached?.duration||sourceAudioDuration(track);
       if(!Number.isFinite(duration)||duration<=0)return{error:'trimDurationUnknown'};
       const channels=Number(track.channels),rate=Number(track.sampleRate);
       if(channels>2)return{error:'editMultichannel'};
-      if(!Number.isInteger(channels)||channels<1||!Number.isFinite(rate)||rate<=0)return{error:'editUnsupported'};
+      if(!Number.isInteger(channels)||channels<1||!Number.isInteger(rate)||rate<=0)return{error:'editMetadataMissing'};
+      if(rate<8000||rate>192000)return{error:'editSampleRate'};
       const maxBytes=matchMedia('(max-width:560px)').matches?128*1024*1024:256*1024*1024;
-      if(duration*rate*channels*2>maxBytes)return{error:'editTooLarge'};
-      const start=state.trimMode==='range'?parseAudioTime($('#trimStart').value):0;
-      const end=state.trimMode==='range'&&$('#trimEnd').value.trim()?parseAudioTime($('#trimEnd').value):duration;
-      if(start===null||end===null||start>=end||start>=duration||end>duration+0.1)return{error:'trimInvalid'};
-      return{start,end:Math.min(end,duration),gain:state.gainMode,maxBytes};
+      const bytes=Math.ceil(duration*rate)*channels*2;
+      return{duration,maxBytes,bytes,error:bytes>maxBytes?'editTooLarge':null};
     }
-    // Decode to WAV using the embedded FFmpeg runner, then cut/adjust PCM16 entirely in memory.
-    // Edited audio is WAV-only: this avoids claiming a lossy re-encode is stream copying.
-    async function editWavPcm16(data,config,signal,onProgress){
-      const src=data instanceof Uint8Array?data:new Uint8Array(data),view=new DataView(src.buffer,src.byteOffset,src.byteLength);
-      if(src.length<44||view.getUint32(0,false)!==0x52494646||view.getUint32(8,false)!==0x57415645)throw new Error('Unsupported WAV header');
-      let fmt=-1,pcm=-1,size=0;
-      for(let at=12;at+8<=src.length;){
-        const tag=view.getUint32(at,false),n=view.getUint32(at+4,true),end=at+8+n;
-        if(n>src.length-8-at)throw new Error('Invalid WAV chunk length');
-        if(tag===0x666d7420)fmt=at+8;
-        if(tag===0x64617461){pcm=at+8;size=n;break}
-        at=end+(n&1);
+    function renderEditAvailability(track){
+      const capacity=trackEditCapacity(track);
+      const note=$('#editAvailability');
+      note.hidden=!track;
+      const messages=[];
+      if(track&&capacity.error)messages.push(t(capacity.error));
+      if(track&&capacity.maxBytes){
+        const mib=1024*1024;
+        const needed=capacity.bytes/mib<.01?'<0.01':(capacity.bytes/mib).toLocaleString(state.language,{maximumFractionDigits:2});
+        messages.push(t('editCapacity',{needed,limit:capacity.maxBytes/mib}));
       }
-      if(fmt<0||pcm<0||fmt+16>src.length)throw new Error('PCM audio data not found');
-      const codec=view.getUint16(fmt,true),channels=view.getUint16(fmt+2,true),rate=view.getUint32(fmt+4,true),align=view.getUint16(fmt+12,true),bits=view.getUint16(fmt+14,true);
-      if(!((codec===1)||(codec===0xfffe&&fmt+28<=src.length&&view.getUint32(fmt+24,true)===1))||channels<1||channels>2||bits!==16||align!==channels*2||rate<8000||rate>192000)throw new Error('Unsupported PCM layout');
-      const frames=Math.floor(size/align),start=Math.max(0,Math.min(frames,Math.floor(config.start*rate))),end=Math.max(0,Math.min(frames,Math.ceil(config.end*rate)));
+      if(capacity.error&&(track?.copy?.supported||track?.transcode?.formats?.length)){
+        messages.push(t(editsEnabled()?'editClearToExtract':'editFullAvailable'));
+      }
+      const message=messages.join(' ');
+      if(note.textContent!==message)note.textContent=message;
+      $$('#trimMode option[value="range"], #gainMode option:not([value="none"])').forEach(option=>option.disabled=!!capacity.error);
+    }
+    function editConfiguration(track){
+      if(!editsEnabled())return null;
+      const capacity=trackEditCapacity(track);
+      if(capacity.error)return{error:capacity.error};
+      const {duration,maxBytes}=capacity;
+      const range=state.trimMode==='range';
+      const endValue=$('#trimEnd').value.trim();
+      const throughTrackEnd=!range||!endValue||(state.trimEndAuto&&endValue===waveTime(duration));
+      const start=range?parseAudioTime($('#trimStart').value):0;
+      const end=throughTrackEnd?duration:parseAudioTime(endValue);
+      if(start===null||end===null||start>=end||start>=duration||end>duration+0.1)return{error:'trimInvalid'};
+      return{start,end:Math.min(end,duration),throughTrackEnd,gain:state.gainMode,maxBytes};
+    }
+    // Work on exact sample boundaries before packaging or encoding the result.
+    async function editWavPcm16(data,config,signal,onProgress){
+      const {view,pcm,channels,rate,align,frames}=inspectWavePcm(data);
+      const start=Math.max(0,Math.min(frames,Math.floor(config.start*rate)));
+      const end=config.throughTrackEnd?frames:Math.max(0,Math.min(frames,Math.ceil(config.end*rate)));
+      if(frames*align>config.maxBytes)throw new Error('Decoded audio exceeds safe memory limit');
       if(end<=start)throw new Error('No audio in selected time range');
       const bytes=(end-start)*align;
-      if(bytes>config.maxBytes)throw new Error('Edited audio exceeds safe memory limit');
       const result=new Uint8Array(44+bytes),out=new DataView(result.buffer);
       const chunk=(at,str)=>{for(let i=0;i<str.length;i++)result[at+i]=str.charCodeAt(i)};
       chunk(0,'RIFF');out.setUint32(4,36+bytes,true);chunk(8,'WAVE');chunk(12,'fmt ');out.setUint32(16,16,true);
       out.setUint16(20,1,true);out.setUint16(22,channels,true);out.setUint32(24,rate,true);out.setUint32(28,rate*align,true);out.setUint16(32,align,true);out.setUint16(34,16,true);chunk(36,'data');out.setUint32(40,bytes,true);
       let factor=1;
       const n=(end-start)*channels;
-      if(config.gain==='normalize'){
+      const scanShare=config.gain==='normalize'?0.4:0;
+      if(scanShare){
         let peak=0;
         for(let i=0;i<n;i++){
-          if((i&65535)===0){if(signal?.aborted)throw abortError();await new Promise(resolve=>setTimeout(resolve,0));onProgress?.(.80+.08*i/n)}
+          if((i&65535)===0){await new Promise(resolve=>setTimeout(resolve,0));if(signal?.aborted)throw abortError();onProgress?.(scanShare*i/n)}
           const sample=Math.abs(view.getInt16(pcm+start*align+i*2,true));
           if(sample>peak)peak=sample;
         }
         if(peak)factor=Math.pow(10,-1/20)*32767/peak;
       }else if(config.gain!=='none'){factor=Math.pow(10,Number(config.gain)/20)}
       for(let i=0;i<n;i++){
-        if((i&65535)===0){if(signal?.aborted)throw abortError();await new Promise(resolve=>setTimeout(resolve,0));onProgress?.(.88+.12*i/n)}
+        if((i&65535)===0){await new Promise(resolve=>setTimeout(resolve,0));if(signal?.aborted)throw abortError();onProgress?.(scanShare+(1-scanShare)*i/n)}
         const raw=view.getInt16(pcm+start*align+i*2,true);
         out.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(raw*factor))),true);
       }
       onProgress?.(1);
-      return{data:result,duration:(end-start)/rate};
+      return{data:result,start:start/rate,end:end/rate,duration:(end-start)/rate};
     }
 
     function inspectWavePcm(data){
@@ -337,6 +371,131 @@
       if(frames<1)throw new Error('No PCM frames');
       return{src,view,pcm,rate,channels,align,frames,duration:frames/rate};
     }
+    // The pinned runner decodes FLAC in Ogg, but excludes PCM and native FLAC input.
+    // RFC 9639 verbatim subframes keep this handoff sample-exact without another codec.
+    async function makePcmEncodingInput(wavBytes, signal, onProgress) {
+      const wav = inspectWavePcm(wavBytes);
+      const blockSize = 4096;
+      const info = new Uint8Array(42);
+      const meta = new DataView(info.buffer);
+      info.set([0x66, 0x4c, 0x61, 0x43, 0, 0, 0, 34]);
+      meta.setUint16(8, blockSize);
+      meta.setUint16(10, blockSize);
+      meta.setUint32(18, wav.rate * 4096 + (wav.channels - 1) * 512 + 15 * 16);
+      meta.setUint32(22, wav.frames); // The edit budget keeps total frames below 2^32.
+      const parts = [];
+      const frameCrc = new Uint16Array(256);
+      const pageCrc = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let crc = i << 8;
+        for (let bit = 0; bit < 8; bit++) crc = (crc << 1) ^ ((crc & 0x8000) ? 0x8005 : 0);
+        frameCrc[i] = crc;
+        crc = i << 24;
+        for (let bit = 0; bit < 8; bit++) crc = (crc << 1) ^ ((crc >>> 31) ? 0x04c11db7 : 0);
+        pageCrc[i] = crc;
+      }
+      // One packet per Ogg page. Even the largest stereo block fits a single page.
+      function addPage(packet, flags, samples) {
+        const segments = Math.floor(packet.length / 255) + 1;
+        const page = new Uint8Array(27 + segments + packet.length);
+        const view = new DataView(page.buffer);
+        page.set([0x4f, 0x67, 0x67, 0x53, 0, flags]);
+        view.setUint32(6, samples, true);
+        view.setUint32(14, 1, true);
+        view.setUint32(18, parts.length, true);
+        page[26] = segments;
+        page.fill(255, 27, 26 + segments);
+        page[26 + segments] = packet.length % 255;
+        page.set(packet, 27 + segments);
+        let crc = 0;
+        for (const byte of page) crc = (crc << 8) ^ pageCrc[(crc >>> 24) ^ byte];
+        view.setUint32(22, crc, true);
+        parts.push(new Blob([page]));
+      }
+      const mapping = new Uint8Array(9 + info.length);
+      mapping.set([0x7f, 0x46, 0x4c, 0x41, 0x43, 1, 0, 0, 1]);
+      mapping.set(info, 9);
+      addPage(mapping, 2, 0);
+      addPage(Uint8Array.of(0x84, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0), 0, 0);
+      for (let first = 0, number = 0; first < wav.frames; first += blockSize, number++) {
+        if (number % 32 === 0) {
+          await new Promise(resolve => setTimeout(resolve, 0));
+          if (signal?.aborted) throw abortError();
+          onProgress?.(first / wav.frames);
+        }
+        const count = Math.min(blockSize, wav.frames - first);
+        const numberBytes = [];
+        let prefix = 0, value = number;
+        while (value >= (numberBytes.length ? 64 >> numberBytes.length : 128)) {
+          numberBytes.unshift(0x80 | (value & 63));
+          value >>>= 6;
+          prefix = (prefix >> 1) | 0xc0;
+        }
+        const header = [0xff, 0xf8, 0x70, ((wav.channels - 1) << 4) | 8,
+          prefix | value, ...numberBytes, (count - 1) >> 8, (count - 1) & 255];
+        let crc8 = 0;
+        for (const byte of header) {
+          crc8 ^= byte;
+          for (let bit = 0; bit < 8; bit++) crc8 = ((crc8 << 1) ^ ((crc8 & 128) ? 7 : 0)) & 255;
+        }
+        const frame = new Uint8Array(header.length + 1 + wav.channels * (1 + 2 * count) + 2);
+        frame.set(header);
+        let pos = header.length;
+        frame[pos++] = crc8;
+        for (let ch = 0; ch < wav.channels; ch++) {
+          frame[pos++] = 2; // Verbatim, without wasted bits.
+          let source = wav.pcm + first * wav.align + ch * 2;
+          for (let i = 0; i < count; i++, source += wav.align) {
+            frame[pos++] = wav.src[source + 1];
+            frame[pos++] = wav.src[source];
+          }
+        }
+        let crc16 = 0;
+        for (let i = 0; i < pos; i++) crc16 = ((crc16 << 8) ^ frameCrc[((crc16 >> 8) ^ frame[i]) & 255]) & 65535;
+        frame[pos++] = crc16 >> 8;
+        frame[pos] = crc16 & 255;
+        addPage(frame, first + count === wav.frames ? 4 : 0, first + count);
+      }
+      return new Blob(parts, { type: 'audio/ogg' });
+    }
+
+    function alignEditedM4a(data, duration) {
+      // The pinned AAC encoder writes its 1024 priming samples into the presentation.
+      // Its single-track MP4 already has a version-0 edit list. Keep the sample tables
+      // and media duration intact so decoders can still read the AAC preroll.
+      const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+      function child(parent, name, minimumPayload = 0) {
+        for (let pos = parent.start; pos + 8 <= parent.end;) {
+          const size = view.getUint32(pos);
+          if (size < 8 || pos + size > parent.end) break;
+          const tag = String.fromCharCode(...data.subarray(pos + 4, pos + 8));
+          if (tag === name && size >= 8 + minimumPayload) return {start:pos + 8, end:pos + size};
+          pos += size;
+        }
+        throw new Error('Invalid AAC output box: ' + name);
+      }
+      const movie = child({start:0,end:data.byteLength}, 'moov');
+      const track = child(movie, 'trak');
+      const movieHeader = child(movie, 'mvhd', 20).start;
+      const trackHeader = child(track, 'tkhd', 24).start;
+      const mediaHeader = child(child(track, 'mdia'), 'mdhd', 20).start;
+      const edit = child(child(track, 'edts'), 'elst', 20).start;
+      if ([movieHeader,trackHeader,mediaHeader,edit].some(pos => data[pos] !== 0) ||
+          view.getUint32(edit + 4) !== 1) throw new Error('Unsupported AAC output timing');
+      const movieScale = view.getUint32(movieHeader + 12);
+      const mediaScale = view.getUint32(mediaHeader + 12);
+      const priming = 1024;
+      const available = view.getUint32(mediaHeader + 16) - priming;
+      const frames = Math.min(available, Math.max(1, Math.round(duration * mediaScale)));
+      if (!movieScale || !mediaScale || !Number.isFinite(frames) || frames < 1) throw new Error('Invalid AAC output duration');
+      const presentation = Math.max(1, Math.round(frames * movieScale / mediaScale));
+      view.setUint32(movieHeader + 16, presentation);
+      view.setUint32(trackHeader + 20, presentation);
+      view.setUint32(edit + 8, presentation);
+      view.setInt32(edit + 12, priming);
+      return data;
+    }
+
     function waveformPeaks(data){
       const wav=inspectWavePcm(data),count=640,peaks=new Float32Array(count);
       for(let i=0;i<count;i++){
@@ -427,6 +586,7 @@
       clearWavePreview();state.waveErrorKey='waveCancelled';renderFormat();
     }
     async function loadWavePreview(){
+      stopTrackAudition();
       if(state.waveLoading||state.wavePreview||state.phase==='inspecting'||['preparing','processing'].includes(state.phase)||state.trimMode!=='range')return;
       const tr=selectedTrack(),settings=editConfiguration(tr);
       if(!tr||settings?.error){
@@ -483,9 +643,9 @@
     function sourceFormatLabel(file,formatName){const m=(file?.name||'').match(/\.([A-Za-z0-9]{1,8})$/);if(m)return m[1].toUpperCase();const f=(formatName||'').toLowerCase();if(f.includes('matroska'))return 'MKV / WebM';if(f.includes('mov'))return 'MP4 / MOV';if(f.includes('mpegts'))return 'MPEG-TS';if(f.includes('avi'))return 'AVI';if(f.includes('flv'))return 'FLV';if(f.includes('asf'))return 'ASF / WMV';if(f.includes('ogg'))return 'OGG';return t('genericVideo')}
     function selectedTrack(){return state.report?.audioStreams?.find(x=>x.index===state.selectedIndex)||null}
     function trackDisplay(track,i){const parts=[];if(track.title)parts.push(track.title);if(track.language)parts.push(track.language.toUpperCase());return parts.join(' · ')||t('trackLabel',{n:i+1})}
-    function setPhase(phase){state.phase=phase;const busy=phase==='processing'||phase==='preparing';if(busy)$('#waveAudio').pause();for(const id of ['waveLoadButton','wavePlayButton','waveMarkStart','waveMarkEnd','waveStartHandle','waveEndHandle'])$('#'+id).disabled=busy;$('#inspectStatus').hidden=phase!=='inspecting';$('#processingBox').classList.toggle('show',busy);$('#processingBox').setAttribute('aria-busy',busy?'true':'false');$('#formatPanel').setAttribute('aria-busy',busy?'true':'false');$('#extractButton').disabled=!canExtract()||busy;$('#cancelButton').disabled=!busy;$('#outputFilename').disabled=busy;for(const id of ['trimMode','trimStart','trimEnd','gainMode'])$('#'+id).disabled=busy||phase==='inspecting'||phase==='empty';for(const id of ['aacBitrate','mp3Bitrate','mp3Channels'])$('#'+id).disabled=busy;$$('input[name="audioTrack"]').forEach(input=>input.disabled=busy);$$('input[name="outputMode"]').forEach(input=>input.disabled=busy||input.closest('.format-choice')?.classList.contains('disabled'));const progress=$('#progressTrack');if(!busy){progress.removeAttribute('aria-valuenow');progress.removeAttribute('aria-valuetext')}}
-    function setMobilePage(page,{focus=false,scroll=true,announcePage=false}={}){state.mobilePage=page;const panel=$(`[data-mobile-page="${page}"]`);$$('[data-mobile-page]').forEach(el=>el.classList.toggle('mobile-active',el.dataset.mobilePage===page));$$('.mobile-tab').forEach(el=>{const active=el.dataset.page===page;el.classList.toggle('active',active);if(active){el.setAttribute('aria-current','step');el.tabIndex=0}else{el.removeAttribute('aria-current');el.tabIndex=-1}});if(page!=='format')$('#waveAudio').pause();if(!matchMedia('(max-width:560px)').matches||!panel){if(page==='format')requestAnimationFrame(drawWave);return}if(page==='format')requestAnimationFrame(drawWave);const title=panel.querySelector('h2');if(announcePage&&title)announce(title.textContent);requestAnimationFrame(()=>{if(scroll){const header=document.querySelector('.app-header');const offset=(header?.getBoundingClientRect().height||58)+10;const top=Math.max(0,window.scrollY+panel.getBoundingClientRect().top-offset);window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}if(focus&&title)title.focus({preventScroll:true})})}
-    function navigateToStep(page,{focus=true,announcePage=false}={}){if(matchMedia('(max-width:560px)').matches){setMobilePage(page,{focus,announcePage});return}const panel=$(`[data-mobile-page="${page}"]`);if(!panel)return;const title=panel.querySelector('h2');if(announcePage&&title)announce(title.textContent);requestAnimationFrame(()=>{const header=document.querySelector('.app-header');const offset=(header?.getBoundingClientRect().height||58)+10;const top=Math.max(0,window.scrollY+panel.getBoundingClientRect().top-offset);window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(focus&&title)title.focus({preventScroll:true})})}
+    function setPhase(phase){state.phase=phase;const busy=phase==='processing'||phase==='preparing';if(busy)$('#waveAudio').pause();if(busy||phase==='inspecting')stopTrackAudition();updateAuditionControls();for(const id of ['waveLoadButton','wavePlayButton','waveMarkStart','waveMarkEnd','waveStartHandle','waveEndHandle'])$('#'+id).disabled=busy;$('#inspectStatus').hidden=phase!=='inspecting';$('#processingBox').classList.toggle('show',busy);$('#processingBox').setAttribute('aria-busy',busy?'true':'false');$('#formatPanel').setAttribute('aria-busy',busy?'true':'false');$('#extractButton').disabled=!canExtract()||busy;$('#cancelButton').disabled=!busy;$('#outputFilename').disabled=busy;for(const id of ['trimMode','trimStart','trimEnd','gainMode'])$('#'+id).disabled=busy||phase==='inspecting'||phase==='empty';for(const id of ['aacBitrate','mp3Bitrate','mp3Channels'])$('#'+id).disabled=busy;$$('input[name="audioTrack"]').forEach(input=>input.disabled=busy);$$('input[name="outputMode"]').forEach(input=>input.disabled=busy||input.closest('.format-choice')?.classList.contains('disabled'));const progress=$('#progressTrack');if(!busy){progress.removeAttribute('aria-valuenow');progress.removeAttribute('aria-valuetext')}}
+    function setMobilePage(page,{focus=false,scroll=true,announcePage=false}={}){state.mobilePage=page;if(page!=='audio'&&matchMedia('(max-width:560px)').matches)stopTrackAudition();const panel=$(`[data-mobile-page="${page}"]`);$$('[data-mobile-page]').forEach(el=>el.classList.toggle('mobile-active',el.dataset.mobilePage===page));$$('.mobile-tab').forEach(el=>{const active=el.dataset.page===page;el.classList.toggle('active',active);if(active){el.setAttribute('aria-current','step');el.tabIndex=0}else{el.removeAttribute('aria-current');el.tabIndex=-1}});if(page!=='format')$('#waveAudio').pause();if(!matchMedia('(max-width:560px)').matches||!panel){if(page==='format')requestAnimationFrame(drawWave);return}if(page==='format')requestAnimationFrame(drawWave);const title=panel.querySelector('h2');if(announcePage&&title)announce(title.textContent);requestAnimationFrame(()=>{if(scroll){const header=document.querySelector('.app-header');const offset=(header?.getBoundingClientRect().height||58)+10;const top=Math.max(0,window.scrollY+panel.getBoundingClientRect().top-offset);window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}if(focus&&title)title.focus({preventScroll:true})})}
+    function navigateToStep(page,{focus=true,announcePage=false}={}){if(page!=='audio')stopTrackAudition();if(matchMedia('(max-width:560px)').matches){setMobilePage(page,{focus,announcePage});return}const panel=$(`[data-mobile-page="${page}"]`);if(!panel)return;const title=panel.querySelector('h2');if(announcePage&&title)announce(title.textContent);requestAnimationFrame(()=>{const header=document.querySelector('.app-header');const offset=(header?.getBoundingClientRect().height||58)+10;const top=Math.max(0,window.scrollY+panel.getBoundingClientRect().top-offset);window.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});if(focus&&title)title.focus({preventScroll:true})})}
     function unlockTabs(){const ready=!!state.report&&state.report.format?.videoStreamCount>0&&state.report.format?.audioStreamCount>0;const result=!!state.result||!!state.attempt;const map={video:true,audio:ready,format:ready,result};$$('.mobile-tab').forEach(b=>{b.disabled=!map[b.dataset.page];if(b.disabled)b.tabIndex=-1});for(const [id,enabled] of [['audioPanel',ready],['formatPanel',ready],['resultPanel',result]]){const panel=$('#'+id);panel.setAttribute('aria-disabled',enabled?'false':'true');panel.inert=!enabled}}
     async function inflateBase64(id,asText=false){const raw=$('#'+id).textContent.trim();const bin=atob(raw);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);if(typeof DecompressionStream!=='function')throw new Error('DecompressionStream unavailable');const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));const ab=await new Response(stream).arrayBuffer();return asText?new TextDecoder().decode(ab):ab}
     async function getRunner(){if(state.runner)return state.runner;if(!state.runtimePromise)state.runtimePromise=(async()=>{const [coreJsText,wasmBytes]=await Promise.all([inflateBase64('ffmpeg-js-gzip',true),inflateBase64('ffmpeg-wasm-gzip',false)]);if(!window.BrowserFFmpeg)throw new Error('BrowserFFmpeg unavailable');state.runner=await BrowserFFmpeg.loadEmbedded({coreJsText,wasmBytes});return state.runner})().catch(e=>{state.runtimePromise=null;throw e});return state.runtimePromise}
@@ -495,22 +655,408 @@
     function isCurrentOperation(operationId,generation){return operationId===state.operationId&&generation===state.generation}
     function abortError(){const e=new Error('Operation cancelled.');e.name='AbortError';return e}
     async function requestSource(file){if(!file)return;if(state.result&&!state.result.downloadRequested){const ok=await Confirm.ask(t('replaceConfirm'));if(!ok){$('#fileInput').value='';return}}await loadSource(file)}
-    async function loadSource(file){const gen=++state.generation;const operationId=++state.operationId;const previousAbort=state.abort;state.abort=null;if(previousAbort&&!previousAbort.signal.aborted)previousAbort.abort();revokeResult();clearWavePreview();state.result=null;state.attempt=null;state.file=file;document.body.classList.add('has-source');state.report=null;state.selectedIndex=null;state.sourceErrorKey=null;$('#sourceError').hidden=true;$('#sourceErrorDetails').hidden=true;$('#sourceErrorDiagnostic').textContent='';$('#sourceCard').classList.add('show');$('#dropZone').hidden=true;$('#sourceName').textContent=file.name;$('#sourceDuration').textContent='';$('#sourceSize').textContent=bytesText(file.size);$('#sourceContainer').textContent='';$('#trackList').replaceChildren();$('#audioSummary').replaceChildren();$('#copyUnsupported').hidden=true;$('#resultCard').classList.remove('show');$('#resultEmpty').hidden=false;$('#outputFilename').value=defaultOutputBase();state.trimMode='full';state.trimStart='0:00';state.trimEnd='';state.trimEndAuto=true;state.gainMode='none';$('#trimMode').value='full';$('#trimStart').value='0:00';$('#trimEnd').value='';$('#gainMode').value='none';$('#timeFields').hidden=true;$('#editNote').hidden=true;$('#editError').hidden=true;$('#waveReady').hidden=true;$('#waveLoadButton').hidden=false;$('#waveStatus').hidden=true;setPhase('inspecting');unlockTabs();setMobilePage('video',{focus:true});const controller=new AbortController();state.abort=controller;try{const runner=await getRunner();if(!isCurrentOperation(operationId,gen))return;if(controller.signal.aborted)throw abortError();const inputPath=virtualInputPath(file,gen);const reportPath='/inspect-'+gen+'.json';const sourceBlob=workerFsBlob(file);const out=await runner.run({files:[{name:inputPath,data:sourceBlob,workerfs:true}],outputs:[reportPath],args:BrowserFFmpeg.videoAudioExtractorInspectArgs({input:inputPath,output:reportPath}),signal:controller.signal});if(!isCurrentOperation(operationId,gen))return;const report=BrowserFFmpeg.decodeJsonOutput(out,reportPath);state.report=report;if(state.abort===controller)state.abort=null;if(report.format?.videoStreamCount===0&&report.format?.audioStreamCount>0){setSourceError('audioOnly');setPhase('error');return}if((report.format?.videoStreamCount||0)>0&&(report.format?.audioStreamCount||0)===0){setSourceError('noAudio');setPhase('error');return}if(!(report.format?.videoStreamCount>0)){setSourceError('inspectFailed','Inspection completed but no video stream was reported.');setPhase('error');return}state.selectedIndex=chooseDefaultTrack(report.audioStreams||[]);const initialTrack=selectedTrack();$('#trimEnd').value=sourceAudioDuration(initialTrack)==null?'':waveTime(sourceAudioDuration(initialTrack));state.trimEndAuto=true;$('#mp3Channels').value=String(state.mp3Channels);renderReport();setPhase('ready');unlockTabs();if(matchMedia('(max-width:560px)').matches)setMobilePage((report.audioStreams?.length||0)>1?'audio':'format',{focus:true})}catch(e){if(!isCurrentOperation(operationId,gen))return;if(state.abort===controller)state.abort=null;if(e?.name==='AbortError')return;console.error(e);setSourceError(inspectErrorMessage(e),diagnosticText(e));setPhase('error')}}
+    async function loadSource(file){const gen=++state.generation;const operationId=++state.operationId;const previousAbort=state.abort;state.abort=null;if(previousAbort&&!previousAbort.signal.aborted)previousAbort.abort();revokeResult();clearWavePreview();state.result=null;state.attempt=null;state.file=file;document.body.classList.add('has-source');state.report=null;state.selectedIndex=null;renderEditAvailability(null);state.sourceErrorKey=null;$('#sourceError').hidden=true;$('#sourceErrorDetails').hidden=true;$('#sourceErrorDiagnostic').textContent='';$('#sourceCard').classList.add('show');$('#dropZone').hidden=true;$('#sourceName').textContent=file.name;$('#sourceDuration').textContent='';$('#sourceSize').textContent=bytesText(file.size);$('#sourceContainer').textContent='';$('#trackList').replaceChildren();$('#audioSummary').replaceChildren();$('#copyUnsupported').hidden=true;$('#resultCard').classList.remove('show');$('#resultEmpty').hidden=false;$('#outputFilename').value=defaultOutputBase();state.trimMode='full';state.trimStart='0:00';state.trimEnd='';state.trimEndAuto=true;state.gainMode='none';$('#trimMode').value='full';$('#trimStart').value='0:00';$('#trimEnd').value='';$('#gainMode').value='none';$('#timeFields').hidden=true;$('#editNote').hidden=true;$('#editError').hidden=true;$('#waveReady').hidden=true;$('#waveLoadButton').hidden=false;$('#waveStatus').hidden=true;setPhase('inspecting');unlockTabs();setMobilePage('video',{focus:true});const controller=new AbortController();state.abort=controller;try{const runner=await getRunner();if(!isCurrentOperation(operationId,gen))return;if(controller.signal.aborted)throw abortError();const inputPath=virtualInputPath(file,gen);const reportPath='/inspect-'+gen+'.json';const sourceBlob=workerFsBlob(file);const out=await runner.run({files:[{name:inputPath,data:sourceBlob,workerfs:true}],outputs:[reportPath],args:BrowserFFmpeg.videoAudioExtractorInspectArgs({input:inputPath,output:reportPath}),signal:controller.signal});if(!isCurrentOperation(operationId,gen))return;const report=BrowserFFmpeg.decodeJsonOutput(out,reportPath);state.report=report;if(state.abort===controller)state.abort=null;if(report.format?.videoStreamCount===0&&report.format?.audioStreamCount>0){setSourceError('audioOnly');setPhase('error');return}if((report.format?.videoStreamCount||0)>0&&(report.format?.audioStreamCount||0)===0){setSourceError('noAudio');setPhase('error');return}if(!(report.format?.videoStreamCount>0)){setSourceError('inspectFailed','Inspection completed but no video stream was reported.');setPhase('error');return}state.selectedIndex=chooseDefaultTrack(report.audioStreams||[]);const initialTrack=selectedTrack();$('#trimEnd').value=sourceAudioDuration(initialTrack)==null?'':waveTime(sourceAudioDuration(initialTrack));state.trimEndAuto=true;$('#mp3Channels').value=String(state.mp3Channels);renderReport();setPhase('ready');unlockTabs();if(matchMedia('(max-width:560px)').matches)setMobilePage((report.audioStreams?.length||0)>1?'audio':'format',{focus:true})}catch(e){if(!isCurrentOperation(operationId,gen))return;if(state.abort===controller)state.abort=null;if(e?.name==='AbortError')return;console.error(e);setSourceError(inspectErrorMessage(e),diagnosticText(e));setPhase('error')}}
     function chooseDefaultTrack(tracks){return (tracks.find(x=>x.default)||tracks[0])?.index??null}
     function setSourceError(messageKey,details=''){state.sourceErrorKey=messageKey;const d=String(details||'').trim();$('#sourceErrorText').textContent=t(messageKey);$('#sourceErrorDiagnostic').textContent=d;$('#sourceErrorDetails').hidden=!d;$('#sourceError').hidden=false;unlockTabs()}
-    function renderReport(){const r=state.report;if(!r)return;$('#sourceDuration').textContent=durationText(r.format?.duration);$('#sourceContainer').textContent=sourceFormatLabel(state.file,r.format?.name);const tracks=r.audioStreams||[];$('#singleTrackNote').hidden=tracks.length!==1;const list=$('#trackList');list.replaceChildren();if(tracks.length>1){tracks.forEach((track,i)=>{const label=document.createElement('label');label.className='track-option'+(track.index===state.selectedIndex?' selected':'');const radio=document.createElement('input');radio.type='radio';radio.name='audioTrack';radio.checked=track.index===state.selectedIndex;radio.disabled=['preparing','processing'].includes(state.phase);radio.addEventListener('change',()=>{clearWavePreview();state.selectedIndex=track.index;const endTime=sourceAudioDuration(track);$('#trimEnd').value=endTime==null?'':waveTime(endTime);state.trimEndAuto=true;$('#mp3Channels').value=String(state.mp3Channels);renderReport();if(state.trimMode==='range')void loadWavePreview();});const body=document.createElement('div');const name=document.createElement('div');name.className='track-name';name.textContent=trackDisplay(track,i);body.append(name);const badges=document.createElement('div');badges.className='track-badges';const vals=[track.codec?.name?.toUpperCase(),bitrateText(track.codec?.bitRate),track.sampleRate?`${track.sampleRate/1000} kHz`:null,track.channels?`${track.channels} ${t('channels')}`:null];if(track.default)vals.push(t('defaultTrack'));vals.filter(Boolean).forEach((v,j)=>{const b=document.createElement('span');b.className='badge'+(track.default&&j===vals.length-1?' default':'');b.textContent=v;badges.append(b)});body.append(badges);label.append(radio,body);list.append(label)})}renderAudioSummary();renderFormat()}
+    function renderReport(){
+      const report = state.report;
+      if (!report) return;
+      $('#sourceDuration').textContent = durationText(report.format?.duration);
+      $('#sourceContainer').textContent = sourceFormatLabel(state.file,report.format?.name);
+      const tracks = report.audioStreams || [];
+      $('#singleTrackNote').hidden = tracks.length !== 1;
+      const list = $('#trackList');
+      list.replaceChildren();
+      if (tracks.length > 1) tracks.forEach((track,i) => {
+        const label = document.createElement('label');
+        const selected = track.index === state.selectedIndex;
+        label.className = 'track-option' + (selected ? ' selected' : '');
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'audioTrack';
+        radio.checked = selected;
+        radio.disabled = ['preparing','processing'].includes(state.phase);
+        radio.addEventListener('change',() => {
+          stopTrackAudition();
+          clearWavePreview();
+          state.selectedIndex = track.index;
+          const endTime = sourceAudioDuration(track);
+          $('#trimEnd').value = endTime == null ? '' : waveTime(endTime);
+          state.trimEndAuto = true;
+          $('#mp3Channels').value = String(state.mp3Channels);
+          // Keep the native radios mounted so arrow-key selection retains focus.
+          for (const option of list.querySelectorAll('.track-option')) {
+            option.classList.toggle('selected',option.querySelector('input').checked);
+          }
+          renderAudioSummary();
+          renderFormat();
+          if (state.trimMode === 'range') void loadWavePreview();
+        });
+        const body = document.createElement('div'), name = document.createElement('div');
+        name.className = 'track-name';
+        name.textContent = trackDisplay(track,i);
+        const badges = document.createElement('div');
+        badges.className = 'track-badges';
+        const values = [track.codec?.name?.toUpperCase(),bitrateText(track.codec?.bitRate),
+          track.sampleRate ? track.sampleRate / 1000 + ' kHz' : null,
+          track.channels ? track.channels + ' ' + t('channels') : null].filter(Boolean);
+        if (track.default) values.push(t('defaultTrack'));
+        values.forEach((value,index) => {
+          const badge = document.createElement('span');
+          badge.className = 'badge' + (track.default && index === values.length - 1 ? ' default' : '');
+          badge.textContent = value;
+          badges.append(badge);
+        });
+        body.append(name,badges);
+        label.append(radio,body);
+        appendAuditionRow(list,label,track,i);
+      });
+      renderAudioSummary();
+      renderFormat();
+    }
     function renderAudioSummary(){const tr=selectedTrack();const box=$('#audioSummary');box.replaceChildren();if(!tr)return;const rows=[[t('audioCodecLabel'),tr.codec?.name?.toUpperCase()||'—'],[t('bitrateLabel'),bitrateText(tr.codec?.bitRate)],[t('sampleRateLabel'),tr.sampleRate?`${tr.sampleRate/1000} kHz`:'—'],[t('channelsLabel'),tr.channelLayout|| (tr.channels?`${tr.channels} ${t('channels')}`:'—')]];rows.forEach(([a,b])=>{const d=document.createElement('div');d.className='summary-item';const l=document.createElement('span');l.className='summary-label';l.textContent=a;const v=document.createElement('span');v.className='summary-value';v.textContent=b;d.append(l,v);box.append(d)})}
-    function outputSpec(){const tr=selectedTrack();if(!tr)return null;if(editsEnabled()){const formats=tr.transcode?.formats||[];return tr.transcode?.supported&&formats.includes('wav')?{mode:'edit',format:'wav',ext:'wav'}:null}if(state.outputMode==='copy')return tr.copy?.supported&&tr.copy.format?{mode:'copy',format:tr.copy.format,ext:tr.copy.extension||tr.copy.format}:null;const formats=tr.transcode?.formats||[];if(tr.transcode?.supported&&formats.includes(state.outputMode))return{mode:'transcode',format:state.outputMode,ext:state.outputMode};return null} function canExtract(){return !!(!state.waveLoading&&state.file&&outputSpec()&&(!editsEnabled()||!editConfiguration(selectedTrack())?.error)&&!['inspecting','preparing','processing'].includes(state.phase))}
-    function renderFormat(){const tr=selectedTrack();const editing=editsEnabled();$('#waveEditor').hidden=state.trimMode!=='range';$('#waveLoadButton').hidden=!!state.wavePreview||state.waveLoading||!state.waveErrorKey;$('#waveCancelButton').hidden=!state.waveLoading;$('#waveReady').hidden=!state.wavePreview||state.trimMode!=='range';$('#waveStatus').hidden=!state.waveLoading&&!state.waveErrorKey;$('#waveStatus').textContent=state.waveLoading?t('waveLoading'):state.waveErrorKey?t(state.waveErrorKey):'';if(editing){if(state.preEditOutputMode==null)state.preEditOutputMode=state.outputMode;state.outputMode='wav'}else if(state.preEditOutputMode!=null){state.outputMode=state.preEditOutputMode;state.preEditOutputMode=null}$('#timeFields').hidden=state.trimMode!=='range';$('#editNote').hidden=!editing;const check=editConfiguration(tr);$('#editError').hidden=!check?.error;$('#editError').textContent=check?.error?t(check.error):'';const copyOk=!!(tr?.copy?.supported&&tr.copy.format);const transcodeFormats=tr?.transcode?.formats||[];const transcodeOk=!!tr?.transcode?.supported;$$('.format-choice').forEach(el=>{const mode=el.dataset.mode;const disabled=editing?mode!=='wav'||!(transcodeOk&&transcodeFormats.includes('wav')):mode==='copy'?!copyOk:!(transcodeOk&&transcodeFormats.includes(mode));el.classList.toggle('disabled',disabled);el.classList.toggle('selected',mode===state.outputMode);const input=el.querySelector('input');input.disabled=disabled||['preparing','processing'].includes(state.phase);input.checked=mode===state.outputMode});if(state.outputMode==='copy'&&!copyOk&&transcodeOk){const fallback=['m4a','mp3','wav'].find(x=>transcodeFormats.includes(x));if(fallback){state.outputMode=fallback;return renderFormat()}}const spec=outputSpec();$('#formatPill').textContent=copyOk?formatName(tr.copy.format):'—';$('#filenameExtension').textContent=spec?'.'+spec.ext:'—';$('#copyUnsupported').hidden=editing||copyOk||!tr;if(!copyOk&&tr)$('#copyUnsupportedText').textContent=t('copyUnavailable');$('#aacBitrateRow').hidden=state.outputMode!=='m4a';$('#mp3BitrateRow').hidden=state.outputMode!=='mp3';$('#mp3ChannelsRow').hidden=state.outputMode!=='mp3';$('#mp3ChannelWarning').hidden=!(state.outputMode==='mp3'&&Number(tr?.channels)>2);let estimate=null;const duration=editing&&!check?.error?check.end-check.start:sourceAudioDuration(tr);if(spec&&Number.isFinite(duration)){if(spec.mode==='copy'&&Number.isFinite(tr.codec?.bitRate))estimate=tr.codec.bitRate*duration/8;else if(spec.format==='m4a')estimate=state.aacBitrateKbps*1000*duration/8;else if(spec.format==='mp3')estimate=state.mp3BitrateKbps*1000*duration/8;else if(spec.format==='wav'&&Number.isFinite(tr.sampleRate)&&Number.isFinite(tr.channels))estimate=tr.sampleRate*tr.channels*2*duration}$('#outputEstimate').textContent=estimate?t('approx',{size:bytesText(estimate)}):'';const channelLabel=state.mp3Channels===1?t('mono'):t('stereo');$('#methodSummary').textContent=!spec?'':spec.mode==='copy'?t('copyMethod'):spec.format==='m4a'?t('m4aMethod',{bitrate:state.aacBitrateKbps}):spec.format==='mp3'?t('mp3Method',{bitrate:state.mp3BitrateKbps,channels:channelLabel}):t('wavMethod');$('#extractButton').disabled=!canExtract()||['processing','preparing'].includes(state.phase)}
+    function appendAuditionRow(list, label, track, index) {
+      const row = document.createElement('div');
+      row.className = 'audition-row';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'button';
+      button.dataset.auditionTrack = String(track.index);
+      button.dataset.trackLabel = trackDisplay(track,index);
+      button.addEventListener('click',() => listenToTrack(track));
+      row.append(label,button);
+      list.append(row);
+    }
+
+    function updateAuditionControls() {
+      const preview = state.audition;
+      const busy = state.waveLoading || ['inspecting','preparing','processing'].includes(state.phase);
+      for (const button of $$('[data-audition-track]')) {
+        const active = preview?.track.index === Number(button.dataset.auditionTrack) && !preview.failed;
+        const action = t(active ? 'stopListen' : 'listenTrack');
+        button.disabled = busy;
+        button.textContent = action;
+        button.setAttribute('aria-label', action + ' · ' + button.dataset.trackLabel);
+      }
+      const status = $('#trackAuditionStatus');
+      const index = preview ? state.report?.audioStreams.indexOf(preview.track) : -1;
+      const message = preview ? t(preview.status,{track:trackDisplay(preview.track,index)}) : '';
+      if (status.textContent !== message) status.textContent = message;
+    }
+
+    function releaseAuditionAudio(preview) {
+      const audio = preview.audio;
+      if (audio) {
+        audio.onloadedmetadata = audio.onerror = audio.onplay = audio.onpause = null;
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        audio.remove();
+        preview.audio = null;
+      }
+      if (preview.url) URL.revokeObjectURL(preview.url);
+      preview.url = null;
+    }
+
+    function stopTrackAudition() {
+      const preview = state.audition;
+      if (!preview) return;
+      state.audition = null;
+      preview.controller.abort();
+      releaseAuditionAudio(preview);
+      updateAuditionControls();
+    }
+
+    function listenToTrack(track) {
+      if (!state.file || state.waveLoading || ['inspecting','preparing','processing'].includes(state.phase)) return;
+      const previous = state.audition;
+      const sameTrack = previous?.track.index === track.index && !previous.failed;
+      const position = previous?.audio?.readyState ? previous.audio.currentTime : previous?.position || 0;
+      stopTrackAudition();
+      if (sameTrack) return;
+      $('#waveAudio').pause();
+      $('#audioPreview').pause();
+      const source = state.file, gen = state.generation;
+      const preview = {track,position,status:'prepareListen',controller:new AbortController(),url:null,audio:null,failed:false};
+      state.audition = preview;
+      updateAuditionControls();
+      const current = () => state.audition === preview && state.generation === gen;
+      const types = {m4a:'audio/mp4',opus:'audio/ogg; codecs=opus',ogg:'audio/ogg',mp3:'audio/mpeg',flac:'audio/flac'};
+      // Preparing a preview produces a complete local audio file. Bound both paths,
+      // use stream copy first, and release the previous track before allocating the next.
+      const limit = (matchMedia('(max-width:560px)').matches ? 32 : 64) * 1024 * 1024;
+      const duration = sourceAudioDuration(track);
+      const canConvert = track.transcode?.supported && track.transcode.formats?.includes('mp3');
+      const format = track.copy?.format, mime = types[format];
+      const canCopy = track.copy?.supported && mime && document.createElement('audio').canPlayType(mime);
+      const bitrate = track.codec?.bitRate;
+      const copySize = duration && bitrate > 0 ? Math.min(source.size,duration * bitrate / 8) : source.size;
+      const canEncodePreview = canConvert && duration > 0 && duration * 16000 + 4096 <= limit;
+
+      function fail(status) {
+        if (!current()) return;
+        releaseAuditionAudio(preview);
+        preview.failed = true;
+        preview.status = status;
+        updateAuditionControls();
+      }
+      async function prepare(copy) {
+        releaseAuditionAudio(preview);
+        preview.status = 'prepareListen';
+        updateAuditionControls();
+        try {
+          const runner = await getRunner();
+          if (!current()) return;
+          const target = copy ? format : 'mp3';
+          const input = virtualInputPath(source,gen), output = '/audition.' + target;
+          const options = {input,output,streamIndex:track.index,format:target,bitrateKbps:128,channels:track.channels === 1 ? 1 : 2};
+          const args = copy ? BrowserFFmpeg.videoAudioExtractorCopyArgs(options) : BrowserFFmpeg.videoAudioExtractorTranscodeArgs(options);
+          const result = await runner.run({files:[{name:input,data:workerFsBlob(source),workerfs:true}],outputs:[output],args,signal:preview.controller.signal});
+          if (!current()) return;
+          const bytes = result.files[0]?.data;
+          if (!bytes?.length) throw new Error('Empty preview');
+          if (bytes.length > limit) {
+            if (copy && canEncodePreview) return prepare(false);
+            return fail('listenTooLarge');
+          }
+          const audio = document.createElement('audio');
+          preview.audio = audio;
+          audio.controls = true;
+          audio.preload = 'auto';
+          audio.setAttribute('aria-labelledby','trackAuditionStatus');
+          audio.onplay = () => { preview.status = 'playingTrack'; updateAuditionControls(); };
+          audio.onpause = () => { preview.status = 'listenReady'; updateAuditionControls(); };
+          audio.onerror = () => {
+            if (!current() || audio !== preview.audio) return;
+            if (copy && canEncodePreview) void prepare(false);
+            else fail('listenFailed');
+          };
+          audio.onloadedmetadata = () => {
+            if (!current() || audio !== preview.audio) return;
+            const length = Number.isFinite(audio.duration) ? audio.duration : duration;
+            audio.currentTime = length > 0 ? Math.min(position, Math.max(0,length-.01)) : position;
+            preview.status = 'listenReady';
+            updateAuditionControls();
+            // Native controls remain usable when a browser requires another tap to play.
+            audio.play().catch(() => {});
+          };
+          $('#trackAuditionPlayer').append(audio);
+          preview.url = URL.createObjectURL(new Blob([bytes],{type:types[target]}));
+          audio.src = preview.url;
+        } catch {
+          if (!current()) return;
+          if (copy && canEncodePreview) void prepare(false);
+          else fail('listenFailed');
+        }
+      }
+      if (canCopy && copySize <= limit) void prepare(true);
+      else if (canEncodePreview) void prepare(false);
+      else fail(canCopy || canConvert ? 'listenTooLarge' : 'listenFailed');
+    }
+
+    function outputSpec(){
+      const tr = selectedTrack(), format = state.outputMode;
+      if (!tr) return null;
+      if (format === 'copy') {
+        if (editsEnabled() || !tr.copy?.supported || !tr.copy.format) return null;
+        return { mode: 'copy', format: tr.copy.format, ext: tr.copy.extension || tr.copy.format };
+      }
+      const formats = tr.transcode?.formats || [];
+      if (!tr.transcode?.supported || !formats.includes(format) || (editsEnabled() && !formats.includes('wav'))) return null;
+      return { mode: editsEnabled() ? 'edit' : 'transcode', format, ext: format };
+    }
+    function canExtract(){return !!(!state.waveLoading&&state.file&&outputSpec()&&(!editsEnabled()||!editConfiguration(selectedTrack())?.error)&&!['inspecting','preparing','processing'].includes(state.phase))}
+    function renderFormat(){
+      const track = selectedTrack();
+      updateAuditionControls();
+      renderEditAvailability(track);
+      const editing = editsEnabled(), ranged = state.trimMode === 'range';
+      $('#timeFields').hidden = !ranged;
+      $('#waveEditor').hidden = !ranged;
+      $('#waveLoadButton').hidden = !!state.wavePreview || state.waveLoading || !state.waveErrorKey;
+      $('#waveCancelButton').hidden = !state.waveLoading;
+      $('#waveReady').hidden = !state.wavePreview || !ranged;
+      $('#waveStatus').hidden = !state.waveLoading && !state.waveErrorKey;
+      $('#waveStatus').textContent = state.waveLoading ? t('waveLoading') : state.waveErrorKey ? t(state.waveErrorKey) : '';
+      $('#editNote').hidden = !editing;
+      const check = editConfiguration(track);
+      $('#editError').hidden = !check?.error;
+      $('#editError').textContent = check?.error ? t(check.error) : '';
+
+      if (editing) {
+        if (state.preEditOutputMode == null) state.preEditOutputMode = state.outputMode;
+        if (state.outputMode === 'copy') state.outputMode = 'wav';
+      } else if (state.preEditOutputMode != null) {
+        state.outputMode = state.preEditOutputMode;
+        state.preEditOutputMode = null;
+      }
+      const copyAvailable = !!(track?.copy?.supported && track.copy.format);
+      const formats = track?.transcode?.supported ? track.transcode.formats : [];
+      const available = mode => mode === 'copy' ? !editing && copyAvailable : formats.includes(mode);
+      if (track && !available(state.outputMode)) {
+        const fallback = ['m4a','mp3','wav','copy'].find(available);
+        if (fallback) state.outputMode = fallback;
+      }
+      const busy = ['preparing','processing'].includes(state.phase);
+      $$('.format-choice').forEach(el => {
+        const mode = el.dataset.mode, selected = mode === state.outputMode;
+        const disabled = !available(mode);
+        el.classList.toggle('disabled',disabled);
+        el.classList.toggle('selected',selected);
+        const input = el.querySelector('input');
+        input.disabled = disabled || busy;
+        input.checked = selected;
+      });
+      const spec = outputSpec();
+      $('#formatPill').textContent = copyAvailable ? formatName(track.copy.format) : '—';
+      $('#filenameExtension').textContent = spec ? '.' + spec.ext : '—';
+      $('#copyUnsupported').hidden = editing || copyAvailable || !track;
+      if (!copyAvailable && track) $('#copyUnsupportedText').textContent = t('copyUnavailable');
+      $('#aacBitrateRow').hidden = state.outputMode !== 'm4a';
+      $('#mp3BitrateRow').hidden = state.outputMode !== 'mp3';
+      $('#mp3ChannelsRow').hidden = state.outputMode !== 'mp3';
+      $('#mp3ChannelWarning').hidden = !(state.outputMode === 'mp3' && Number(track?.channels) > 2);
+
+      let estimate = null, method = '';
+      const duration = editing && !check?.error ? check.end - check.start : sourceAudioDuration(track);
+      if (spec?.mode === 'copy') {
+        method = t('copyMethod');
+        if (Number.isFinite(track.codec?.bitRate)) estimate = track.codec.bitRate * duration / 8;
+      } else if (spec?.format === 'm4a') {
+        method = t('m4aMethod',{bitrate:state.aacBitrateKbps});
+        estimate = state.aacBitrateKbps * 1000 * duration / 8;
+      } else if (spec?.format === 'mp3') {
+        const channels = state.mp3Channels === 1 ? t('mono') : t('stereo');
+        method = t('mp3Method',{bitrate:state.mp3BitrateKbps,channels});
+        estimate = state.mp3BitrateKbps * 1000 * duration / 8;
+      } else if (spec?.format === 'wav') {
+        method = t('wavMethod');
+        estimate = track.sampleRate * track.channels * 2 * duration;
+      }
+      $('#outputEstimate').textContent = estimate > 0 && Number.isFinite(estimate) && !check?.error ? t('approx',{size:bytesText(estimate)}) : '';
+      $('#methodSummary').textContent = method;
+      $('#extractButton').disabled = !canExtract();
+    }
     function renderDynamicText(){if(state.report){renderReport()}if(state.sourceErrorKey)$('#sourceErrorText').textContent=t(state.sourceErrorKey);if(state.result||state.attempt){renderResult()}$('#confirmOk').textContent=t('openNewVideo');$('#confirmCancel').textContent=t('cancel')}
     function normalizedOutputBase(){let v=safeBase($('#outputFilename').value);if(!v)v='audio';$('#outputFilename').value=v;return v}
-    async function extract(){if(['preparing','processing'].includes(state.phase)||state.waveLoading)return;const tr=selectedTrack(),spec=outputSpec();if(!spec||!state.file)return;const edit=editsEnabled()?editConfiguration(tr):null;if(edit?.error){$('#editError').hidden=false;$('#editError').textContent=t(edit.error);return}if(matchMedia('(max-width:560px)').matches&&state.mobilePage!=='format')setMobilePage('format',{focus:true});const oldResult=state.result;const gen=state.generation;const operationId=++state.operationId;const format=spec.format,ext=spec.ext;const outputName=normalizedOutputBase()+'.'+ext;const aacBitrateKbps=state.aacBitrateKbps,mp3BitrateKbps=state.mp3BitrateKbps,mp3Channels=state.mp3Channels;const controller=new AbortController();state.abort=controller;state.attempt=null;const cachedWave=edit&&state.wavePreview?.generation===gen&&state.wavePreview?.trackIndex===tr.index?state.wavePreview:null;if(oldResult)renderResult();setPhase('preparing');$('#processingText').textContent=spec.mode==='copy'?t('extracting'):t('converting');$('#progressText').textContent='';$('#progressTrack').classList.add('indeterminate');$('#progressTrack').removeAttribute('aria-valuenow');$('#progressTrack').setAttribute('aria-valuetext',t('processing'));$('#progressBar').style.width='0';try{const runner=cachedWave?null:await getRunner();if(!isCurrentOperation(operationId,gen))return;if(controller.signal.aborted)throw abortError();setPhase('processing');const inputPath=virtualInputPath(state.file,gen);const outputPath='/output-'+operationId+'-'+Date.now()+'.'+ext;const args=spec.mode==='copy'?BrowserFFmpeg.videoAudioExtractorCopyArgs({input:inputPath,streamIndex:tr.index,format,output:outputPath}):BrowserFFmpeg.videoAudioExtractorTranscodeArgs({input:inputPath,streamIndex:tr.index,format,bitrateKbps:format==='mp3'?mp3BitrateKbps:aacBitrateKbps,channels:format==='mp3'?mp3Channels:undefined,output:outputPath});const out=cachedWave?{files:[{name:outputPath,data:cachedWave.data}]}:await runner.run({files:[{name:inputPath,data:workerFsBlob(state.file),workerfs:true}],outputs:[outputPath],args,signal:controller.signal,onProgress:p=>{if(!isCurrentOperation(operationId,gen)||!Number.isFinite(p))return;const pct=Math.max(0,Math.min(100,Math.round(p*(edit?80:100))));$('#progressTrack').classList.remove('indeterminate');$('#progressBar').style.width=pct+'%';$('#progressText').textContent=pct+'%';$('#progressTrack').setAttribute('aria-valuenow',String(pct));$('#progressTrack').setAttribute('aria-valuetext',pct+'%')}});if(!isCurrentOperation(operationId,gen))return;let file=out.files.find(x=>x.name===outputPath)||out.files[0];if(!file)throw new Error('No output file');let duration=sourceAudioDuration(tr);if(edit){const edited=await editWavPcm16(file.data,edit,controller.signal,p=>{if(!isCurrentOperation(operationId,gen))return;const pct=Math.max(0,Math.min(100,Math.round(cachedWave?(p-.8)*500:p*100)));$('#progressTrack').classList.remove('indeterminate');$('#progressBar').style.width=pct+'%';$('#progressText').textContent=pct+'%';$('#progressTrack').setAttribute('aria-valuenow',String(pct));$('#progressTrack').setAttribute('aria-valuetext',pct+'%')});if(!isCurrentOperation(operationId,gen)||controller.signal.aborted)throw abortError();file={name:outputPath,data:edited.data};duration=edited.duration}const type=format==='m4a'?'audio/mp4':format==='wav'?'audio/wav':format==='mp3'?'audio/mpeg':format==='flac'?'audio/flac':format==='ogg'?'audio/ogg':format==='opus'?'audio/ogg; codecs=opus':'application/octet-stream';const blob=new Blob([file.data],{type});file.data=new Uint8Array(0);out.files.length=0;const result={url:URL.createObjectURL(blob),format,ext,duration,size:blob.size,downloadRequested:false,name:outputName};state.result=result;state.attempt={kind:'success'};if(state.abort===controller)state.abort=null;if(oldResult&&oldResult!==result)revokeResult(oldResult);setPhase('result');unlockTabs();renderResult();announce(t('complete'));setMobilePage('result',{focus:true})}catch(e){if(!isCurrentOperation(operationId,gen))return;if(state.abort===controller)state.abort=null;if(e?.name==='AbortError'||controller.signal.aborted){state.result=oldResult;state.attempt={kind:'cancelled',messageKey:'noResultCreated',diagnostic:''};setPhase(oldResult?'result':'ready');unlockTabs();renderResult();setMobilePage('result',{focus:true});showToast(t('cancelled'));return}console.error(e);state.result=oldResult;state.attempt={kind:'error',messageKey:processErrorMessage(e),diagnostic:diagnosticText(e)};setPhase(oldResult?'result':'error');unlockTabs();renderResult();setMobilePage('result',{focus:true});showToast(t('processFailed'))}}
-    function renderResult(){const r=state.result,a=state.attempt;const attempt=$('#resultAttempt');const hasAttempt=!!a&&a.kind!=='success';attempt.hidden=!hasAttempt;if(hasAttempt){attempt.className='result-attempt notice '+(a.kind==='error'?'error':'info');attempt.setAttribute('aria-live',a.kind==='error'?'assertive':'polite');$('#resultAttemptTitle').textContent=a.kind==='error'?t('processFailedTitle'):t('cancelledTitle');$('#resultAttemptText').textContent=(a.messageKey?t(a.messageKey):(a.message||''))+(r?' '+t('previousResultKept'):'');$('#resultAttemptDiagnostic').textContent=a.diagnostic||'';$('#resultAttemptDetails').hidden=!(a.diagnostic&&a.kind==='error');$('#resultFailureActions').hidden=false}else{$('#resultAttemptDetails').hidden=true;$('#resultFailureActions').hidden=true}if(!r){$('#resultCard').classList.remove('show');$('#resultEmpty').hidden=hasAttempt;return}$('#resultEmpty').hidden=true;$('#resultCard').classList.add('show');$('#resultFormat').textContent=formatName(r.format);$('#resultDuration').textContent=durationText(r.duration);$('#resultSize').textContent=bytesText(r.size);const audio=$('#audioPreview');if(audio.getAttribute('src')!==r.url){audio.hidden=false;r.previewUnavailable=false;$('#previewNote').textContent='';audio.onerror=()=>{if(state.result!==r)return;r.previewUnavailable=true;$('#previewNote').textContent=t('previewUnavailable');audio.hidden=true};audio.onloadedmetadata=()=>{if(state.result!==r)return;audio.hidden=false;r.previewUnavailable=false;$('#previewNote').textContent='';if(Number.isFinite(audio.duration)&&audio.duration>0){r.duration=audio.duration;$('#resultDuration').textContent=durationText(r.duration)}};audio.src=r.url}if(r.previewUnavailable)$('#previewNote').textContent=t('previewUnavailable');const save=$('#saveButton');save.textContent=r.downloadRequested?t('saveAgain'):t('saveFormat',{format:formatName(r.format)});save.disabled=false;const saveState=$('#resultSaveState');saveState.classList.toggle('saved',!!r.downloadRequested);$('#resultSaveStateText').textContent=r.downloadRequested?t('savedState'):t('notSavedYet')}
+    async function extract(){
+      if (['preparing','processing'].includes(state.phase) || state.waveLoading) return;
+      const track = selectedTrack(), spec = outputSpec(), source = state.file;
+      if (!track || !spec || !source) return;
+      const edit = editsEnabled() ? editConfiguration(track) : null;
+      if (edit?.error) { renderFormat(); return; }
+      if (matchMedia('(max-width:560px)').matches && state.mobilePage !== 'format') setMobilePage('format',{focus:true});
+
+      const {format,ext} = spec;
+      const name = normalizedOutputBase() + '.' + ext;
+      const hasRange = state.trimMode === 'range';
+      const encoding = { format, bitrateKbps: format === 'mp3' ? state.mp3BitrateKbps : state.aacBitrateKbps, channels: state.mp3Channels };
+      const gen = state.generation, operationId = ++state.operationId;
+      const oldResult = state.result, controller = new AbortController();
+      const signal = controller.signal;
+      const cachedWave = edit && state.wavePreview?.generation === gen && state.wavePreview.trackIndex === track.index ? state.wavePreview : null;
+      const compressEdit = edit && format !== 'wav';
+      let duration = sourceAudioDuration(track), range = null;
+      const current = () => isCurrentOperation(operationId, gen);
+      const checkCurrent = () => { if (!current() || signal.aborted) throw abortError(); };
+      function progress(fraction) {
+        if (!current() || !Number.isFinite(fraction)) return;
+        const pct = Math.max(0,Math.min(100,Math.round(fraction * 100)));
+        const bar = $('#progressTrack');
+        bar.classList.remove('indeterminate');
+        bar.setAttribute('aria-valuenow',String(pct));
+        bar.setAttribute('aria-valuetext',pct+'%');
+        $('#progressBar').style.width = pct+'%';
+        $('#progressText').textContent = pct+'%';
+      }
+
+      state.abort = controller;
+      state.attempt = null;
+      if (oldResult) renderResult();
+      setPhase('preparing');
+      $('#processingText').textContent = spec.mode === 'copy' ? t('extracting') : t('converting');
+      $('#progressText').textContent = '';
+      $('#progressTrack').classList.add('indeterminate');
+      $('#progressTrack').removeAttribute('aria-valuenow');
+      $('#progressTrack').setAttribute('aria-valuetext',t('processing'));
+      $('#progressBar').style.width = '0';
+      try {
+        const runner = !cachedWave || compressEdit ? await getRunner() : null;
+        checkCurrent();
+        setPhase('processing');
+        const output = '/output-' + operationId + '.' + ext;
+        async function runAudio(input, blob, destination, options, onProgress) {
+          const args = spec.mode === 'copy'
+            ? BrowserFFmpeg.videoAudioExtractorCopyArgs({...options,input,output:destination})
+            : BrowserFFmpeg.videoAudioExtractorTranscodeArgs({...options,input,output:destination});
+          const out = await runner.run({files:[{name:input,data:blob,workerfs:true}],outputs:[destination],args,signal,onProgress});
+          checkCurrent();
+          const file = out.files.find(x => x.name === destination);
+          if (!file?.data?.length) throw new Error('No output file');
+          const data = file.data;
+          file.data=new Uint8Array(0);
+          return data;
+        }
+
+        const editEnd = compressEdit ? 0.60 : 1;
+        const decodeEnd = edit ? (cachedWave ? 0 : 0.8 * editEnd) : 1;
+        let data = cachedWave?.data;
+        if (!data) {
+          const options = edit ? {format:'wav'} : encoding;
+          const destination = edit ? '/decoded-' + operationId + '.wav' : output;
+          data = await runAudio(virtualInputPath(source,gen),workerFsBlob(source),destination,
+            {...options,streamIndex:track.index}, p => progress(p * decodeEnd));
+        }
+        if (edit) {
+          const edited = await editWavPcm16(data,edit,signal,
+            p => progress(decodeEnd + (editEnd - decodeEnd) * p));
+          checkCurrent();
+          duration = edited.duration;
+          if (hasRange) range = {start:edited.start,end:edited.end};
+          data = edited.data;
+        }
+        if (compressEdit) {
+          const input = '/workerfs/clip-' + operationId + '.oga';
+          const blob = await makePcmEncodingInput(data,signal,p => progress(0.60 + 0.10 * p));
+          data = null;
+          checkCurrent();
+          data = await runAudio(input,blob,output,{...encoding,streamIndex:0},p => progress(0.70 + 0.30 * p));
+          if (format === 'm4a') alignEditedM4a(data,duration);
+        }
+        checkCurrent();
+        const types = {m4a:'audio/mp4',wav:'audio/wav',mp3:'audio/mpeg',flac:'audio/flac',ogg:'audio/ogg',opus:'audio/ogg; codecs=opus'};
+        const blob = new Blob([data],{type:types[format] || 'application/octet-stream'});
+        state.result = {url:URL.createObjectURL(blob), format,ext,duration,range,size:blob.size,downloadRequested:false,name};
+        state.attempt = {kind:'success'};
+        state.abort = null;
+        if (oldResult) revokeResult(oldResult);
+        progress(1);
+        setPhase('result');
+        unlockTabs();
+        renderResult();
+        announce(t('complete'));
+        setMobilePage('result',{focus:true});
+      } catch (error) {
+        if (!current()) return;
+        state.abort = null;
+        state.result = oldResult;
+        const cancelled = error?.name === 'AbortError' || signal.aborted;
+        if (!cancelled) console.error(error);
+        state.attempt = cancelled ? {kind:'cancelled',messageKey:'noResultCreated',diagnostic:''}
+          : {kind:'error',messageKey:processErrorMessage(error),diagnostic:diagnosticText(error)};
+        setPhase(oldResult ? 'result' : (cancelled ? 'ready' : 'error'));
+        unlockTabs();
+        renderResult();
+        setMobilePage('result',{focus:true});
+        showToast(t(cancelled ? 'cancelled' : 'processFailed'));
+      }
+    }
+    function renderResult(){const r=state.result,a=state.attempt;const attempt=$('#resultAttempt');const hasAttempt=!!a&&a.kind!=='success';attempt.hidden=!hasAttempt;if(hasAttempt){attempt.className='result-attempt notice '+(a.kind==='error'?'error':'info');attempt.setAttribute('aria-live',a.kind==='error'?'assertive':'polite');$('#resultAttemptTitle').textContent=a.kind==='error'?t('processFailedTitle'):t('cancelledTitle');$('#resultAttemptText').textContent=(a.messageKey?t(a.messageKey):(a.message||''))+(r?' '+t('previousResultKept'):'');$('#resultAttemptDiagnostic').textContent=a.diagnostic||'';$('#resultAttemptDetails').hidden=!(a.diagnostic&&a.kind==='error');$('#resultFailureActions').hidden=false}else{$('#resultAttemptDetails').hidden=true;$('#resultFailureActions').hidden=true}if(!r){$('#resultCard').classList.remove('show');$('#resultEmpty').hidden=hasAttempt;return}$('#resultEmpty').hidden=true;$('#resultCard').classList.add('show');$('#resultFilename').textContent=r.name;$('#resultRange').textContent=r.range?`${resultTime(r.range.start)} – ${resultTime(r.range.end)}`:t('resultFullTrack');$('#resultFormat').textContent=formatName(r.format);$('#resultDuration').textContent=resultTime(r.duration);$('#resultSize').textContent=bytesText(r.size);const audio=$('#audioPreview');if(audio.getAttribute('src')!==r.url){audio.hidden=false;r.previewUnavailable=false;$('#previewNote').textContent='';audio.onerror=()=>{if(state.result!==r)return;r.previewUnavailable=true;$('#previewNote').textContent=t('previewUnavailable');audio.hidden=true};audio.onloadedmetadata=()=>{if(state.result!==r)return;audio.hidden=false;r.previewUnavailable=false;$('#previewNote').textContent='';if(!r.range&&Number.isFinite(audio.duration)&&audio.duration>0){r.duration=audio.duration;$('#resultDuration').textContent=resultTime(r.duration)}};audio.src=r.url}if(r.previewUnavailable)$('#previewNote').textContent=t('previewUnavailable');const save=$('#saveButton');save.textContent=r.downloadRequested?t('saveAgain'):t('saveFormat',{format:formatName(r.format)});save.disabled=false;const saveState=$('#resultSaveState');saveState.classList.toggle('saved',!!r.downloadRequested);$('#resultSaveStateText').textContent=r.downloadRequested?t('savedState'):t('notSavedYet')}
     function saveResult(){const r=state.result;if(!r?.url)return;const a=document.createElement('a');a.href=r.url;a.download=r.name;document.body.append(a);a.click();a.remove();r.downloadRequested=true;renderResult();showToast(t('saved'))}
     function cancelCurrent(){const controller=state.abort;if(!controller||controller.signal.aborted)return;controller.abort();$('#cancelButton').disabled=true;$('#processingText').textContent=t('cancelling');$('#progressTrack').setAttribute('aria-valuetext',t('cancelling'));announce(t('cancelling'))}
     $('#chooseButton').onclick=()=>$('#fileInput').click();$('#replaceButton').onclick=()=>$('#fileInput').click();$('#fileInput').addEventListener('change',e=>{const file=e.target.files?.[0];e.target.value='';requestSource(file)});$('#fileFallbackButton').addEventListener('click',()=>$('#fileFallbackInput').click());$('#fileFallbackInput').addEventListener('change',e=>{const file=e.target.files?.[0];e.target.value='';requestSource(file)});
     const dz=$('#dropZone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('dragover')}));dz.addEventListener('drop',e=>requestSource(e.dataTransfer?.files?.[0]));
-    $('#extractButton').onclick=extract;$('#cancelButton').onclick=cancelCurrent;$('#saveButton').onclick=saveResult;$('#extractAgainButton').onclick=()=>navigateToStep('format');$('#resultBackButton').onclick=()=>navigateToStep('format');$('#resultRetryButton').onclick=()=>{if(canExtract())extract();else navigateToStep('format')};$('#outputFilename').addEventListener('blur',normalizedOutputBase);$('#trimMode').addEventListener('change',e=>{state.trimMode=e.target.value==='range'?'range':'full';if(state.trimMode!=='range')clearWavePreview();renderFormat();if(state.trimMode==='range')void loadWavePreview();});$('#gainMode').addEventListener('change',e=>{state.gainMode=e.target.value;renderFormat()});for(const id of ['trimStart','trimEnd'])$('#'+id).addEventListener('input',()=>{if(id==='trimEnd')state.trimEndAuto=false;renderFormat();updateWaveUi()});$$('input[name="outputMode"]').forEach(r=>r.addEventListener('change',()=>{state.outputMode=r.value;writeStorage(storageKeys.outputMode,state.outputMode);renderFormat()}));$('#aacBitrate').addEventListener('change',e=>{state.aacBitrateKbps=Number(e.target.value)||192;writeStorage(storageKeys.aacBitrate,String(state.aacBitrateKbps));renderFormat()});$('#mp3Bitrate').addEventListener('change',e=>{state.mp3BitrateKbps=Number(e.target.value)||192;writeStorage(storageKeys.mp3Bitrate,String(state.mp3BitrateKbps));renderFormat()});$('#mp3Channels').addEventListener('change',e=>{state.mp3Channels=Number(e.target.value)===1?1:2;writeStorage(storageKeys.mp3Channels,String(state.mp3Channels));renderFormat()});
+    $('#extractButton').onclick=extract;$('#cancelButton').onclick=cancelCurrent;$('#saveButton').onclick=saveResult;$('#extractAgainButton').onclick=()=>navigateToStep('format');$('#resultBackButton').onclick=()=>navigateToStep('format');$('#resultRetryButton').onclick=()=>{if(canExtract())extract();else navigateToStep('format')};$('#outputFilename').addEventListener('blur',normalizedOutputBase);$('#trimMode').addEventListener('change',e=>{state.trimMode=e.target.value==='range'?'range':'full';if(state.trimMode!=='range')clearWavePreview();renderFormat();if(state.trimMode==='range')void loadWavePreview();});$('#gainMode').addEventListener('change',e=>{state.gainMode=e.target.value;renderFormat()});for(const id of ['trimStart','trimEnd'])$('#'+id).addEventListener('input',()=>{if(id==='trimEnd')state.trimEndAuto=false;renderFormat();updateWaveUi()});$$('input[name="outputMode"]').forEach(r=>r.addEventListener('change',()=>{state.outputMode=r.value;if(!editsEnabled())writeStorage(storageKeys.outputMode,state.outputMode);renderFormat()}));$('#aacBitrate').addEventListener('change',e=>{state.aacBitrateKbps=Number(e.target.value)||192;writeStorage(storageKeys.aacBitrate,String(state.aacBitrateKbps));renderFormat()});$('#mp3Bitrate').addEventListener('change',e=>{state.mp3BitrateKbps=Number(e.target.value)||192;writeStorage(storageKeys.mp3Bitrate,String(state.mp3BitrateKbps));renderFormat()});$('#mp3Channels').addEventListener('change',e=>{state.mp3Channels=Number(e.target.value)===1?1:2;writeStorage(storageKeys.mp3Channels,String(state.mp3Channels));renderFormat()});
 
     $('#waveLoadButton').onclick=loadWavePreview;
     $('#waveCancelButton').onclick=cancelWaveLoad;
@@ -523,6 +1069,8 @@
       waveAudio.play().catch(()=>{state.waveErrorKey='waveNoPreview';renderFormat()});
     }
     $('#wavePlayButton').onclick=waveTogglePlayback;
+    waveAudio.addEventListener('play',stopTrackAudition);
+    $('#audioPreview').addEventListener('play',stopTrackAudition);
     waveAudio.addEventListener('play',updateWaveUi);
     waveAudio.addEventListener('pause',updateWaveUi);
     waveAudio.addEventListener('timeupdate',()=>{
@@ -575,10 +1123,14 @@
       waveAudio.currentTime=Math.min(duration,Math.max(0,e.key==='Home'?0:e.key==='End'?duration:waveAudio.currentTime+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?5:1)));
       updateWaveUi();
     });
+    matchMedia('(max-width:560px)').addEventListener('change',event=>{
+      if(event.matches && state.mobilePage!=='audio') stopTrackAudition();
+      if(selectedTrack()) renderFormat();
+    });
     window.addEventListener('resize',()=>requestAnimationFrame(drawWave));
     $$('.mobile-tab').forEach(b=>{b.addEventListener('click',()=>{if(!b.disabled)setMobilePage(b.dataset.page)});b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;const enabled=$$('.mobile-tab').filter(x=>!x.disabled);if(!enabled.length)return;let i=enabled.indexOf(b);if(e.key==='Home')i=0;else if(e.key==='End')i=enabled.length-1;else if(e.key==='ArrowLeft')i=(i-1+enabled.length)%enabled.length;else i=(i+1)%enabled.length;e.preventDefault();const next=enabled[i];next.focus();setMobilePage(next.dataset.page)})});
     $('#languageButton').onclick=()=>{state.language=state.language==='ja'?'en':'ja';writeStorage(storageKeys.language,state.language);applyLanguage()};const help=$('#helpDialog');let helpRestore=null;function closeHelp(){if(!help.open)return;help.close();if(helpRestore?.isConnected)helpRestore.focus({preventScroll:true})}$('#helpButton').onclick=()=>{helpRestore=document.activeElement;help.showModal();requestAnimationFrame(()=>$('#closeHelpButton').focus())};$('#closeHelpButton').onclick=closeHelp;help.addEventListener('cancel',e=>{e.preventDefault();closeHelp()});help.addEventListener('click',e=>{if(e.target!==help)return;const r=help.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeHelp()});
-    window.addEventListener('pagehide',event=>{if(event.persisted)return;state.operationId++;const controller=state.abort;state.abort=null;if(controller&&!controller.signal.aborted)controller.abort();revokeResult();clearWavePreview();disposeRunner()});
+    window.addEventListener('pagehide',event=>{stopTrackAudition();if(event.persisted)return;state.operationId++;const controller=state.abort;state.abort=null;if(controller&&!controller.signal.aborted)controller.abort();revokeResult();clearWavePreview();disposeRunner()});
     $('#versionBadge').textContent='v'+APP_CONFIG.version;$('#buildVersion').textContent=APP_CONFIG.version;$('#coreVersion').textContent=BUILD_MANIFEST.embeddedRuntime?.ffmpeg?.builderVersion?`FFmpeg WASM Builder ${BUILD_MANIFEST.embeddedRuntime.ffmpeg.builderVersion}`:'FFmpeg WASM';$('#aacBitrate').value=String(state.aacBitrateKbps);$('#mp3Bitrate').value=String(state.mp3BitrateKbps);$('#mp3Channels').value=String(state.mp3Channels);
     applyLanguage();unlockTabs();setPhase('empty');setMobilePage('video',{scroll:false,announcePage:false});
   })();

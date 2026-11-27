@@ -15,13 +15,9 @@ async function prepareApp(page,width,label){
  if(width<=560)assert.ok(await page.locator('.mobile-tabs').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}),label+': functional tabs fit');
 }
 async function smoke(page,results,file){
- const encoded=await page.evaluate(async()=>{
-   const canvas=document.createElement('canvas');canvas.width=160;canvas.height=120;const c=canvas.getContext('2d');c.fillStyle='#16624f';c.fillRect(0,0,160,120);
-   const audio=new AudioContext(),dest=audio.createMediaStreamDestination(),osc=audio.createOscillator();osc.frequency.value=440;osc.connect(dest);osc.start();await audio.resume();
-   const stream=canvas.captureStream(10);stream.addTrack(dest.stream.getAudioTracks()[0]);const recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus'}),chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);const stopped=new Promise(resolve=>recorder.onstop=resolve);recorder.start();await new Promise(resolve=>setTimeout(resolve,1000));recorder.stop();await stopped;osc.stop();stream.getTracks().forEach(track=>track.stop());await audio.close();
-   return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(new Blob(chunks,{type:'video/webm'}));});
- });
- await page.locator('#fileInput').setInputFiles({name:'synthetic-video.webm',mimeType:'video/webm',buffer:Buffer.from(encoded.split(',')[1],'base64')});await page.waitForFunction(()=>!document.querySelector('#extractButton').disabled,null,{timeout:60000});
+ // Deterministic 2s VP8 / Opus tone. Headless audio devices can yield an empty MediaRecorder stream.
+ await page.locator('#fileInput').setInputFiles(path.join(__dirname,'../tests/fixtures/tone.webm'));
+ await page.waitForFunction(()=>!document.querySelector('#extractButton').disabled,null,{timeout:60000});
  assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('has-source')),true,'selected video activates compact intro');
  assert.equal(await page.locator('#audioSummary .summary-item').count(),4,'audio metadata has all four values');
  await page.locator('.mobile-tab[data-page="audio"]').click();
@@ -72,9 +68,9 @@ async function smoke(page,results,file){
  await page.locator('#trimEnd').fill('0:00.7');
  await page.locator('#gainMode').selectOption('normalize');
  assert.equal(await page.locator('.format-choice[data-mode="copy"] input').isDisabled(),true,'copy is unavailable for edited audio');
- assert.equal(await page.locator('.format-choice[data-mode="mp3"] input').isDisabled(),true,'editing is WAV-only');
+ assert.equal(await page.locator('.format-choice[data-mode="mp3"] input').isEnabled(),true,'MP3 is available with edits');
  assert.equal(await page.locator('.format-choice[data-mode="wav"] input').isChecked(),true,'edit visibly chooses WAV');
- assert.equal(await page.locator('#editNote').isVisible(),true,'WAV limitation is explained');
+ assert.equal(await page.locator('#editNote').isVisible(),true,'edited output formats are explained');
  assert.equal(await page.locator('#editError').isVisible(),false,'valid time range');
  await page.locator('#outputFilename').fill('time-and-volume');
  await page.locator('#extractButton').click();
@@ -97,40 +93,58 @@ async function smoke(page,results,file){
  },editedBytes.toString('base64'));
  assert.ok(editedSeconds>=.4&&editedSeconds<=.6,'range length near 0.5 sec');
  assert.equal(await page.locator('#progressTrack').evaluate(el=>el.classList.contains('indeterminate')),false,'cached WAV editing uses determinate progress');
- // Real transcoding checks: unedited MP3 and M4A are still functional after
- // selecting and exporting the new time/volume edit features.
  await page.locator('.mobile-tab[data-page="format"]').click();
- await page.locator('#trimMode').selectOption('full');
- await page.locator('#gainMode').selectOption('none');
- for (const format of ['mp3','m4a']) {
-   const choice=page.locator('.format-choice[data-mode="'+format+'"]');
-   assert.equal(await choice.locator('input').isDisabled(),false,format+': available after clearing edits');
-   await choice.click();
-   assert.equal(await choice.locator('input').isChecked(),true,format+': selected');
-   await page.locator('#outputFilename').fill('convert-'+format);
-   await page.locator('#extractButton').click();
-   await page.waitForFunction(mode=>document.querySelector('#resultFormat')?.textContent===mode.toUpperCase()&&!document.querySelector('#saveButton').disabled,format,{timeout:60000});
-   const pendingConversion=page.waitForEvent('download');
-   await page.locator('#saveButton').click();
-   const converted=await pendingConversion;
-   assert.equal(converted.suggestedFilename(),'convert-'+format+'.'+format);
-   const destination=path.join(results,format+(file.includes('self-extract')?'-self':'-readable')+'.'+format);
-   await converted.saveAs(destination);
-   const content=fs.readFileSync(destination);
-   assert.ok(content.length>200,format+': actual encoded output');
-   if(format==='m4a')assert.equal(content.toString('ascii',4,8),'ftyp','M4A is ISO BMFF');
-   const seconds=await page.evaluate(async encoded=>{
-     const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-     const ctx=new AudioContext();
-     try{return(await ctx.decodeAudioData(bytes.buffer)).duration;}finally{await ctx.close()}
-   },content.toString('base64'));
-   assert.ok(seconds>.3&&seconds<5,format+': browser decodes actual output');
-   await page.locator('.mobile-tab[data-page="format"]').click();
-   console.log('PASS real '+format+' transcode after waveform editing '+file);
+ for (const edited of [true,false]) {
+   if (!edited) {
+     await page.locator('#trimMode').selectOption('full');
+     await page.locator('#gainMode').selectOption('none');
+   }
+   for (const format of ['mp3','m4a']) {
+     const basename=(edited?'clip.1-':'convert-')+format;
+     const choice=page.locator('.format-choice[data-mode="'+format+'"]');
+     assert.equal(await choice.locator('input').isEnabled(),true,basename+': format available');
+     await choice.click();
+     assert.equal(await choice.locator('input').isChecked(),true,format+': selected');
+     if (edited && format==='mp3') {
+       await page.locator('#mp3Channels').selectOption('1');
+       await page.locator('#mp3Bitrate').selectOption('128');
+       const smaller=await page.locator('#outputEstimate').textContent();
+       await page.locator('#mp3Bitrate').selectOption('256');
+       assert.notEqual(await page.locator('#outputEstimate').textContent(),smaller,'edited bitrate updates size estimate');
+     }
+     await page.locator('#outputFilename').fill(basename);
+     await page.locator('#extractButton').click();
+     await page.waitForFunction(mode=>document.querySelector('#resultFormat')?.textContent===mode.toUpperCase()&&!document.querySelector('#saveButton').disabled,format,{timeout:60000});
+     const pendingConversion=page.waitForEvent('download');
+     await page.locator('#saveButton').click();
+     const converted=await pendingConversion;
+     assert.equal(converted.suggestedFilename(),basename+'.'+format);
+     const destination=path.join(results,basename+(file.includes('self-extract')?'-self':'-readable')+'.'+format);
+     await converted.saveAs(destination);
+     const content=fs.readFileSync(destination);
+     assert.ok(content.length>200,format+': actual encoded output');
+     if(format==='m4a')assert.equal(content.toString('ascii',4,8),'ftyp','M4A is ISO BMFF');
+     const decoded=await page.evaluate(async encoded=>{
+       const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+       const ctx=new AudioContext();
+       try {
+         const audio=await ctx.decodeAudioData(bytes.buffer);
+         return {seconds:audio.duration,channels:audio.numberOfChannels};
+       } finally {await ctx.close();}
+     },content.toString('base64'));
+     const {seconds}=decoded;
+     assert.equal(await page.locator('#resultFilename').textContent(),basename+'.'+format);
+     if (edited) assert.match(await page.locator('#resultRange').textContent(),/0:00\.20.*0:00\.70/);
+     if (edited && format==='mp3') assert.equal(decoded.channels,1,'edited MP3 channel selection');
+     if (edited) assert.ok(Math.abs(seconds-.5)<.002,basename+': decoded clip duration '+seconds);
+     else assert.ok(Math.abs(seconds-duration)<.1,basename+': full track duration '+seconds);
+     await page.locator('.mobile-tab[data-page="format"]').click();
+     console.log('PASS '+basename+' '+seconds.toFixed(3)+' seconds '+file);
+   }
  }
 
  console.log('PASS generated Opus + WAV time trim and peak normalize '+file);
- console.log('PASS synthetic canvas/oscillator video to edited-name Opus and native audio decode '+file);
+ console.log('PASS local VP8/Opus fixture to named downloads and browser audio decode '+file);
 }
 
 // Check rendered geometry, including clipping by an ancestor (isVisible alone misses it).
@@ -165,7 +179,7 @@ async function auditHeader(page, label) {
 async function main() {
   const results = path.resolve(__dirname, '..', 'test-results', 'mobile-help');
   fs.mkdirSync(results, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'video-audio-extractor.html']) {
       for (const language of ['ja', 'en']) {
@@ -262,7 +276,7 @@ async function main() {
         const basics=page.locator('#helpDialog .dialog-body > ul > li');
         assert.equal(await basics.count(),3,label+': three concise basic steps');
         for(const item of await basics.all()){assert.ok((await item.innerText()).length<=90,label+': short, readable basic step')}
-        assert.match(visibleHelpText, language==='ja'?/「音声を取り出す」を押し、完了したら保存します/:/Choose Extract audio, then save the finished file/,label+': finishing action is clear');
+        assert.match(visibleHelpText, language==='ja'?/ファイル名と区間を確認して保存/:/check the filename and range, then save/,label+': finishing action is clear');
 
             const body = page.locator('#helpDialog > .dialog-body');
             assert.ok(await body.evaluate(el => el.lastElementChild.contains(document.querySelector('#buildVersion'))), label + ': build is final body child');
