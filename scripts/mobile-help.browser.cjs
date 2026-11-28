@@ -38,6 +38,8 @@ async function checkTouchHandles(page,label){
      await page.locator('#trimStart').fill('0.700');
      await page.locator('#trimEnd').fill('0.710');
      await page.locator('#wavePlot').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+     // Let the compositor apply the scroll and new handle positions before CDP hit-testing.
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
      const handle=page.locator('#wave'+edge+'Handle');
      const hit=await handle.evaluate(el=>{
        const rect=el.getBoundingClientRect();
@@ -50,9 +52,16 @@ async function checkTouchHandles(page,label){
      const value=()=>handle.getAttribute('aria-valuenow').then(Number);
      const before=await value(),otherValue=await page.locator('#trim'+other).inputValue();
      await protocol.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:hit.x,y:hit.y}]});
-     await protocol.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:hit.x+direction*hit.plotWidth*.1,y:hit.y}]});
-     await protocol.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-     assert.ok(direction*((await value())-before)>.02,label+' touch drag moved the '+edge+' boundary');
+     try {
+       for(const distance of [.04,.07,.10]){
+         await protocol.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:hit.x+direction*hit.plotWidth*distance,y:hit.y}]});
+       }
+       await page.waitForFunction(({id,before,direction})=>direction*(Number(document.getElementById(id).getAttribute('aria-valuenow'))-before)>.02,
+         {id:hit.id,before,direction},{timeout:3000});
+     } finally {
+       await protocol.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     }
+     assert.ok(direction*((await value())-before)>.02,label+' touch drag kept the new '+edge+' boundary');
      assert.equal(await page.locator('#trim'+other).inputValue(),otherValue,label+' the opposite boundary stayed fixed');
    }
  }finally{await protocol.detach();}
