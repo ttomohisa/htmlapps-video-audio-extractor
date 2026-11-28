@@ -1,4 +1,5 @@
 .cache/
+/test-results/
 dist/*
 !dist/.gitkeep
 *.tmp

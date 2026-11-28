@@ -10,7 +10,7 @@ The user-provided formal specification dated 2026-09-29 is authoritative. Browse
 - **Repository:** `ttomohisa/htmlapps-video-audio-extractor`
 - **Development version:** `0.1.0`
 - **First stable release:** `1.0.0`
-- **Current version:** `1.1.0`
+- **Current version:** `1.2.0`
 - **Base template:** htmlapps-template v1.3.0 or newer current template at development start
 - **FFmpeg base:** `ttomohisa/htmlapps-ffmpeg-wasm-builder`
 - **Builder profile:** `video-audio-extractor`
@@ -23,11 +23,16 @@ Extract audio contained in a video file entirely in the browser. The primary tas
 1. extract one selected audio stream without decoding/re-encoding when a tested safe container mapping exists;
 2. convert one selected audio stream to MP3, M4A/AAC, or WAV.
 
-The app is not a video editor. From v1.1.0 onward it supports optional time-range extraction and volume/peak normalization with a WAV-only PCM editing path. The main flow is: choose video → choose audio track when needed → choose save method and optional edits → create → preview when supported → save.
+Choose a video, compare tracks if needed, select a save method and optional edits, then extract and save one track. Time-range extraction, gain and peak normalization operate on local PCM samples. Edited audio can be saved as WAV, MP3 or M4A.
 
 Primary users include people extracting audio from phone videos, meetings, lectures, interviews, podcast/source material, multi-audio MP4/MOV/MKV files, and videos whose picture cannot be played natively by the browser.
 
 Codec expertise is not assumed.
+
+## v1.2.0 — Comparing audio tracks
+
+- For multi-track input, each track has a **Listen / 試聴** action separate from selection for extraction. Start a preview on demand. Use one player and carry its playback position when switching tracks so the listener can compare the same passage.
+- Prepare the track locally using an available copy or conversion path. Limit temporary preview data, cancel obsolete preparation, stop previous playback and release its Blob URL. An unavailable preview leaves ordinary track selection and extraction usable.
 
 ## v1.1.0 — Compact introductory spacing, file picker and Help
 
@@ -35,23 +40,22 @@ Codec expertise is not assumed.
 - The drop-area download-tray SVG is frameless, with no colored tile, border or background behind the icon. Retain the drop-area boundary, button and touch targets.
 - Help Basics is limited to three short steps: choose video/track; select an output method with optional time/volume changes; extract and save. Keep Japanese and English direct and parallel, without multi-sentence feature inventories or repeated modal instructions. The no-audio and save-without-preview caveats belong in Supported scope, not the Basics list. Privacy, stored preferences, offline support, codec details and version information remain unchanged.
 
-## v1.1.0 — Waveform-guided time-range selection
+## v1.2.0 — Waveform and range playback
 
-- Choosing **Set a time range** immediately starts the local waveform preparation; there is no extra Show waveform step. Loading status and cancel action remain available, and Reload waveform is offered only after failure/cancellation. The embedded WASM decodes the selected track to WAV.
-- The waveform displays local PCM sample peaks. Play/pause, click/tap seeking, a moving playhead, a time readout, start/end at the playback position and draggable handles are available. Keyboard arrows, Home/End and Shift+arrows adjust the sliders; manual time fields stay in sync.
-- Use a simple layout with 8px spacing on both desktop and narrow mobile viewports; do not add unnecessary card borders. Do not show explanatory text under the waveform or beneath the time inputs: the labels and controls should suffice. Keep the introductory paragraph near the header without extra top padding.
-- Reuse the preview WAV for edited export instead of decoding twice. Bind the cache to source generation and selected track; abort pending decoding and revoke Blob URLs on source/track replacement or leaving range mode.
-- Prevent concurrent extraction and preview preparation. If preview loading fails or is canceled, manual time entry remains available.
-- Process files in the browser with no additional network use. Real iPhone/Android and long recordings still require device validation.
+- Use native radio buttons to choose the full track or a range. Selecting a range starts local waveform preparation. Show loading and cancellation while decoding, and offer retry after cancellation or failure.
+- Present the waveform and time ruler above the exact time fields. Dim the audio outside the selection. Give the start and end handles distinct visual markers and accessible names. Display the selected duration and current playhead time.
+- Keep each Start or End field next to its action for taking the current playhead time. Dragging handles, marking the playhead or typing a valid time updates the same selection and duration. Support keyboard adjustment of both handles using arrows, Shift+arrows and Home/End. Keep the fields usable if the waveform cannot load.
+- Playing the selection starts at its start and stops at its end. When repeat is enabled, return to the start and play the same interval again. Reset restores the range to the full track length and leaves the range editor open.
+- Use the cached preview WAV for editing and exporting. Bind it to the source generation and selected track. Stop obsolete playback, cancel pending decoding and revoke the preview URL on source/track replacement or leaving range mode. Keep preview preparation and extraction mutually exclusive.
 
-## v1.1.0 — WAV-based time-range and volume editing
+## Time-range and volume editing (v1.2.0)
 
-- The Format step allows an optional Start/End time (`seconds`, `m:ss`, `h:mm:ss`, with fractional seconds) and a gain preset (-12 / -6 / +3 / +6 dB) or **peak normalization to -1 dBFS**. Initially prefill End from the selected audio track's duration, falling back to the container duration when needed. Refresh the default from the actual decoded WAV length only while End remains untouched; preserve manually edited/dragged values. A blank End still means the end of the track. Validate before starting and keep an error near the fields for invalid or unknown duration.
-- With either edit enabled, select WAV output and disable stream-copy and other lossy output choices. Do not silently describe the operation as no re-encoding. Switching edits off leaves ordinary stream copy and M4A/MP3/WAV conversion available.
-- The pinned Builder runner has no packet seek, audio filters or direct trimming options. Therefore the first (and only) FFmpeg pass converts the full selected audio track to PCM16 WAV using the current WORKERFS-mounted source; JavaScript then parses WAV chunks, slices precise PCM frames, applies fixed dB gain with int16 saturation or performs a two-pass peak scan targeting -1 dBFS, and builds a new WAV header. No CDN or remote API is involved.
-- Safety limit for this editing path: audio track duration must be known, channel count 1 or 2, sample rate known; estimated temporary PCM size must fit 128 MiB on mobile ≤560px or 256 MiB on desktop. The entire original selected track is decoded even when requesting a small range, which can make long recordings unavailable for edits. This restriction does not apply to the existing no-edit extraction/convert paths.
+- The time and volume settings allow an optional Start/End time (`seconds`, `m:ss`, `h:mm:ss`, with fractional seconds) and a gain preset (-12 / -6 / +3 / +6 dB) or **peak normalization to -1 dBFS**. Prefill End from the selected track's duration, falling back to the container duration. Refresh it from the decoded WAV length while the user has left End untouched. A blank End means the end of the track. Show validation errors near the affected fields.
+- When either edit is enabled, disable stream copy. When starting from stream copy, default to WAV. Keep a selected conversion format and offer PCM16 WAV, MP3 or AAC/M4A as supported. Use the selected AAC/MP3 bitrate and MP3 channel setting.
+- Decode the full selected track from its WORKERFS-mounted source to PCM16 WAV, or reuse the decoded waveform audio for that source and track. Slice the requested PCM frames. Apply the selected fixed gain with int16 saturation or a two-pass peak scan targeting -1 dBFS. Save the resulting WAV directly, or pass it through the embedded encoder for the selected compressed format. For compressed exports, the app wraps edited samples in verbatim FLAC subframes inside Ogg. This gives the pinned runner a supported, lossless input for its AAC and MP3 encoders.
+- Before edits are selected, evaluate support for WAV decoding, the track duration, channel count, sample rate and estimated full-track PCM size. Require a known duration and rate, mono or stereo, and temporary PCM that fits 128 MiB at widths up to 560 px or 256 MiB at wider widths. When the track is ineligible, explain why even with the edit settings closed and keep whole-track extraction and conversion usable.
 - Peak normalization is **not** perceived-loudness/LUFS normalization or noise reduction. Fixed positive gain can clip; normalized output may amplify background noise. Empty/silent data must not divide by zero. A range must be nonempty, within the known source duration, and must not produce an output larger than the configured limit.
-- Snapshot edit settings before asynchronous processing; disable them during preparation/processing. Cancellation must abort both FFmpeg decoding and asynchronous chunked sample editing, leaving existing completed audio intact if a retry is cancelled/failed.
+- Capture edit and encoding settings before processing and lock them until completion. Support cancellation during decoding, sample editing and final encoding. If a retry is cancelled or fails, retain the previous completed audio.
 - Keep the editable output filename, localized Help/controls, PC/mobile format flow and accessible form labels; translate dynamic errors after switching languages.
 
 ## 3. Core user flow and states
@@ -75,15 +79,17 @@ Initial copy:
 
 Inspection starts immediately after selection.
 
-The file card shows filename, duration and file size. Audio summary shows codec, channels/layout, sample rate, bitrate when known. If there is one audio track, do not require a track-selection step. If there are multiple tracks, show natural labels from language/title and metadata, plus codec, bitrate, sample rate, channels/layout and default disposition. Do not expose internal stream numbers in the normal UI.
+After inspection the source summary shows the filename and detected audio track count, with duration and file size when available. Select a single track automatically and show the output settings directly. Show the audio selection and comparison section only when the video contains multiple tracks. Use title, language and default disposition to identify tracks. Show available codec, channel layout, sample rate and bitrate in the metadata.
 
 ## 4. Save methods
 
-### 4.1 元の音質のまま / Keep original quality
+Present the supported formats in a compact radio group. Show one explanation for the currently selected format and update it when the selection changes. Keep the quality and editing controls separate from these choices.
+
+### 4.1 元のまま / Original
 
 Copy the selected compressed audio stream without decode/re-encode.
 
-Japanese helper text: `再圧縮せず音声だけを取り出します。速く、音質も変わりません。`
+Show the selected format’s localized description, for example `元の音声を再圧縮せずに取り出します。`
 
 Only expose stream-copy combinations that are implemented and smoke-tested. Minimum planned matrix for v1.0:
 
@@ -126,25 +132,21 @@ Use FFmpeg native AAC encoder.
 
 Quality choices: 128 / 192 (default) / 256 kbps.
 
-AAC input + `元の音質のまま` must stream-copy without re-encoding. Re-encode AAC only when the user explicitly chooses the M4A conversion mode.
+AAC input with **Original** uses stream copy. Choosing M4A conversion explicitly enables the AAC encoder.
 
 ### 4.4 WAV
 
 PCM WAV, default PCM 16-bit. Preserve input sample rate where practical and preserve channel count within supported range. Do not claim WAV improves quality.
 
-Japanese helper text:
-
-`編集ソフトで扱いやすい非圧縮形式です。元の音質以上にはなりません。ファイルサイズは大きくなります。`
+The selected WAV description identifies it as uncompressed audio for editing.
 
 ## 5. Advanced settings
 
-Put non-primary settings in a collapsed advanced area.
-
-v1.0 option: `モノラルにする / Convert to mono`, default OFF, available only for re-encoding modes. Do not show it for `元の音質のまま`.
+Start with the quality settings and time/volume settings folded. Offer bitrate for M4A and MP3, and mono/stereo for MP3. Opening or closing settings preserves the choice, range and gain. An editing restriction remains visible when the controls are folded.
 
 ## 6. Output filename and result
 
-Keep the generated audio metadata summary text inset at least 16px from each cell's left and right edges at both desktop and mobile breakpoints. Preserve the four visible fields (codec, bitrate, sample rate, channels), the vertical separators, and the existing 8px spacing scale.
+When displaying track metadata in cells, keep the codec, bitrate, sample rate and channel values legible at both desktop and phone widths.
 
 Filename is editable before save. Default:
 
@@ -158,9 +160,9 @@ The basename belongs to the next extraction. Choosing a source video automatical
 
 Remove only the source filename's final extension when deriving the default. Keep internal dots in both source-derived and user-entered basenames (`lecture.part1.mov` → `lecture.part1-audio.m4a`). Repeated blur, extraction and save must not remove further segments. Sanitize path separators, Windows-invalid characters, control characters, trailing spaces/dots, and reserved device names even before a dot (`CON.v2` → `CON-file.v2`). Keep the existing 110 UTF-16 code-unit basename limit without splitting a surrogate pair; source defaults reserve six characters for `-audio`. Empty/all-dot input falls back to `audio`. The format-owned extension is separate from the editable basename, including when the user types a dot suffix.
 
-A completed result retains the filename captured when it was created and its Blob URL. Editing the next-run field does not rename that result; a successful new extraction captures the new name. Failed or cancelled retries preserve the previous result.
+A completed result displays its captured download filename, including the format extension, and the source interval used to create it. Show the whole track for a full or volume-only extraction. For a selected range, show its start and end on the source timeline and a duration with enough fractional precision to distinguish short clips. Keep this information with the result and its Blob URL when settings change or a retry fails or is cancelled.
 
-Success state includes format, duration, size, preview if the browser can play the generated audio, and an explicit save action such as `M4Aを保存 / Save M4A`. Do not use a context-free `保存 / Save` button.
+The completed output appears in the same workspace with format, duration, size and preview when supported. The primary action becomes format-specific, for example `M4Aを保存 / Save M4A`. If the user changes settings for the next extraction, make Extract available again and keep the completed output accessible for saving with its captured filename.
 
 If native playback is unsupported, explain that preview is unavailable but saving is still possible.
 
@@ -252,9 +254,9 @@ Output may be generated in MEMFS for v1.0, so output size remains constrained by
 
 Before stable release, stream-copy a multi-GB video in desktop Chrome/Edge and verify no full-input JS/WASM duplication, responsive UI, cancellation, output Blob/save and memory release.
 
-For re-encoded output, estimate size approximately from bitrate × duration. For stream copy, use source audio bitrate × duration when available. Always label estimates as approximate.
+For MP3 and M4A, estimate output size from the selected bitrate and output duration. For PCM16 WAV, use sample rate, channel count and two bytes per sample. A valid selected interval supplies the duration for an edited export. For stream copy, use the source audio bitrate and duration when available. Label estimates as approximate.
 
-Display the currently selected encoding method (e.g. `PCM 16bit`) and the approximate size (e.g. `目安 1.3 MB`) together in a horizontally arranged facts row immediately before/above the Extract audio action, on both desktop and mobile. The output filename remains in a separate full-width field; do not align the estimate beside that input or separate the two facts across the width. Keep both fact IDs and dynamic formatting intact, including when one is unavailable. Prefer one line, with graceful wrapping only on constrained widths; maintain an accessible localized group label and the existing 8px spacing scale.
+Group the selected encoding method (e.g. `PCM 16bit`) and approximate output size (e.g. `目安 1.3 MB`) near the output settings. The filename has its own editable field. Allow the facts to wrap at narrow widths.
 
 ## 13. Runtime network and dependency pinning
 
@@ -272,27 +274,15 @@ Production app builds must pin Builder release tag, exact asset name, release as
 
 At the implementation phase, re-check the current stable LAME upstream release and pin exact version/source commit/hash. Builder integration must include source pin, SHA-256, BUILDINFO, THIRD_PARTY_NOTICES, license documentation, corresponding source/provenance and browser smoke coverage. FFmpeg configure must explicitly enable libmp3lame.
 
-## 15. Desktop UI
+## 15. Single workspace and primary action
 
-One page, all stages visible in compact sections:
+Desktop and phone share a single workspace. Start with the file picker. After inspection, show the source summary and the available output controls together. Insert the audio track selector only when there is a choice. Present the completed audio inline so the user can see it and change settings for another extraction on the same screen.
 
-1. 動画 / Video — file card
-2. 音声 / Audio — track selection when necessary
-3. 保存方法 / Format — original / MP3 / M4A / WAV + advanced settings
-4. primary `音声を取り出す / Extract audio` action
-5. 結果 / Result — audio preview + explicit save action
+Align the compact action area with the workspace and leave an inset between it and the viewport edges. Give the primary button a stable position through extraction, progress and saving. In the ready state it names the output format, for example **Extract MP3**. During preparation and processing it shows status or progress and **Cancel**. After success it offers **Save** with the actual output format. Changing the draft settings makes extraction the primary action again, with a separate **Save previous result** action. Cancellation or a failed retry preserves that file.
 
-Sections that are not currently actionable are compact/disabled rather than visually noisy.
+## 16. Smartphone layout
 
-## 16. Smartphone UI
-
-Do not stack the whole desktop workflow into excessive vertical scrolling. Reuse the template mobile page-tab pattern:
-
-`[動画] [音声] [形式] [結果]` / `[Video] [Audio] [Format] [Result]`.
-
-After file selection, advance to the next required page. If only one audio track exists, the Audio page may be auto-skipped. Result is disabled before processing and becomes the active page on completion.
-
-Desktop continues to show all sections.
+At phone widths the same source, format choices, optional settings and completed output reflow into one column. Keep long filenames readable and playback controls near the waveform. The primary action stays fixed above the bottom safe area as the user scrolls. Reserve enough space to bring the last field and its controls fully into view.
 
 ## 17. Responsive and accessibility requirements
 
@@ -315,7 +305,7 @@ Accessibility:
 - Escape closes dialogs;
 - state not communicated only by color;
 - respect `prefers-reduced-motion`;
-- radio-card selection works by keyboard.
+- format and track radios work by keyboard.
 
 Use SVG icons, not emoji. `assets/favicon.svg` and the upper-left brand icon use the same design. Primary color is `#16624F`; no gradients.
 
@@ -407,7 +397,7 @@ Final repository assets:
 
 README follows Browser Kitty app conventions and includes Overview/Screenshot, Features, Usage, Supported formats, Privacy, Browser support, Development, Build, FFmpeg WASM dependency and License. Avoid marketing-heavy claims.
 
-## 28. Development plan
+## 28. Original v1.0 development plan
 
 ### Phase 0 — initialization / v0.1.0 foundation
 
@@ -492,7 +482,7 @@ Prefer reliable completion of one task over adding features.
 
 - Native Help and confirmation dialogs keep a fixed header and an internally scrollable body; final content and affirmative/cancel controls remain reachable at short and narrow viewports.
 - Lock both background page scrolling roots only while a native modal is open. Dismiss confirmation by Close, Cancel, Escape or an outside-backdrop click, preserving existing audio and restoring opener focus. Inside and keyboard-generated child clicks do not dismiss it.
-- If resizing hides or removes the confirmation opener, return focus to the active visible mobile tab, or the visible Help button as a final fallback, without switching pages or changing media state.
+- If resizing hides or removes the confirmation opener, return focus to a visible workspace control or the Help button.
 - The narrow header wraps its complete localized name and version while retaining the language and Help controls. Preserve the existing decorative shared shield and canonical app artwork.
 
 ## v1.0.5 8px spacing and restrained card hierarchy
@@ -504,9 +494,9 @@ Prefer reliable completion of one task over adding features.
 
 ## v1.0.5 compact UI and post-merge release
 
-- Keep the major workflow panels recognizable on desktop/mobile, but replace nested card borders around audio metadata, format options, settings, preview metadata and source selection with spacing, separators and selected-state emphasis.
+- Within the workspace, use spacing, separators and selected-state emphasis to distinguish source selection, track metadata, formats, settings and completed audio.
 - Use the same down-arrow-to-tray SVG motif as PDF Fill & Sign for the video drop zone. Do not change the canonical favicon/brand icon.
-- Hide the informational fully-local-processing badge at the mobile page-tab breakpoint (560px). The hero has no visible title: retain only a screen-reader-accessible h1 for document structure. Show its short explanatory paragraph initially and on desktop; once a source file is accepted, collapse the entire hero on mobile.
+- Hide the informational local-processing badge at widths of 560px or below. Retain a screen-reader-accessible h1. Show the introductory paragraph initially and on desktop, then collapse the mobile intro after the user chooses a source.
 - Help Basics must explain how to choose a video/track, the distinction between unchanged extraction and conversion, and how to save when preview is unavailable. Remove nonessential instructions about how to dismiss dialogs. Keep functional Esc/backdrop/Close support.
 - On a merged PR into main, validate/build the production one-file artifacts, then create an immutable v<version> tag and GitHub Release with readable and self-extract HTML assets. Do not create duplicate releases for a previously published version.
 
@@ -514,11 +504,11 @@ Prefer reliable completion of one task over adding features.
 
 - Rendering a completed result again (including on language changes or save) must not reset the audio element's current source or playback position. Unsupported-preview guidance remains visible and localized after a language change.
 - Source inspection errors and retry/cancel messages must be derived from translation keys so a language change updates visible dynamic errors without reloading media.
-- Output duration and size estimates favor the selected audio track's positive duration over the whole video duration. Where playback metadata becomes available, update the displayed result duration with that measured value. Keep the fallback for browsers unable to decode the output for preview.
+- For full-track output, duration and size estimates favor the selected audio track's positive duration over the whole video duration. Use playback metadata to refine the full-track result duration when available. For a selected range, retain the source interval and edited clip duration captured at export.
 - Capture the output basename, encoding bitrate and channel choice at extraction start, before asynchronous runtime preparation. Track selection, format, bitrate, channel options and output basename remain unavailable for editing during preparation and processing, including on language rerenders. Source replacement and cancellation remain supported.
 - Preserve completed results and their captured filenames on failed/cancelled retries.
 
 ## Shared mobile footer and Help metadata
 
-- Hide only the informational page footer at the existing 560px mobile-workflow breakpoint; preserve functional actions and navigation.
+- Hide the informational page footer at widths of 560px or below. Keep the action area accessible.
 - Keep the entire existing build-information block, IDs, population and privacy text intact as the final Help scroll-body item, available on desktop and mobile.

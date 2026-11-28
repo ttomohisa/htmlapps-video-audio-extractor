@@ -13,11 +13,20 @@ const payload = html.match(/<script\s+id="self-extract-payload"\s+type="applicat
 if (payload) html = gunzipSync(Buffer.from(payload[1], 'base64')).toString('utf8');
 const lines = html.split('\n');
 const functionNames = ['safeBase', 'defaultOutputBase', 'sourceAudioDuration', 'normalizedOutputBase', 'selectedTrack', 'outputSpec', 'virtualInputPath', 'workerFsBlob', 'isCurrentOperation', 'abortError', 'chooseDefaultTrack', 'loadSource', 'extract', 'saveResult', 'setPhase', 'renderFormat', 'cancelCurrent', 'formatName', 'revokeResult'];
-const functions = functionNames.flatMap(name => lines.filter(line => new RegExp(`^\\s*(?:async )?function ${name}\\(`).test(line))).join('\n');
+const functions = [...functionNames,'canExtract','renderWorkspace','markSettingsChanged','startAnotherExtraction','durationText','resultTime'].map(name => {
+  const start = lines.findIndex(line => new RegExp(`^    (?:async )?function ${name}\\(`).test(line));
+  assert.ok(start >= 0, 'production function ' + name);
+  if (lines[start].trimEnd().endsWith('}')) return lines[start];
+  const end = lines.findIndex((line,i) => i > start && /^    }\s*$/.test(line));
+  assert.ok(end > start, 'complete function ' + name);
+  return lines.slice(start,end+1).join('\n');
+}).join('\n');
 const editingHelpers = html.match(/    function editsEnabled\(\)[\s\S]*?(?=    function bitrateText\()/)?.[0];
 assert.ok(editingHelpers,'editing helper functions present');
-const events = lines.find(line => line.trimStart().startsWith("$('#extractButton').onclick=extract;"));
-assert.ok(events, 'The app action handlers must be tested');
+const actionEvents = lines.find(line => line.trimStart().startsWith("$('#extractButton').onclick=extract;"));
+const fieldEvents = lines.filter(line => line.trimStart().startsWith("$('#formatPanel').addEventListener(")||line.trimStart().startsWith("$('#rangeReset').onclick="));
+assert.ok(actionEvents && fieldEvents.length, 'The app action and settings handlers must be tested');
+const events = [actionEvents, ...fieldEvents].join('\n');
 const translationCode = html.match(/const translations=(\{[\s\S]*?\n    \});/)[1];
 
 function harness() {
@@ -27,9 +36,9 @@ function harness() {
     {index:7,default:true,title:'Selected',language:'eng',duration:2,channels:6,sampleRate:48000,codec:{name:'aac',bitRate:192000},copy:{supported:true,format:'m4a',extension:'m4a'},transcode:{supported:true,formats:['m4a','mp3','wav']}}
   ]};
   const element = id => {
-    if (!elements.has(id)) elements.set(id, {value:'',disabled:false,hidden:false,textContent:'',style:{},attributes:{},listeners:{},focusCount:0,
+    if (!elements.has(id)) elements.set(id, {id:id.slice(1),value:'',disabled:false,hidden:false,textContent:'',style:{setProperty(name,value){this[name]=value;}},dataset:{},attributes:{},listeners:{},focusCount:0,
       classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attributes[k]=v;},removeAttribute(k){delete this.attributes[k];},replaceChildren(){},pause(){this.paused=true;},load(){},
-      addEventListener(k,fn){this.listeners[k]=fn;},focus(){this.focusCount++;},click(){if(!this.disabled)this.onclick?.();}
+      addEventListener(k,fn){this.listeners[k]=fn;},focus(){this.focusCount++;context.document.activeElement=this;},click(){if(!this.disabled)return this.onclick?.();}
     });
     return elements.get(id);
   };
@@ -42,7 +51,8 @@ function harness() {
     console:{error(){}},setTimeout,requestAnimationFrame:()=>{},matchMedia:()=>({matches:false}),URL:{createObjectURL:blob=>{const uri=`blob:synthetic-${++url}`;blobs.push({uri,blob});return uri;},revokeObjectURL:u=>revoked.push(u)},
     document:{body:{append(){},classList:{add(){},remove(){}}},createElement(tag){assert.equal(tag,'a');return {href:'',download:'',click(){downloads.push({href:this.href,name:this.download});},remove(){}};}},
     BrowserFFmpeg:{videoAudioExtractorInspectArgs:x=>({kind:'inspect',...x}),videoAudioExtractorCopyArgs:x=>({kind:'copy',...x}),videoAudioExtractorTranscodeArgs:x=>({kind:'transcode',...x}),decodeJsonOutput:()=>currentReport},
-    getRunner:()=>getRunner(),renderReport(){context.renderFormat();},renderResult(){},unlockTabs(){},setMobilePage(){},announce(){},showToast(){},setSourceError(){},clearAudioPreview(){},navigateToStep(){},
+    getRunner:()=>getRunner(),renderReport(){context.renderFormat();},renderResult(){},announce(){},showToast(){},setSourceError(){},clearAudioPreview(){},
+    stopTrackAudition(){},updateAuditionControls(){},
     bytesText:String,sourceFormatLabel:()=> 'MP4',t:s=>s,inspectErrorMessage:String,processErrorMessage:String,diagnosticText:String,
     writeStorage:(...args)=>storage.push(args),storageKeys:{outputMode:'output-mode',aacBitrate:'aac-bitrate',mp3Bitrate:'mp3-bitrate',mp3Channels:'mp3-channels'}
   });
@@ -56,6 +66,67 @@ test('baseline: source selection uses the actual default stream index and WORKER
   assert.equal(h.state.selectedIndex,7);assert.equal(h.calls[1].args.streamIndex,7);assert.equal(h.calls[1].args.kind,'copy');
   assert.equal(h.calls[1].files[0].workerfs,true);assert.ok(h.calls[1].files[0].data instanceof Blob);
   assert.equal(h.downloads[0].name,'meeting-audio.m4a');
+});
+
+test('single-track sources go straight to output settings and multitrack sources expose the track selector',async()=>{
+  const h=harness();
+  h.context.setPhase('empty');
+  for(const id of ['#audioPanel','#formatPanel','#actionDock','#singleTrackNote'])assert.equal(h.element(id).hidden,true,id);
+  await h.load('interview.mov');
+  assert.equal(h.element('#audioPanel').hidden,false);
+  assert.equal(h.element('#singleTrackNote').hidden,true);
+  const track=h.context.selectedTrack();
+  h.setReport({format:{duration:2,videoStreamCount:1,audioStreamCount:1},audioStreams:[track]});
+  await h.load('lecture.mov');
+  assert.equal(h.element('#audioPanel').hidden,true);
+  assert.equal(h.element('#singleTrackNote').hidden,false);
+  assert.equal(h.element('#formatPanel').hidden,false);
+  assert.equal(h.element('#actionDock').hidden,false);
+  assert.equal(h.element('#extractButton').disabled,false);
+  h.setReport({format:{videoStreamCount:1,audioStreamCount:0},audioStreams:[]});
+  await h.load('silent.mov');
+  for(const id of ['#audioPanel','#formatPanel','#actionDock','#singleTrackNote'])assert.equal(h.element(id).hidden,true,id);
+});
+
+test('the action slot follows extraction, saving, and a changed draft while keeping a previous download',async()=>{
+  const h=harness();await h.load('meeting.mov');
+  const button=id=>h.element('#'+id+'Button');
+  const assertSlot=active=>{
+    for(const id of ['extract','save','cancel'])assert.equal(button(id).hidden,id!==active,id);
+    assert.equal(button(active).disabled,false);
+  };
+  assertSlot('extract');
+  assert.equal(button('previousSave').hidden,true);
+  let finish;
+  h.setGetRunner(()=>new Promise(resolve=>{finish=resolve;}));
+  button('extract').focus();
+  const pending=button('extract').click();
+  assertSlot('cancel');
+  assert.equal(h.element('#processingBox').attributes['aria-busy'],'true');
+  assert.equal(h.context.document.activeElement,button('cancel'));
+  finish(h.runner);await pending;
+  assertSlot('save');
+  assert.equal(h.context.document.activeElement,button('save'));
+  assert.equal(h.element('#resultCard').hidden,false);
+  const completed=h.state.result;
+  button('extractAgain').click();
+  assertSlot('extract');
+  assert.equal(h.element('#formatOptions input:checked').focusCount,1);
+  assert.equal(button('previousSave').hidden,false);
+  button('previousSave').click();
+  assert.equal(h.downloads[0].name,completed.name);
+  h.element('#outputFilename').value='next';
+  h.element('#formatPanel').listeners.input();
+  h.setGetRunner(async()=>h.runner);
+  h.setRun(async()=>{throw new Error('synthetic failure');});
+  await button('extract').click();
+  assertSlot('extract');
+  assert.equal(h.element('#resultPanel').hidden,false);
+  assert.equal(h.element('#resultCard').hidden,true);
+  assert.equal(button('previousSave').hidden,false);
+  button('previousSave').click();
+  assert.deepEqual(h.downloads[1],h.downloads[0]);
+  assert.equal(h.state.result,completed);
 });
 
 test('baseline: completed output keeps its captured filename after editing the next draft', async()=>{
@@ -108,8 +179,9 @@ test('uncluttered filename field retains its name, extension and bilingual label
   assert.ok(!('useVideoName' in translations.ja));
   assert.ok(!('filenameHelp' in translations.en));
   assert.match(translations.en.helpLimitsNote,/preview is unavailable/i);
-  assert.equal(translations.en.help1.startsWith('Choose a video.'),true);
-  assert.equal(translations.ja.help3,'「音声を取り出す」を押し、完了したら保存します。');
+  assert.match(translations.en.help1,/choose a video/i);
+  assert.match(translations.en.help3,/filename and range[\s\S]*save in the same place/i);
+  assert.match(translations.ja.help3,/ファイル名と区間を確認[\s\S]*同じ場所で保存/);
   assert.ok(!('helpEdit' in translations.en)&&!('helpFilename' in translations.ja));
 });
 
@@ -228,17 +300,24 @@ test('missing track duration falls back to positive container duration only', as
   tr.duration=Number.NaN;h.state.report.format.duration=-3;assert.equal(h.context.sourceAudioDuration(tr),null);
 });
 
-test('encoding method and size estimate occupy one row next to Extract audio',async()=>{
-  assert.match(html, /<div class="action-row"><div class="output-facts"[^>]*><span class="estimate" id="methodSummary"><\/span><span class="estimate" id="outputEstimate"><\/span><\/div><button class="button primary" id="extractButton"/);
-  const filename=html.match(/<div class="filename-row">([\s\S]*?)<div class="action-row">/);
-  assert.ok(filename && !filename[1].includes('id="outputEstimate"'), 'size estimate is not beside filename');
+test('encoding method and size estimate stay beside the action in the dock',async()=>{
+  const dock=html.match(/<section\b[^>]*id="actionDock"[^>]*>([\s\S]*?)<!-- APP:END -->/)[1];
+  const row=dock.slice(dock.indexOf('<div class="dock-row">'));
+  assert.match(row,/<div class="output-facts"[^>]*>[\s\S]*?id="methodSummary"[\s\S]*?id="outputEstimate"[\s\S]*?<\/div>/);
+  assert.match(row,/id="extractButton"/);
+  assert.ok(!dock.includes('id="outputFilename"'),'filename remains its own settings field');
   const h=harness();await h.load('meeting.mov');
+  assert.equal(h.element('#formatDescription').textContent,'copyHint');
   h.state.outputMode='wav';h.context.renderFormat();
+  assert.equal(h.element('#formatDescription').textContent,'wavHint');
   assert.equal(h.element('#methodSummary').textContent,'wavMethod');
   assert.equal(h.element('#outputEstimate').textContent,'approx');
   h.state.outputMode='mp3';h.context.renderFormat();
+  assert.equal(h.element('#formatDescription').textContent,'mp3Hint');
   assert.equal(h.element('#methodSummary').textContent,'mp3Method');
   assert.equal(h.element('#outputEstimate').textContent,'approx');
+  h.state.outputMode='m4a';h.context.renderFormat();
+  assert.equal(h.element('#formatDescription').textContent,'m4aHint');
 });
 
 
@@ -294,14 +373,17 @@ test('source duration prefills End and toggling range prepares waveform without 
 
   const tr=h.state.report.audioStreams.find(x=>x.index===7);
   tr.channels=1;tr.sampleRate=8000;
-  h.setRun(async options=>({files:[{name:options.outputs[0],data:syntheticWav(8000,1,2,1000)}]}));
+  const decodedEnd=2+27/8000;
+  h.setRun(async options=>({files:[{name:options.outputs[0],data:syntheticWav(8000,1,decodedEnd,1000)}]}));
   const change=h.element('#trimMode').listeners.change;
   assert.equal(typeof change,'function');
   change({target:{value:'range'}});
   for(let i=0;i<15&&!h.state.wavePreview;i++)await new Promise(resolve=>setTimeout(resolve,0));
   assert.ok(h.state.wavePreview,'waveform prepared automatically');
-  assert.equal(h.state.wavePreview.duration,2);
-  assert.equal(h.element('#trimEnd').value,'0:02');
+  assert.equal(h.state.wavePreview.duration,decodedEnd);
+  assert.equal(h.element('#trimEnd').value,'0:02.003');
+  assert.equal(h.context.waveBounds().end,decodedEnd,'untouched End previews through the final sample');
+  assert.equal(h.context.editConfiguration(tr).end,decodedEnd);
   assert.equal(h.element('#waveLoadButton').hidden,true,'no extra waveform button');
   assert.equal(h.calls.at(-1).args.format,'wav','preview uses pinned WAV decoder');
 
@@ -311,6 +393,45 @@ test('source duration prefills End and toggling range prepares waveform without 
   assert.equal(h.element('#trimEnd').value,'0:01.25');
   h.element('#trimMode').listeners.change({target:{value:'full'}});
   assert.equal(h.state.wavePreview,null,'switching off range releases waveform');
+});
+
+test('before waveform decoding, range length follows valid input, clears on errors and resets to the track',async()=>{
+  const h=harness();await h.load('interview.mov');
+  const tr=h.context.selectedTrack();tr.channels=1;tr.sampleRate=8000;
+  let release;h.setGetRunner(()=>new Promise(resolve=>{release=resolve;}));
+  h.element('#trimMode').listeners.change({target:{value:'range'}});
+  const length=h.element('#rangeLength');
+  assert.equal(h.state.waveLoading,true);
+  assert.equal(h.state.wavePreview,null);
+  assert.equal(length.textContent,'0:02');
+  const enter=(id,value)=>{
+    const field=h.element('#'+id);
+    field.value=value;field.listeners.input();
+  };
+  enter('trimStart','0:00.25');enter('trimEnd','0:00.75');
+  assert.equal(length.textContent,'0:00.50');
+  enter('trimEnd','0.255');
+  assert.equal(length.textContent,'0:00.005');
+  for(const [invalid,reason] of [['0.25','reversedRange'],['0.24','reversedRange'],['bad','badEnd'],['2.001','pastEnd'],['4','pastEnd']]){
+    enter('trimEnd',invalid);
+    assert.equal(length.textContent,'—');
+    assert.equal(h.element('#editError').hidden,false);
+    assert.equal(h.element('#editError').textContent,reason);
+    assert.equal(h.element('#trimEnd').attributes['aria-invalid'],'true');
+    assert.equal(h.element('#trimStart').attributes['aria-invalid'],'false');
+  }
+  h.element('#rangeReset').click();
+  assert.equal(h.state.trimMode,'range');
+  assert.equal(h.context.parseAudioTime(h.element('#trimStart').value),0);
+  assert.equal(h.context.parseAudioTime(h.element('#trimEnd').value),2);
+  assert.equal(h.state.trimEndAuto,true);
+  assert.equal(h.element('#editError').hidden,true);
+  assert.equal(length.textContent,'0:02');
+  h.context.cancelWaveLoad();release(h.runner);
+  tr.duration=0;h.state.report.format.duration=null;
+  h.context.renderFormat();
+  assert.equal(length.textContent,'—');
+  assert.equal(h.element('#extractButton').disabled,true);
 });
 
 
@@ -363,19 +484,61 @@ test('time entry accepts m:ss and h:mm:ss but rejects malformed input',()=>{
   assert.equal(h.context.parseAudioTime('5:00'),300);
   assert.equal(h.context.parseAudioTime('1:02:03.5'),3723.5);
   assert.equal(h.context.parseAudioTime('20.25'),20.25);
-  for(const value of ['','-1','1:60','1:03:69','1:2:3:4','abc','1:xx'])assert.equal(h.context.parseAudioTime(value),null,value);
+  for(const value of ['','-1','1:60','1:03:69','1:2:3:4','abc','1:xx','1.5:00','1:02.5:03'])assert.equal(h.context.parseAudioTime(value),null,value);
 });
 
 test('turning off edits restores the previously selected audio output',async()=>{
   const h=harness();await h.load('meeting.mov');
-  h.state.outputMode='mp3';h.context.renderFormat();
-  h.state.trimMode='range';h.element('#trimStart').value='0:00';h.element('#trimEnd').value='0:01';
+  h.context.selectedTrack().channels=2;
+  for (const format of ['mp3','m4a']) {
+    h.state.outputMode=format;h.context.renderFormat();
+    h.state.trimMode='range';h.element('#trimStart').value='0:00';h.element('#trimEnd').value='0:01';
+    h.context.renderFormat();
+    assert.equal(h.state.outputMode,format);
+    assert.equal(h.state.preEditOutputMode,format);
+    h.state.trimMode='full';h.context.renderFormat();
+    assert.equal(h.state.outputMode,format);
+    assert.equal(h.state.preEditOutputMode,null);
+  }
+});
+
+test('edited compression preserves the chosen bitrate and encodes just the edited interval',async()=>{
+  const h=harness();await h.load('meeting.mov');
+  const track=h.context.selectedTrack();track.channels=1;track.sampleRate=8000;
+  h.state.outputMode='mp3';h.state.trimMode='range';h.state.gainMode='6';
+  h.element('#trimStart').value='0.25';h.element('#trimEnd').value='0.75';
   h.context.renderFormat();
-  assert.equal(h.state.outputMode,'wav');
-  assert.equal(h.state.preEditOutputMode,'mp3');
-  h.state.trimMode='full';h.context.renderFormat();
-  assert.equal(h.state.outputMode,'mp3');
-  assert.equal(h.state.preEditOutputMode,null);
+  h.setRun(async options=>({files:[{name:options.outputs[0],data:options.args.format==='wav'?syntheticWav():Uint8Array.of(1,2,3)}]}));
+  await h.context.extract();
+  assert.equal(h.state.result?.name,'meeting-audio.mp3');
+  const [decode,encode]=h.calls.slice(-2);
+  assert.equal(decode.args.streamIndex,7);assert.equal(decode.args.format,'wav');
+  assert.equal(encode.args.streamIndex,0);assert.equal(encode.args.format,'mp3');
+  assert.equal(encode.args.bitrateKbps,256);assert.equal(encode.args.channels,1);
+  assert.equal(encode.files[0].workerfs,true);
+  assert.equal(h.state.result.duration,.5);
+});
+
+test('cancelling the final compressed encode keeps the previously saved clip available',async()=>{
+  const h=harness();await h.load('meeting.mov');await h.context.extract();
+  const previous=h.state.result;
+  const track=h.context.selectedTrack();track.channels=1;track.sampleRate=8000;
+  h.state.gainMode='normalize';h.state.outputMode='mp3';h.context.renderFormat();
+  let started;
+  const encoding=new Promise(resolve=>{started=resolve;});
+  h.setRun(options=>{
+    if(options.args.format==='wav')return {files:[{name:options.outputs[0],data:syntheticWav()}]};
+    return new Promise((resolve,reject)=>{
+      options.signal.addEventListener('abort',()=>reject(h.context.abortError()),{once:true});
+      started();
+    });
+  });
+  const pending=h.context.extract();
+  await encoding;h.context.cancelCurrent();await pending;
+  assert.equal(h.state.result,previous);
+  assert.equal(h.state.attempt.kind,'cancelled');
+  assert.equal(h.element('#outputFilename').disabled,false);
+  h.context.saveResult();assert.equal(h.downloads[0].href,previous.url);
 });
 
 test('time-range edit cuts precisely to WAV and increases gain without changing the input',async()=>{
@@ -394,11 +557,94 @@ test('time-range edit cuts precisely to WAV and increases gain without changing 
   assert.equal(h.calls.at(-1).args.format,'wav');
   assert.equal(h.state.result.name,'meeting-audio.wav');
   assert.equal(h.state.result.duration,.5);
+  assert.equal(h.state.result.range.start,.25);
+  assert.equal(h.state.result.range.end,.75);
   const bytes=new Uint8Array(await h.blobs.at(-1).blob.arrayBuffer()),view=new DataView(bytes.buffer);
   assert.equal(bytes.length,44+8000);
   assert.equal(view.getUint32(24,true),8000);
   assert.ok(view.getInt16(44,true)>1900&&view.getInt16(44,true)<2100);
   assert.equal(new DataView(original.buffer).getInt16(44,true),1000,'source untouched');
+});
+
+test('time-range metadata records the frames actually written when inspection overestimates the track',async()=>{
+  const h=harness(),source=syntheticWav(8000,1,.7);
+  const edited=await h.context.editWavPcm16(source,{start:.25002,end:.75,gain:'none',maxBytes:1e7},null);
+  assert.equal(edited.start,.25);
+  assert.equal(edited.end,.7);
+  assert.equal(edited.duration,.45);
+});
+
+test('edited results use the range and name selected before awaiting the runner and survive a failed retry',async()=>{
+  const h=harness();await h.load('lecture.mov');
+  const tr=h.context.selectedTrack();tr.channels=1;tr.sampleRate=8000;
+  h.state.outputMode='wav';h.state.trimMode='range';
+  h.element('#trimStart').value='0.25';h.element('#trimEnd').value='0.75';
+  h.element('#outputFilename').value='clip.v2';
+  h.context.renderFormat();
+  let resume;h.setGetRunner(()=>new Promise(resolve=>{resume=resolve;}));
+  h.setRun(async options=>({files:[{name:options.outputs[0],data:syntheticWav(8000,1,.7)}]}));
+  const extracting=h.context.extract();
+  h.state.trimMode='full';h.element('#trimEnd').value='1.50';
+  h.element('#outputFilename').value='different';
+  resume(h.runner);await extracting;
+  const completed=h.state.result;
+  assert.equal(completed.name,'clip.v2.wav');
+  assert.equal(completed.range.start,.25);
+  assert.equal(completed.range.end,.7);
+  assert.equal(completed.duration,.45);
+  h.setGetRunner(async()=>h.runner);
+  h.setRun(async()=>{throw new Error('synthetic failure');});
+  await h.context.extract();h.context.saveResult();
+  assert.equal(h.state.result,completed);assert.equal(h.downloads[0].name,completed.name);
+});
+
+test('whole-track volume editing includes all decoded frames when the duration estimate is short',async()=>{
+  const h=harness();await h.load('meeting.mov');
+  const tr=h.context.selectedTrack();tr.channels=1;tr.sampleRate=8000;tr.duration=1.6;
+  h.state.gainMode='-6';
+  const edit=h.context.editConfiguration(tr);
+  const edited=await h.context.editWavPcm16(syntheticWav(),edit,null);
+  assert.equal(edited.end,2);
+  assert.equal(edited.duration,2);
+});
+
+test('edit eligibility updates before edits, leaves whole-track extraction available, and preserves field validation',async()=>{
+  const h=harness();await h.load('meeting.mov');
+  const tr=h.context.selectedTrack();
+  const range=h.element('#trimRange'),gain={disabled:false};
+  h.context.$$=selector=>[...(selector.includes('#trimRange')?[range]:[]),...(selector.includes('#gainMode option')?[gain]:[])];
+  h.context.t=(key,vars)=>key==='editCapacity'?`${key} ${vars.needed} / ${vars.limit} MiB`:key;
+  h.context.renderFormat();
+  assert.match(h.element('#editAvailability').textContent,/editMultichannel/);
+  assert.equal(range.disabled,true);assert.equal(gain.disabled,true);
+  assert.equal(h.element('#extractButton').disabled,false);
+  tr.channels=2;tr.sampleRate=48000;tr.duration=900;
+  h.context.renderFormat();
+  assert.match(h.element('#editAvailability').textContent,/164\.79 \/ 256 MiB/);
+  assert.equal(range.disabled,false);assert.equal(gain.disabled,false);
+  h.state.trimMode='range';h.element('#trimStart').value='bad';
+  h.context.renderFormat();
+  assert.equal(h.element('#editError').textContent,'badStart');
+  assert.equal(h.element('#trimStart').attributes['aria-invalid'],'true');
+  assert.equal(range.disabled,false);
+  h.context.matchMedia=()=>({matches:true});
+  h.context.renderFormat();
+  assert.match(h.element('#editAvailability').textContent,/editTooLarge/);
+  assert.match(h.element('#editAvailability').textContent,/164\.79 \/ 128 MiB/);
+  assert.equal(range.disabled,true);assert.equal(gain.disabled,true);
+  assert.equal(h.state.trimMode,'range','a resize must not silently turn a clip into a whole-track export');
+  assert.equal(h.element('#extractButton').disabled,true);
+  h.element('#trimMode').listeners.change({target:{value:'full'}});
+  assert.equal(h.element('#extractButton').disabled,false);
+  tr.duration=0;h.state.report.format.duration=0;
+  h.context.renderFormat();
+  assert.match(h.element('#editAvailability').textContent,/trimDurationUnknown/);
+  tr.duration=1;tr.sampleRate=0;
+  h.context.renderFormat();
+  assert.match(h.element('#editAvailability').textContent,/editMetadataMissing/);
+  tr.sampleRate=48000;tr.transcode.formats=['mp3'];
+  h.context.renderFormat();
+  assert.match(h.element('#editAvailability').textContent,/editUnsupported/);
 });
 
 test('peak normalization reaches -1 dBFS and rejects invalid or oversize ranges',async()=>{

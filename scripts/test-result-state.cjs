@@ -15,11 +15,12 @@ if (compressed) html = gunzipSync(Buffer.from(compressed[1], 'base64')).toString
 const lines = html.split('\n');
 const translationsMatch = html.match(/const translations=(\{[\s\S]*?\n    \});/);
 assert.ok(translationsMatch, 'production localization dictionary is available');
-const functions = ['t', 'applyLanguage', 'renderDynamicText', 'setSourceError', 'renderResult', 'saveResult', 'formatName', 'durationText'];
+const functions = ['t', 'applyLanguage', 'renderDynamicText', 'setSourceError', 'renderResult', 'saveResult', 'formatName', 'durationText','resultTime'];
 const functionSource = functions.map(name => {
-  const code = lines.find(line => line.trimStart().startsWith('function ' + name + '('));
-  assert.ok(code, name + ' exists in the production app');
-  return code;
+  const start = lines.findIndex(line => line.trimStart().startsWith('function ' + name + '('));
+  assert.ok(start>=0, name + ' exists in the production app');
+  const end = lines.findIndex((line,i) => i>start && /^    \S/.test(line) && !/^    }/.test(line));
+  return lines.slice(start,end<0?undefined:end).join('\n');
 }).join('\n');
 
 function harness() {
@@ -49,7 +50,7 @@ function harness() {
   };
   const context = vm.createContext({
     state, $, $$:()=>[], document, APP_CONFIG:{name:'Video Audio Extractor',nameJa:'動画から音声抽出'},
-    bytesText:n=>String(n), unlockTabs(){}, renderReport(){}, showToast(){}
+    bytesText:n=>String(n), renderWorkspace(){}, renderReport(){}, showToast(){}
   });
   vm.runInContext('const translations=' + translationsMatch[1] + ';\n' + functionSource, context, {filename});
   const useResult = (url='blob:test') => {
@@ -87,9 +88,34 @@ test('audio metadata replaces the fallback duration without changing another res
   const h=harness(), result=h.useResult();h.context.renderResult();
   h.audio.duration=6.8;h.audio.onloadedmetadata();
   assert.equal(result.duration,6.8);
-  assert.equal(h.$('#resultDuration').textContent,'0:06');
+  assert.equal(h.$('#resultDuration').textContent,'0:06.80');
   const next=h.useResult('blob:next');h.audio.duration=1;
   h.audio.onloadedmetadata();assert.equal(next.duration,100);
+});
+
+test('result names, range and fractional duration belong to the completed download',()=>{
+  const h=harness(), result=h.useResult();
+  Object.assign(result,{name:'meeting.part2.wav',format:'wav',duration:.5,range:{start:.25,end:.75}});
+  h.state.language='en';
+  h.context.renderResult();
+  assert.equal(h.$('#resultFilename').textContent,'meeting.part2.wav');
+  assert.equal(h.$('#resultRange').textContent,'0:00.25 – 0:00.75');
+  assert.equal(h.$('#resultDuration').textContent,'0:00.50');
+  h.$('#outputFilename').value='a different file';
+  h.$('#trimEnd').value='9:00';
+  h.audio.duration=.79;
+  h.audio.onloadedmetadata();
+  h.state.attempt={kind:'error',messageKey:'processFailed'};
+  h.context.renderResult();
+  h.context.saveResult();
+  assert.equal(h.$('#resultFilename').textContent,h.downloads[0].name);
+  assert.equal(h.$('#resultRange').textContent,'0:00.25 – 0:00.75');
+  assert.equal(h.$('#resultDuration').textContent,'0:00.50');
+  h.useResult('blob:full');
+  h.context.renderResult();
+  assert.equal(h.$('#resultRange').textContent,'Full track');
+  h.state.language='ja';h.context.applyLanguage();
+  assert.equal(h.$('#resultRange').textContent,'トラック全体');
 });
 
 test('source errors and cancelled/failed attempt messages switch language',()=>{

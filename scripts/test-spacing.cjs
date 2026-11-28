@@ -13,6 +13,7 @@ const compressed = html.match(/<script\s+id="self-extract-payload"\s+type="appli
 if (compressed) html = gunzipSync(Buffer.from(compressed[1], 'base64')).toString('utf8');
 const style = html.match(/<style>([\s\S]*?)<\/style>/);
 assert.ok(style, 'standalone app style block is present');
+const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)[1];
 
 test('all authored padding, margin and gap values align to an 8px grid', () => {
   const declarations = [...style[1].matchAll(/(?:^|[;{])\s*((?:margin|padding)(?:-(?:top|bottom|left|right|inline|block|inline-start|inline-end))?|gap|row-gap|column-gap)\s*:\s*([^;}]+)/g)];
@@ -42,8 +43,62 @@ test('intro omits a visible hero heading but retains a semantic page heading', (
   assert.match(html, /\.local-badge\{display:none\}/);
 });
 
-test('workflow retains restrained panel boundaries and accessible selection states', () => {
-  assert.match(html, /\.panel\{border-color:var\(--line\);border-radius:8px;box-shadow:none\}/);
-  assert.match(html, /\.format-choice\.selected\{[^}]*box-shadow:inset 2px 0 var\(--accent\)/);
-  assert.match(html, /\.track-option\.selected\{[^}]*box-shadow:inset 2px 0 var\(--accent\)/);
+test('one workspace presents a source, optional track selection and four native output choices', () => {
+  assert.doesNotMatch(main,/\sdata-mobile-page(?:-target)?=|class="[^"]*\b(?:step-number|mobile-tab)\b/);
+  const source = main.match(/<section\b[^>]*id="videoPanel"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.match(source, /id="sourceCard"[\s\S]*id="singleTrackNote"/);
+  assert.match(main, /<section\b(?=[^>]*id="audioPanel")(?=[^>]*\bhidden\b)[^>]*>[\s\S]*?id="trackList"/);
+  const group = main.match(/<div\b[^>]*id="formatOptions"[^>]*>[\s\S]*?<\/div>/)[0];
+  assert.match(group,/role="radiogroup"/);
+  assert.match(group,/aria-describedby="formatDescription"/);
+  assert.deepEqual([...group.matchAll(/<input\b[^>]*name="outputMode"[^>]*value="([^"]+)"/g)].map(match=>match[1]).sort(),['copy','m4a','mp3','wav']);
+  for(const choice of ['format-choice','track-option']){
+    const selectedRules = [...style[1].matchAll(new RegExp('\\.'+choice+'\\.selected[^{}]*\\{([^}]+)\\}','g'))].map(match=>match[1]).join(';');
+    assert.match(selectedRules,/(?:background|border(?:-color)?|box-shadow|outline):/,choice+' has a visible selected state');
+  }
+});
+
+test('quality and editing are named, initially collapsed disclosures with the capacity notice visible outside', () => {
+  for(const [id,fields] of [['qualityDetails',['aacBitrate','mp3Bitrate','mp3Channels']],['editDetails',['trimMode','trimStart','trimEnd','gainMode']]]){
+    const details=main.match(new RegExp('<details\\b([^>]*id="'+id+'"[^>]*)>([\\s\\S]*?)<\\/details>'));
+    assert.ok(details,id);
+    assert.doesNotMatch(details[1],/\bopen\b/);
+    const summary=details[2].match(/<summary\b[\s\S]*?<\/summary>/);
+    assert.ok(summary,id+' has a summary');
+    assert.match(summary[0],/data-i18n="[^"]+"[^>]*>[^<]+/);
+    for(const field of fields)assert.ok(details[2].includes('id="'+field+'"'),field);
+  }
+  assert.match(main,/<\/details>\s*<p\b[^>]*id="editAvailability"[^>]*>[\s\S]*?<\/p>\s*<details\b[^>]*id="editDetails"/);
+});
+
+test('the shared action dock contains progress, preview and a single primary action slot', () => {
+  const dock=main.slice(main.indexOf('<section id="actionDock"'));
+  assert.ok(dock.startsWith('<section id="actionDock"'));
+  const slot=dock.match(/<div class="action-slot">([\s\S]*?)<\/div>/)[1];
+  for(const id of ['extractButton','saveButton','cancelButton']){
+    assert.equal(main.match(new RegExp('id="'+id+'"','g')).length,1,id);
+    assert.ok(slot.includes('id="'+id+'"'),id+' in the shared slot');
+  }
+  for(const id of ['previousSaveButton','processingBox','resultFilename','resultRange','audioPreview','extractAgainButton']){
+    assert.ok(dock.includes('id="'+id+'"'),id+' in the action dock');
+  }
+});
+
+test('range choices are labeled native radios and the waveform comes before precise time entry',()=>{
+  const options=main.match(/<fieldset\b[^>]*id="trimMode"[^>]*>([\s\S]*?)<\/fieldset>/);
+  assert.ok(options,'range selection uses a fieldset');
+  assert.match(options[1],/<legend\b[^>]*>[^<]+<\/legend>/);
+  const names=[];
+  for(const [id,value] of [['trimFull','full'],['trimRange','range']]){
+    const control=options[1].match(new RegExp('<input\\b(?=[^>]*id="'+id+'")(?=[^>]*type="radio")(?=[^>]*value="'+value+'")[^>]*>'));
+    assert.ok(control,id);
+    assert.equal(/\bchecked\b/.test(control[0]),value==='full');
+    names.push(control[0].match(/\bname="([^"]+)"/)[1]);
+  }
+  assert.equal(names[0],names[1],'keyboard arrows operate on one native radio group');
+  const editor=main.slice(main.indexOf('id="timeFields"'),main.indexOf('id="gainMode"'));
+  const order=['wavePlot','trimStart','waveMarkStart','trimEnd','waveMarkEnd'].map(id=>editor.indexOf('id="'+id+'"'));
+  assert.ok(order.every((pos,i)=>pos>=0&&(!i||pos>order[i-1])),'time fields and mark buttons follow the waveform in reading order');
+  for(const id of ['rangeLength','rangeReset','wavePlayText','waveLoopButton'])assert.ok(editor.includes('id="'+id+'"'),id);
+  assert.match(editor,/<output\b(?=[^>]*id="rangeLength")(?=[^>]*for="trimStart trimEnd")[^>]*>/);
 });

@@ -7,5 +7,5 @@ Start here:
 4. Use the dedicated video-audio-extractor profile from htmlapps-ffmpeg-wasm-builder.
 5. Run build-standalone.bat on Windows for the canonical build.
 
-Current stable app version: v1.0.0.
+Current app version is defined in app.config.json.
 The production build pins FFmpeg WASM Builder v1.10.0 and its exact tagged Release asset provenance.

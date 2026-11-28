@@ -1,6 +1,40 @@
 # Video Audio Extractor regression checklist
 
+## v1.2.0 range editor and action bar
+
+- [x] On desktop Chrome at narrow and wide viewport sizes, select a range, type a fractional boundary, and check the selection length, the highlighted waveform and the downloaded clip. Both Japanese and English labels were exercised.
+- [x] Use touch input to move the two handles independently on a 10 ms selection. Check that reopening the edit controls after extraction restores their availability.
+- [x] Play from the selected start, pause at the selection end, and repeat an interior interval and the final part of a track. Verify pause, range edits and source replacement stop obsolete playback.
+- [x] Reset both bounds before decoding completes. Check that range mode stays selected, the length is restored and invalid intervals remain blocked.
+- [x] Switch output formats and advance from extraction to saving with an expanded editor. Check the inset action bar at widths of 320, 390 and 1360 pixels and the scrollable result on a short landscape viewport.
+- [ ] Check the system keyboard and bottom safe area on physical iOS and Android devices.
+
+## v1.2.0 single workspace
+
+Checked in desktop Chrome at desktop and emulated phone widths on 2026-11-29.
+
+- [x] At desktop and 320 px phone widths, open a single-track video. Check its filename and track count, then choose a format in the same workspace. The track-selection controls appear only after loading a multi-track video.
+- [x] Select each available format with a keyboard. Confirm one radio is checked and the visible description matches it. Open the quality settings and verify that the fields match the format.
+- [x] Verify that quality and time/volume settings start folded. Change a bitrate, time range or gain, then close and reopen the settings. Inspect an over-budget track and confirm the reason is visible while the settings are closed.
+- [x] Extract and save through the same action area on desktop and phone. Inspect the preparing, processing and completed states. During processing, check that Cancel is reachable. After completion, confirm the save button names the format.
+- [x] Change the next filename or format after success. Check that the primary action offers a new extraction and that the previous file can still be saved with its original name. Cancel or fail the new extraction and check the previous file again.
+- [ ] On physical iOS and Android devices, check the bottom safe area and the on-screen keyboard with editing controls open.
+
+## v1.2.0 track comparison and edited exports
+
+The following results were recorded before the single-workspace change.
+
+- [x] Compare 440 Hz Opus and 880 Hz FLAC tracks at 2.5 seconds in Chrome. Verify the decoded pitch, MP3 playback fallback, independent extraction selection, rapid cancellation, source replacement and release of old preview URLs on both standalone builds.
+- [x] Check the capacity notice with 18-minute and 32-minute stereo 48 kHz videos at desktop and phone widths. Extract the complete 32-minute track when its PCM estimate exceeds the editing limit.
+- [x] Enable editing from stream copy, MP3 and M4A. The format and capacity unit tests cover temporary WAV selection, restoration, resizing, bitrate estimates and invalid intervals.
+- [x] Download and decode trimmed WAV, MP3 and M4A with the embedded encoder and Chrome. The browser checks cover fractional duration, bitrate, MP3 mono output and the captured filename and interval. The codec tests also cover PCM identity and AAC priming.
+- [x] Change the filename and settings after a successful export. Exercise language changes, cancellation and failed retries in the result and filename test suites.
+- [x] Open the readable and self-extract HTML under `file://` and check Japanese and English layouts and external runtime requests in Chrome.
+- [ ] Repeat track comparison and edited downloads on physical iOS and Android devices.
+
 ## v1.1.0 release-candidate deep review (2026-11-21)
+
+Earlier release records below describe the layouts and checks in those versions.
 
 Automated checks:
 
