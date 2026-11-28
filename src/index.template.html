@@ -416,7 +416,7 @@
       const text=String(value||'').trim();
       if(!text)return null;
       const parts=text.split(':');
-      if(parts.length>3||parts.some(p=>!/^\d+(?:\.\d{1,3})?$/.test(p)))return null;
+      if(parts.length>3||!/^\d+(?:\.\d{1,3})?$/.test(parts.at(-1))||parts.slice(0,-1).some(p=>!/^\d+$/.test(p)))return null;
       const values=parts.map(Number);
       if(parts.length===3&&(values[1]>=60||values[2]>=60))return null;
       if(parts.length===2&&values[1]>=60)return null;
@@ -465,12 +465,13 @@
       const {duration,maxBytes}=capacity;
       const range=state.trimMode==='range';
       const endValue=$('#trimEnd').value.trim();
-      const throughTrackEnd=!range||!endValue||(state.trimEndAuto&&endValue===waveTime(duration));
+      const throughTrackEnd=!range||usesTrackEnd(endValue,duration);
       const start=range?parseAudioTime($('#trimStart').value):0;
       const end=throughTrackEnd?duration:parseAudioTime(endValue);
       if(start===null)return{error:'trimInvalid',field:'trimStart',reason:'badStart'};
       if(end===null)return{error:'trimInvalid',field:'trimEnd',reason:'badEnd'};
-      if(start>=duration||end>duration+0.1)return{error:'trimInvalid',field:start>=duration?'trimStart':'trimEnd',reason:'pastEnd',duration};
+      // A handle at the last sample can round up to the next displayed millisecond.
+      if(start>=duration||end>Math.max(duration,Math.round(duration*1000)/1000))return{error:'trimInvalid',field:start>=duration?'trimStart':'trimEnd',reason:'pastEnd',duration};
       if(start>=end)return{error:'trimInvalid',field:'trimEnd',reason:'reversedRange'};
       return{start,end:Math.min(end,duration),throughTrackEnd,gain:state.gainMode,maxBytes};
     }
@@ -529,8 +530,11 @@
     }
     // The pinned runner decodes FLAC in Ogg, but excludes PCM and native FLAC input.
     // RFC 9639 verbatim subframes keep this handoff sample-exact without another codec.
-    async function makePcmEncodingInput(wavBytes, signal, onProgress) {
+    async function makePcmEncodingInput(wavBytes, signal, onProgress, format) {
       const wav = inspectWavePcm(wavBytes);
+      // The encoder's resampler can buffer an entire short clip without emitting audio.
+      // The M4A edit list or MP3 gapless tag excludes this silent tail during playback.
+      const totalFrames = format === 'm4a' || format === 'mp3' ? Math.max(1024, wav.frames) : wav.frames;
       const blockSize = 4096;
       const info = new Uint8Array(42);
       const meta = new DataView(info.buffer);
@@ -538,7 +542,7 @@
       meta.setUint16(8, blockSize);
       meta.setUint16(10, blockSize);
       meta.setUint32(18, wav.rate * 4096 + (wav.channels - 1) * 512 + 15 * 16);
-      meta.setUint32(22, wav.frames); // The edit budget keeps total frames below 2^32.
+      meta.setUint32(22, totalFrames); // The edit budget keeps total frames below 2^32.
       const parts = [];
       const frameCrc = new Uint16Array(256);
       const pageCrc = new Uint32Array(256);
@@ -573,13 +577,14 @@
       mapping.set(info, 9);
       addPage(mapping, 2, 0);
       addPage(Uint8Array.of(0x84, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0), 0, 0);
-      for (let first = 0, number = 0; first < wav.frames; first += blockSize, number++) {
+      for (let first = 0, number = 0; first < totalFrames; first += blockSize, number++) {
         if (number % 32 === 0) {
           await new Promise(resolve => setTimeout(resolve, 0));
           if (signal?.aborted) throw abortError();
-          onProgress?.(first / wav.frames);
+          onProgress?.(first / totalFrames);
         }
-        const count = Math.min(blockSize, wav.frames - first);
+        const count = Math.min(blockSize, totalFrames - first);
+        const sourceCount = Math.min(count, wav.frames - first);
         const numberBytes = [];
         let prefix = 0, value = number;
         while (value >= (numberBytes.length ? 64 >> numberBytes.length : 128)) {
@@ -601,16 +606,17 @@
         for (let ch = 0; ch < wav.channels; ch++) {
           frame[pos++] = 2; // Verbatim, without wasted bits.
           let source = wav.pcm + first * wav.align + ch * 2;
-          for (let i = 0; i < count; i++, source += wav.align) {
+          for (let i = 0; i < sourceCount; i++, source += wav.align) {
             frame[pos++] = wav.src[source + 1];
             frame[pos++] = wav.src[source];
           }
+          pos += 2 * (count - sourceCount); // New frame bytes are already zero.
         }
         let crc16 = 0;
         for (let i = 0; i < pos; i++) crc16 = ((crc16 << 8) ^ frameCrc[((crc16 >> 8) ^ frame[i]) & 255]) & 65535;
         frame[pos++] = crc16 >> 8;
         frame[pos] = crc16 & 255;
-        addPage(frame, first + count === wav.frames ? 4 : 0, first + count);
+        addPage(frame, first + count === totalFrames ? 4 : 0, first + count);
       }
       return new Blob(parts, { type: 'audio/ogg' });
     }
@@ -652,6 +658,41 @@
       return data;
     }
 
+    function alignShortEditedMp3(data, duration) {
+      // The pinned muxer emits an ID3v2 header and a complete Xing/Info tag before
+      // the audio. Its LAME extension stores encoder delay and end padding in 12 bits each.
+      const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+      let frame = 0;
+      if (data[0] === 0x49 && data[1] === 0x44 && data[2] === 0x33) {
+        for (let pos = 6; pos < 10; pos++) frame = frame * 128 + (data[pos] & 127);
+        frame += 10;
+      }
+      const version = (data[frame + 1] >> 3) & 3;
+      const mpeg1 = version === 3;
+      const mono = (data[frame + 3] >> 6) === 3;
+      const sideInfoBytes = mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17);
+      const tag = frame + 4 + sideInfoBytes;
+      const id = String.fromCharCode(...data.subarray(tag, tag + 4));
+      if (tag + 156 > data.length || (id !== 'Info' && id !== 'Xing') ||
+          view.getUint32(tag + 4) !== 15) throw new Error('Invalid MP3 output timing tag');
+      const baseRate = [44100, 48000, 32000][(data[frame + 2] >> 2) & 3];
+      const outputRate = baseRate / (mpeg1 ? 1 : version === 2 ? 2 : 4);
+      const delay = view.getUint16(tag + 141) >> 4;
+      const samples = view.getUint32(tag + 8) * (mpeg1 ? 1152 : 576);
+      const padding = samples - delay - Math.max(1, Math.round(duration * outputRate));
+      if (!Number.isInteger(padding) || padding < 0 || padding > 4095) throw new Error('Invalid MP3 output duration');
+      data[tag + 142] = ((delay & 15) << 4) | (padding >> 8);
+      data[tag + 143] = padding & 255;
+      // LAME tag CRC-16/ARC covers the MPEG header through the music CRC.
+      let crc = 0;
+      for (let pos = frame; pos < tag + 154; pos++) {
+        crc ^= data[pos];
+        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xa001 : 0);
+      }
+      view.setUint16(tag + 154, crc);
+      return data;
+    }
+
     function waveformPeaks(data){
       const wav=inspectWavePcm(data),count=640,peaks=new Float32Array(count);
       for(let i=0;i<count;i++){
@@ -683,11 +724,18 @@
       const prefix=hours?hours+':'+String(minutes).padStart(2,'0'):String(minutes);
       return prefix+':'+String(secs).padStart(2,'0')+(rest?'.'+String(rest).padStart(2,'0'):'');
     }
+    function usesTrackEnd(value,duration){
+      return !value||(state.trimEndAuto&&value===boundaryTime(duration));
+    }
+    function boundaryTime(seconds){
+      return resultTime(Math.round(seconds*1000)/1000);
+    }
     function waveBounds(){
       const duration=state.wavePreview?.duration||0;
       const clamp=t=>Math.max(0,Math.min(duration,t));
       const start=clamp(parseAudioTime($('#trimStart').value)??0);
-      const end=clamp($('#trimEnd').value.trim()?(parseAudioTime($('#trimEnd').value)??duration):duration);
+      const value=$('#trimEnd').value.trim();
+      const end=usesTrackEnd(value,duration)?duration:clamp(parseAudioTime(value)??duration);
       return{start,end,duration};
     }
     function updateWaveUi(){
@@ -746,7 +794,7 @@
       markSettingsChanged();
       const b=waveBounds(),duration=b.duration;
       const value=edge==='start'?Math.max(0,Math.min(time,b.end-.001)):Math.min(duration,Math.max(time,b.start+.001));
-      $('#'+(edge==='start'?'trimStart':'trimEnd')).value=resultTime(Math.round(value*1000)/1000);
+      $('#'+(edge==='start'?'trimStart':'trimEnd')).value=boundaryTime(value);
       if(edge==='end')state.trimEndAuto=false;
       renderFormat();updateWaveUi();
     }
@@ -770,7 +818,7 @@
       $('#waveAudio').pause();
       $('#waveAudio').currentTime=0;
       $('#trimStart').value='0:00';
-      $('#trimEnd').value=waveTime(duration);
+      $('#trimEnd').value=boundaryTime(duration);
       state.trimEndAuto=true;
       markSettingsChanged();
       renderFormat();
@@ -806,7 +854,7 @@
         const blob=new Blob([file.data],{type:'audio/wav'});
         const url=URL.createObjectURL(blob);
         state.wavePreview={data:file.data,url,peaks:wave.peaks,duration:wave.duration,rate:info.rate,trackIndex,generation};
-        if(state.trimEndAuto)$('#trimEnd').value=waveTime(wave.duration);
+        if(state.trimEndAuto)$('#trimEnd').value=boundaryTime(wave.duration);
         const audio=$('#waveAudio');
         audio.src=url;audio.load();
         $('#waveReady').hidden=false;
@@ -925,7 +973,7 @@
     function isCurrentOperation(operationId,generation){return operationId===state.operationId&&generation===state.generation}
     function abortError(){const e=new Error('Operation cancelled.');e.name='AbortError';return e}
     async function requestSource(file){if(!file)return;if(state.result&&!state.result.downloadRequested){const ok=await Confirm.ask(t('replaceConfirm'));if(!ok){$('#fileInput').value='';return}}await loadSource(file)}
-    async function loadSource(file){const pickerFocused=!!document.activeElement?.closest?.('#dropZone');const gen=++state.generation;const operationId=++state.operationId;const previousAbort=state.abort;state.abort=null;if(previousAbort&&!previousAbort.signal.aborted)previousAbort.abort();revokeResult();clearWavePreview();state.result=null;state.attempt=null;state.file=file;document.body.classList.add('has-source');state.report=null;state.selectedIndex=null;renderEditAvailability(null);state.sourceErrorKey=null;$('#sourceError').hidden=true;$('#sourceErrorDetails').hidden=true;$('#sourceErrorDiagnostic').textContent='';$('#sourceCard').classList.add('show');$('#dropZone').hidden=true;if(pickerFocused)$('#replaceButton').focus({preventScroll:true});$('#sourceName').textContent=file.name;$('#sourceDuration').textContent='';$('#sourceSize').textContent=bytesText(file.size);$('#sourceContainer').textContent='';$('#trackList').replaceChildren();$('#audioSummary').replaceChildren();$('#copyUnsupported').hidden=true;$('#resultCard').classList.remove('show');$('#outputFilename').value=defaultOutputBase();state.trimMode='full';state.trimStart='0:00';state.trimEnd='';state.trimEndAuto=true;state.gainMode='none';$('#trimFull').checked=true;$('#trimRange').checked=false;$('#trimStart').value='0:00';$('#trimEnd').value='';$('#gainMode').value='none';$('#timeFields').hidden=true;$('#editNote').hidden=true;$('#editError').hidden=true;$('#waveReady').hidden=true;$('#waveLoadButton').hidden=false;$('#waveStatus').hidden=true;$('#qualityDetails').open=false;$('#editDetails').open=false;state.draftChanged=false;setPhase('inspecting');const controller=new AbortController();state.abort=controller;try{const runner=await getRunner();if(!isCurrentOperation(operationId,gen))return;if(controller.signal.aborted)throw abortError();const inputPath=virtualInputPath(file,gen);const reportPath='/inspect-'+gen+'.json';const sourceBlob=workerFsBlob(file);const out=await runner.run({files:[{name:inputPath,data:sourceBlob,workerfs:true}],outputs:[reportPath],args:BrowserFFmpeg.videoAudioExtractorInspectArgs({input:inputPath,output:reportPath}),signal:controller.signal});if(!isCurrentOperation(operationId,gen))return;const report=BrowserFFmpeg.decodeJsonOutput(out,reportPath);state.report=report;if(state.abort===controller)state.abort=null;if(report.format?.videoStreamCount===0&&report.format?.audioStreamCount>0){setSourceError('audioOnly');setPhase('error');return}if((report.format?.videoStreamCount||0)>0&&(report.format?.audioStreamCount||0)===0){setSourceError('noAudio');setPhase('error');return}if(!(report.format?.videoStreamCount>0)){setSourceError('inspectFailed','Inspection completed but no video stream was reported.');setPhase('error');return}state.selectedIndex=chooseDefaultTrack(report.audioStreams||[]);const initialTrack=selectedTrack();$('#trimEnd').value=sourceAudioDuration(initialTrack)==null?'':waveTime(sourceAudioDuration(initialTrack));state.trimEndAuto=true;$('#mp3Channels').value=String(state.mp3Channels);renderReport();setPhase('ready');announce(t('sourceReady'))}catch(e){if(!isCurrentOperation(operationId,gen))return;if(state.abort===controller)state.abort=null;if(e?.name==='AbortError')return;console.error(e);setSourceError(inspectErrorMessage(e),diagnosticText(e));setPhase('error')}}
+    async function loadSource(file){const pickerFocused=!!document.activeElement?.closest?.('#dropZone');const gen=++state.generation;const operationId=++state.operationId;const previousAbort=state.abort;state.abort=null;if(previousAbort&&!previousAbort.signal.aborted)previousAbort.abort();revokeResult();clearWavePreview();state.result=null;state.attempt=null;state.file=file;document.body.classList.add('has-source');state.report=null;state.selectedIndex=null;renderEditAvailability(null);state.sourceErrorKey=null;$('#sourceError').hidden=true;$('#sourceErrorDetails').hidden=true;$('#sourceErrorDiagnostic').textContent='';$('#sourceCard').classList.add('show');$('#dropZone').hidden=true;if(pickerFocused)$('#replaceButton').focus({preventScroll:true});$('#sourceName').textContent=file.name;$('#sourceDuration').textContent='';$('#sourceSize').textContent=bytesText(file.size);$('#sourceContainer').textContent='';$('#trackList').replaceChildren();$('#audioSummary').replaceChildren();$('#copyUnsupported').hidden=true;$('#resultCard').classList.remove('show');$('#outputFilename').value=defaultOutputBase();state.trimMode='full';state.trimStart='0:00';state.trimEnd='';state.trimEndAuto=true;state.gainMode='none';$('#trimFull').checked=true;$('#trimRange').checked=false;$('#trimStart').value='0:00';$('#trimEnd').value='';$('#gainMode').value='none';$('#timeFields').hidden=true;$('#editNote').hidden=true;$('#editError').hidden=true;$('#waveReady').hidden=true;$('#waveLoadButton').hidden=false;$('#waveStatus').hidden=true;$('#qualityDetails').open=false;$('#editDetails').open=false;state.draftChanged=false;setPhase('inspecting');const controller=new AbortController();state.abort=controller;try{const runner=await getRunner();if(!isCurrentOperation(operationId,gen))return;if(controller.signal.aborted)throw abortError();const inputPath=virtualInputPath(file,gen);const reportPath='/inspect-'+gen+'.json';const sourceBlob=workerFsBlob(file);const out=await runner.run({files:[{name:inputPath,data:sourceBlob,workerfs:true}],outputs:[reportPath],args:BrowserFFmpeg.videoAudioExtractorInspectArgs({input:inputPath,output:reportPath}),signal:controller.signal});if(!isCurrentOperation(operationId,gen))return;const report=BrowserFFmpeg.decodeJsonOutput(out,reportPath);state.report=report;if(state.abort===controller)state.abort=null;if(report.format?.videoStreamCount===0&&report.format?.audioStreamCount>0){setSourceError('audioOnly');setPhase('error');return}if((report.format?.videoStreamCount||0)>0&&(report.format?.audioStreamCount||0)===0){setSourceError('noAudio');setPhase('error');return}if(!(report.format?.videoStreamCount>0)){setSourceError('inspectFailed','Inspection completed but no video stream was reported.');setPhase('error');return}state.selectedIndex=chooseDefaultTrack(report.audioStreams||[]);const initialTrack=selectedTrack();$('#trimEnd').value=sourceAudioDuration(initialTrack)==null?'':boundaryTime(sourceAudioDuration(initialTrack));state.trimEndAuto=true;$('#mp3Channels').value=String(state.mp3Channels);renderReport();setPhase('ready');announce(t('sourceReady'))}catch(e){if(!isCurrentOperation(operationId,gen))return;if(state.abort===controller)state.abort=null;if(e?.name==='AbortError')return;console.error(e);setSourceError(inspectErrorMessage(e),diagnosticText(e));setPhase('error')}}
     function chooseDefaultTrack(tracks){return (tracks.find(x=>x.default)||tracks[0])?.index??null}
     function setSourceError(messageKey,details=''){state.sourceErrorKey=messageKey;const d=String(details||'').trim();$('#sourceErrorText').textContent=t(messageKey);$('#sourceErrorDiagnostic').textContent=d;$('#sourceErrorDetails').hidden=!d;$('#sourceError').hidden=false;renderWorkspace()}
     function renderReport(){
@@ -952,7 +1000,7 @@
           state.selectedIndex = track.index;
           markSettingsChanged();
           const endTime = sourceAudioDuration(track);
-          $('#trimEnd').value = endTime == null ? '' : waveTime(endTime);
+          $('#trimEnd').value = endTime == null ? '' : boundaryTime(endTime);
           state.trimEndAuto = true;
           $('#mp3Channels').value = String(state.mp3Channels);
           // Keep the native radios mounted so arrow-key selection retains focus.
@@ -1306,11 +1354,13 @@
         }
         if (compressEdit) {
           const input = '/workerfs/clip-' + operationId + '.oga';
-          const blob = await makePcmEncodingInput(data,signal,p => progress(0.60 + 0.10 * p));
+          const shortMp3 = format === 'mp3' && inspectWavePcm(data).frames < 1024;
+          const blob = await makePcmEncodingInput(data,signal,p => progress(0.60 + 0.10 * p),format);
           data = null;
           checkCurrent();
           data = await runAudio(input,blob,output,{...encoding,streamIndex:0},p => progress(0.70 + 0.30 * p));
           if (format === 'm4a') alignEditedM4a(data,duration);
+          if (shortMp3) alignShortEditedMp3(data,duration);
         }
         checkCurrent();
         const types = {m4a:'audio/mp4',wav:'audio/wav',mp3:'audio/mpeg',flac:'audio/flac',ogg:'audio/ogg',opus:'audio/ogg; codecs=opus'};

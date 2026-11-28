@@ -15,7 +15,7 @@ const worker = { self: { location: { href: 'file:///ffmpeg.js' } }, URL, TextDec
   console, WebAssembly, setTimeout, clearTimeout, performance };
 const createCore = vm.runInNewContext(glue + '\ncreateFFmpegCore;', worker);
 const helpers = html.slice(html.indexOf('    function inspectWavePcm('), html.indexOf('    function waveformPeaks('));
-const api = vm.runInNewContext(helpers + '\n({ inspectWavePcm, makePcmEncodingInput, alignEditedM4a });', {
+const api = vm.runInNewContext(helpers + '\n({ inspectWavePcm, makePcmEncodingInput, alignEditedM4a, alignShortEditedMp3 });', {
   Uint8Array, DataView, Blob, setTimeout, DOMException, abortError: () => new DOMException('Cancelled', 'AbortError')
 });
 
@@ -30,13 +30,13 @@ function makeWave(frames, channels, rate = 44100) {
   return bytes;
 }
 
-async function transcode(input, format, inputPath = '/clip.oga') {
+async function transcode(input, format, inputPath = '/clip.oga', channels = 2) {
   const core = await createCore({ wasmBinary, print() {} });
   core.FS.writeFile(inputPath, new Uint8Array(await input.arrayBuffer()));
   const output = '/encoded.' + format;
   const args = ['--input', inputPath, '--audio-stream', '0', '--transcode-format', format, '--output', output];
   if (format !== 'wav') args.push('--bitrate-kbps', '192');
-  if (format === 'mp3') args.push('--channels', '2');
+  if (format === 'mp3') args.push('--channels', String(channels));
   assert.equal(core.callMain(args), 0);
   return Buffer.from(core.FS.readFile(output));
 }
@@ -65,14 +65,52 @@ for (const format of ['mp3', 'm4a']) {
 for (const [channels, rate, frames, outputRate, outputFrames] of [
   [1, 44100, 1, 44100, 1],
   [2, 44100, 22050, 44100, 22050],
+  [1, 192000, 1, 96000, 1],
+  [2, 192000, 44, 96000, 22],
   [1, 192000, 4411, 96000, 2206]
 ]) {
   test('edited M4A plays the selected interval at ' + rate + ' Hz, ' + frames + ' input frames', async () => {
-    const encoded = await transcode(await api.makePcmEncodingInput(makeWave(frames, channels, rate)), 'm4a');
+    const input = await api.makePcmEncodingInput(makeWave(frames, channels, rate), null, null, 'm4a');
+    const encoded = await transcode(input, 'm4a');
     const edited = api.alignEditedM4a(encoded, frames / rate);
     const decoded = api.inspectWavePcm(await transcode(new Blob([edited]), 'wav', '/clip.m4a'));
     assert.equal(decoded.rate, outputRate);
     assert.equal(decoded.channels, channels);
     assert.equal(decoded.frames, outputFrames);
+  });
+}
+
+test('M4A presentation duration uses the movie timescale while priming uses the media timescale', async () => {
+  const encoded = await transcode(await api.makePcmEncodingInput(makeWave(22072, 1)), 'm4a');
+  const payload = name => {
+    const offset = encoded.lastIndexOf(name);
+    assert.ok(offset > 0, 'pinned encoder produced ' + name);
+    return offset + 4;
+  };
+  const movie = payload('mvhd'), track = payload('tkhd'), media = payload('mdhd'), edit = payload('elst');
+  // 22,072 samples take 500.4989 ms. Force the common 1 kHz movie time base.
+  encoded.writeUInt32BE(1000, movie + 12);
+  api.alignEditedM4a(encoded, 22072 / 44100);
+  assert.equal(encoded.readUInt32BE(movie + 16), 500);
+  assert.equal(encoded.readUInt32BE(track + 20), 500);
+  assert.equal(encoded.readUInt32BE(edit + 8), 500);
+  assert.equal(encoded.readInt32BE(edit + 12), 1024);
+  assert.equal(encoded.readUInt32BE(media + 16), 23096);
+});
+
+for (const [rate, frames, channels, outputRate, outputFrames] of [
+  [192000, 1, 1, 48000, 1],
+  [192000, 44, 2, 48000, 11],
+  [44100, 44, 1, 44100, 44],
+  [8000, 31, 2, 8000, 31]
+]) {
+  test('edited MP3 plays ' + outputFrames + ' samples at ' + outputRate + ' Hz in ' + channels + ' channels', async () => {
+    const input = await api.makePcmEncodingInput(makeWave(frames, channels, rate), null, null, 'mp3');
+    const encoded = await transcode(input, 'mp3', '/clip.oga', channels);
+    const edited = api.alignShortEditedMp3(encoded, frames / rate);
+    const pcm = api.inspectWavePcm(await transcode(new Blob([edited]), 'wav', '/clip.mp3'));
+    assert.equal(pcm.rate, outputRate);
+    assert.equal(pcm.channels, channels);
+    assert.equal(pcm.frames, outputFrames);
   });
 }

@@ -955,7 +955,7 @@
   (()=>{
     'use strict';
     const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Video Audio Extractor","nameJa":"動画から音声抽出","slug":"video-audio-extractor","version":"1.2.0","description":"Compare audio tracks in a video and extract one locally. Save the original audio or trim and adjust its volume for M4A, MP3 or WAV export.","descriptionJa":"動画の音声トラックを聴き比べて、端末内で抽出できます。元の音質で保存するほか、範囲や音量を指定してM4A・MP3・WAVに書き出せます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-video-audio-extractor"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-    const BUILD_MANIFEST={"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-11-28T17:20:11.1414486Z","app":{"name":"Video Audio Extractor","slug":"video-audio-extractor","version":"1.2.0"},"dependencies":[],"embeddedRuntime":{"ffmpeg":{"profile":"video-audio-extractor","builderVersion":"1.10.0","binaryLicense":"LGPL-2.1-or-later","fileProtocolSingleHtml":true,"workerFsInput":true,"requiresSharedArrayBuffer":false,"requiresCrossOriginIsolation":false,"source":{"schemaVersion":2,"sourceType":"github-release","repository":"ttomohisa/htmlapps-ffmpeg-wasm-builder","tag":"v1.10.0","releaseCommit":"c0f90882b9b9e5a724f10b1ae3e17a25d0b12d9c","releaseId":400577471,"releaseAsset":{"id":602176850,"name":"ffmpeg-wasm-video-audio-extractor-v1.10.0.zip","sizeBytes":1632881,"sha256":"e7b1f45792b1589b6b7d82f61d0ec3cb06c11e9404e6333d26c5a12bcf216a4f"},"checksumsAsset":{"name":"SHA256SUMS.txt","sha256":"1788c5e1f5717192b2ee7dd62cfae1d76e99bef000e291ef8d98f6ad72b955bf"},"buildInfoAsset":{"name":"BUILDINFO-video-audio-extractor.txt","sha256":"1cc0de3c1240e24fa388b1b859948714c8d3b52e4a4fdacdf99a7845fb9f9612"},"correspondingSource":{"name":"ffmpeg-wasm-sources-v1.10.0.tar.gz","sha256":"0f087fe1e3992f2a6569849e06f41baff0d492a048d5eb86c09fa4c81c7d1493"},"profile":"video-audio-extractor","builderVersion":"1.10.0","lameVersion":"4.0","lameSourceSha256":"3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb","manifestSha256":"0bf0b0d49bf536459233d9024637ec3f341761341db860a958d4b7413fa8460e","embeddedFiles":{"ffmpeg.js":{"bytes":69619,"sha256":"175e8f7cfa5d9c9f0ff234dfe25469148540fdac90678a0f231e74b3d1a05f7d"},"ffmpeg.wasm":{"bytes":1659543,"sha256":"850882b0d7d7703cc40b2de1339586c527c89ee3477089a6eb083849b1d57dbc"},"browser-ffmpeg.js":{"bytes":27886,"sha256":"698798d1401380e4987c34293e6cf45756ef6cc8a9ca21635685fa4afe0fd1dd","gitBlob":"fb653c15b7669c4189ecf9c42418643bc958ffe8"}},"vendorAcquisition":{"method":"same-release-commit-ci-artifact","workflowRunId":36711283268,"artifactId":11094228249,"artifactName":"ffmpeg-wasm-video-audio-extractor-c0f90882b9b9e5a724f10b1ae3e17a25d0b12d9c","artifactDigest":"sha256:01bf79ba9193d07740afe5f1c4ee0d765383d42928b871be03df6f94d19e4f5a","note":"Vendored core files were refreshed from the successful main CI artifact built from the exact v1.10.0 release commit. The production pin above is the tagged GitHub Release asset and its SHA-256."},"developmentOnly":false},"files":{"ffmpeg.js.gz":{"bytes":18941,"sha256":"2bbffacb4f533ba4850140e0ed95c365cc57d815a4f170a0c025ae21f05c0a06"},"ffmpeg.wasm.gz":{"bytes":775785,"sha256":"6374d38009444f03dcfe2bcd3adb60cda274914b3cab798c1cc15dfca9759558"},"browser-ffmpeg.js":{"bytes":27886,"sha256":"698798d1401380e4987c34293e6cf45756ef6cc8a9ca21635685fa4afe0fd1dd"}}}}};
+    const BUILD_MANIFEST={"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-11-28T17:51:58.5986008Z","app":{"name":"Video Audio Extractor","slug":"video-audio-extractor","version":"1.2.0"},"dependencies":[],"embeddedRuntime":{"ffmpeg":{"profile":"video-audio-extractor","builderVersion":"1.10.0","binaryLicense":"LGPL-2.1-or-later","fileProtocolSingleHtml":true,"workerFsInput":true,"requiresSharedArrayBuffer":false,"requiresCrossOriginIsolation":false,"source":{"schemaVersion":2,"sourceType":"github-release","repository":"ttomohisa/htmlapps-ffmpeg-wasm-builder","tag":"v1.10.0","releaseCommit":"c0f90882b9b9e5a724f10b1ae3e17a25d0b12d9c","releaseId":400577471,"releaseAsset":{"id":602176850,"name":"ffmpeg-wasm-video-audio-extractor-v1.10.0.zip","sizeBytes":1632881,"sha256":"e7b1f45792b1589b6b7d82f61d0ec3cb06c11e9404e6333d26c5a12bcf216a4f"},"checksumsAsset":{"name":"SHA256SUMS.txt","sha256":"1788c5e1f5717192b2ee7dd62cfae1d76e99bef000e291ef8d98f6ad72b955bf"},"buildInfoAsset":{"name":"BUILDINFO-video-audio-extractor.txt","sha256":"1cc0de3c1240e24fa388b1b859948714c8d3b52e4a4fdacdf99a7845fb9f9612"},"correspondingSource":{"name":"ffmpeg-wasm-sources-v1.10.0.tar.gz","sha256":"0f087fe1e3992f2a6569849e06f41baff0d492a048d5eb86c09fa4c81c7d1493"},"profile":"video-audio-extractor","builderVersion":"1.10.0","lameVersion":"4.0","lameSourceSha256":"3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb","manifestSha256":"0bf0b0d49bf536459233d9024637ec3f341761341db860a958d4b7413fa8460e","embeddedFiles":{"ffmpeg.js":{"bytes":69619,"sha256":"175e8f7cfa5d9c9f0ff234dfe25469148540fdac90678a0f231e74b3d1a05f7d"},"ffmpeg.wasm":{"bytes":1659543,"sha256":"850882b0d7d7703cc40b2de1339586c527c89ee3477089a6eb083849b1d57dbc"},"browser-ffmpeg.js":{"bytes":27886,"sha256":"698798d1401380e4987c34293e6cf45756ef6cc8a9ca21635685fa4afe0fd1dd","gitBlob":"fb653c15b7669c4189ecf9c42418643bc958ffe8"}},"vendorAcquisition":{"method":"same-release-commit-ci-artifact","workflowRunId":36711283268,"artifactId":11094228249,"artifactName":"ffmpeg-wasm-video-audio-extractor-c0f90882b9b9e5a724f10b1ae3e17a25d0b12d9c","artifactDigest":"sha256:01bf79ba9193d07740afe5f1c4ee0d765383d42928b871be03df6f94d19e4f5a","note":"Vendored core files were refreshed from the successful main CI artifact built from the exact v1.10.0 release commit. The production pin above is the tagged GitHub Release asset and its SHA-256."},"developmentOnly":false},"files":{"ffmpeg.js.gz":{"bytes":18941,"sha256":"2bbffacb4f533ba4850140e0ed95c365cc57d815a4f170a0c025ae21f05c0a06"},"ffmpeg.wasm.gz":{"bytes":775785,"sha256":"6374d38009444f03dcfe2bcd3adb60cda274914b3cab798c1cc15dfca9759558"},"browser-ffmpeg.js":{"bytes":27886,"sha256":"698798d1401380e4987c34293e6cf45756ef6cc8a9ca21635685fa4afe0fd1dd"}}}}};
     const EMBEDDED_ASSET_BUNDLE={"schemaVersion":2,"dependencies":{}};
     window.StandaloneAssets=Object.freeze({
       manifest:BUILD_MANIFEST,
@@ -993,7 +993,7 @@
       const text=String(value||'').trim();
       if(!text)return null;
       const parts=text.split(':');
-      if(parts.length>3||parts.some(p=>!/^\d+(?:\.\d{1,3})?$/.test(p)))return null;
+      if(parts.length>3||!/^\d+(?:\.\d{1,3})?$/.test(parts.at(-1))||parts.slice(0,-1).some(p=>!/^\d+$/.test(p)))return null;
       const values=parts.map(Number);
       if(parts.length===3&&(values[1]>=60||values[2]>=60))return null;
       if(parts.length===2&&values[1]>=60)return null;
@@ -1042,12 +1042,13 @@
       const {duration,maxBytes}=capacity;
       const range=state.trimMode==='range';
       const endValue=$('#trimEnd').value.trim();
-      const throughTrackEnd=!range||!endValue||(state.trimEndAuto&&endValue===waveTime(duration));
+      const throughTrackEnd=!range||usesTrackEnd(endValue,duration);
       const start=range?parseAudioTime($('#trimStart').value):0;
       const end=throughTrackEnd?duration:parseAudioTime(endValue);
       if(start===null)return{error:'trimInvalid',field:'trimStart',reason:'badStart'};
       if(end===null)return{error:'trimInvalid',field:'trimEnd',reason:'badEnd'};
-      if(start>=duration||end>duration+0.1)return{error:'trimInvalid',field:start>=duration?'trimStart':'trimEnd',reason:'pastEnd',duration};
+      // A handle at the last sample can round up to the next displayed millisecond.
+      if(start>=duration||end>Math.max(duration,Math.round(duration*1000)/1000))return{error:'trimInvalid',field:start>=duration?'trimStart':'trimEnd',reason:'pastEnd',duration};
       if(start>=end)return{error:'trimInvalid',field:'trimEnd',reason:'reversedRange'};
       return{start,end:Math.min(end,duration),throughTrackEnd,gain:state.gainMode,maxBytes};
     }
@@ -1106,8 +1107,11 @@
     }
     // The pinned runner decodes FLAC in Ogg, but excludes PCM and native FLAC input.
     // RFC 9639 verbatim subframes keep this handoff sample-exact without another codec.
-    async function makePcmEncodingInput(wavBytes, signal, onProgress) {
+    async function makePcmEncodingInput(wavBytes, signal, onProgress, format) {
       const wav = inspectWavePcm(wavBytes);
+      // The encoder's resampler can buffer an entire short clip without emitting audio.
+      // The M4A edit list or MP3 gapless tag excludes this silent tail during playback.
+      const totalFrames = format === 'm4a' || format === 'mp3' ? Math.max(1024, wav.frames) : wav.frames;
       const blockSize = 4096;
       const info = new Uint8Array(42);
       const meta = new DataView(info.buffer);
@@ -1115,7 +1119,7 @@
       meta.setUint16(8, blockSize);
       meta.setUint16(10, blockSize);
       meta.setUint32(18, wav.rate * 4096 + (wav.channels - 1) * 512 + 15 * 16);
-      meta.setUint32(22, wav.frames); // The edit budget keeps total frames below 2^32.
+      meta.setUint32(22, totalFrames); // The edit budget keeps total frames below 2^32.
       const parts = [];
       const frameCrc = new Uint16Array(256);
       const pageCrc = new Uint32Array(256);
@@ -1150,13 +1154,14 @@
       mapping.set(info, 9);
       addPage(mapping, 2, 0);
       addPage(Uint8Array.of(0x84, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0), 0, 0);
-      for (let first = 0, number = 0; first < wav.frames; first += blockSize, number++) {
+      for (let first = 0, number = 0; first < totalFrames; first += blockSize, number++) {
         if (number % 32 === 0) {
           await new Promise(resolve => setTimeout(resolve, 0));
           if (signal?.aborted) throw abortError();
-          onProgress?.(first / wav.frames);
+          onProgress?.(first / totalFrames);
         }
-        const count = Math.min(blockSize, wav.frames - first);
+        const count = Math.min(blockSize, totalFrames - first);
+        const sourceCount = Math.min(count, wav.frames - first);
         const numberBytes = [];
         let prefix = 0, value = number;
         while (value >= (numberBytes.length ? 64 >> numberBytes.length : 128)) {
@@ -1178,16 +1183,17 @@
         for (let ch = 0; ch < wav.channels; ch++) {
           frame[pos++] = 2; // Verbatim, without wasted bits.
           let source = wav.pcm + first * wav.align + ch * 2;
-          for (let i = 0; i < count; i++, source += wav.align) {
+          for (let i = 0; i < sourceCount; i++, source += wav.align) {
             frame[pos++] = wav.src[source + 1];
             frame[pos++] = wav.src[source];
           }
+          pos += 2 * (count - sourceCount); // New frame bytes are already zero.
         }
         let crc16 = 0;
         for (let i = 0; i < pos; i++) crc16 = ((crc16 << 8) ^ frameCrc[((crc16 >> 8) ^ frame[i]) & 255]) & 65535;
         frame[pos++] = crc16 >> 8;
         frame[pos] = crc16 & 255;
-        addPage(frame, first + count === wav.frames ? 4 : 0, first + count);
+        addPage(frame, first + count === totalFrames ? 4 : 0, first + count);
       }
       return new Blob(parts, { type: 'audio/ogg' });
     }
@@ -1229,6 +1235,41 @@
       return data;
     }
 
+    function alignShortEditedMp3(data, duration) {
+      // The pinned muxer emits an ID3v2 header and a complete Xing/Info tag before
+      // the audio. Its LAME extension stores encoder delay and end padding in 12 bits each.
+      const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+      let frame = 0;
+      if (data[0] === 0x49 && data[1] === 0x44 && data[2] === 0x33) {
+        for (let pos = 6; pos < 10; pos++) frame = frame * 128 + (data[pos] & 127);
+        frame += 10;
+      }
+      const version = (data[frame + 1] >> 3) & 3;
+      const mpeg1 = version === 3;
+      const mono = (data[frame + 3] >> 6) === 3;
+      const sideInfoBytes = mpeg1 ? (mono ? 17 : 32) : (mono ? 9 : 17);
+      const tag = frame + 4 + sideInfoBytes;
+      const id = String.fromCharCode(...data.subarray(tag, tag + 4));
+      if (tag + 156 > data.length || (id !== 'Info' && id !== 'Xing') ||
+          view.getUint32(tag + 4) !== 15) throw new Error('Invalid MP3 output timing tag');
+      const baseRate = [44100, 48000, 32000][(data[frame + 2] >> 2) & 3];
+      const outputRate = baseRate / (mpeg1 ? 1 : version === 2 ? 2 : 4);
+      const delay = view.getUint16(tag + 141) >> 4;
+      const samples = view.getUint32(tag + 8) * (mpeg1 ? 1152 : 576);
+      const padding = samples - delay - Math.max(1, Math.round(duration * outputRate));
+      if (!Number.isInteger(padding) || padding < 0 || padding > 4095) throw new Error('Invalid MP3 output duration');
+      data[tag + 142] = ((delay & 15) << 4) | (padding >> 8);
+      data[tag + 143] = padding & 255;
+      // LAME tag CRC-16/ARC covers the MPEG header through the music CRC.
+      let crc = 0;
+      for (let pos = frame; pos < tag + 154; pos++) {
+        crc ^= data[pos];
+        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xa001 : 0);
+      }
+      view.setUint16(tag + 154, crc);
+      return data;
+    }
+
     function waveformPeaks(data){
       const wav=inspectWavePcm(data),count=640,peaks=new Float32Array(count);
       for(let i=0;i<count;i++){
@@ -1260,11 +1301,18 @@
       const prefix=hours?hours+':'+String(minutes).padStart(2,'0'):String(minutes);
       return prefix+':'+String(secs).padStart(2,'0')+(rest?'.'+String(rest).padStart(2,'0'):'');
     }
+    function usesTrackEnd(value,duration){
+      return !value||(state.trimEndAuto&&value===boundaryTime(duration));
+    }
+    function boundaryTime(seconds){
+      return resultTime(Math.round(seconds*1000)/1000);
+    }
     function waveBounds(){
       const duration=state.wavePreview?.duration||0;
       const clamp=t=>Math.max(0,Math.min(duration,t));
       const start=clamp(parseAudioTime($('#trimStart').value)??0);
-      const end=clamp($('#trimEnd').value.trim()?(parseAudioTime($('#trimEnd').value)??duration):duration);
+      const value=$('#trimEnd').value.trim();
+      const end=usesTrackEnd(value,duration)?duration:clamp(parseAudioTime(value)??duration);
       return{start,end,duration};
     }
     function updateWaveUi(){
@@ -1323,7 +1371,7 @@
       markSettingsChanged();
       const b=waveBounds(),duration=b.duration;
       const value=edge==='start'?Math.max(0,Math.min(time,b.end-.001)):Math.min(duration,Math.max(time,b.start+.001));
-      $('#'+(edge==='start'?'trimStart':'trimEnd')).value=resultTime(Math.round(value*1000)/1000);
+      $('#'+(edge==='start'?'trimStart':'trimEnd')).value=boundaryTime(value);
       if(edge==='end')state.trimEndAuto=false;
       renderFormat();updateWaveUi();
     }
@@ -1347,7 +1395,7 @@
       $('#waveAudio').pause();
       $('#waveAudio').currentTime=0;
       $('#trimStart').value='0:00';
-      $('#trimEnd').value=waveTime(duration);
+      $('#trimEnd').value=boundaryTime(duration);
       state.trimEndAuto=true;
       markSettingsChanged();
       renderFormat();
@@ -1383,7 +1431,7 @@
         const blob=new Blob([file.data],{type:'audio/wav'});
         const url=URL.createObjectURL(blob);
         state.wavePreview={data:file.data,url,peaks:wave.peaks,duration:wave.duration,rate:info.rate,trackIndex,generation};
-        if(state.trimEndAuto)$('#trimEnd').value=waveTime(wave.duration);
+        if(state.trimEndAuto)$('#trimEnd').value=boundaryTime(wave.duration);
         const audio=$('#waveAudio');
         audio.src=url;audio.load();
         $('#waveReady').hidden=false;
@@ -1502,7 +1550,7 @@
     function isCurrentOperation(operationId,generation){return operationId===state.operationId&&generation===state.generation}
     function abortError(){const e=new Error('Operation cancelled.');e.name='AbortError';return e}
     async function requestSource(file){if(!file)return;if(state.result&&!state.result.downloadRequested){const ok=await Confirm.ask(t('replaceConfirm'));if(!ok){$('#fileInput').value='';return}}await loadSource(file)}
-    async function loadSource(file){const pickerFocused=!!document.activeElement?.closest?.('#dropZone');const gen=++state.generation;const operationId=++state.operationId;const previousAbort=state.abort;state.abort=null;if(previousAbort&&!previousAbort.signal.aborted)previousAbort.abort();revokeResult();clearWavePreview();state.result=null;state.attempt=null;state.file=file;document.body.classList.add('has-source');state.report=null;state.selectedIndex=null;renderEditAvailability(null);state.sourceErrorKey=null;$('#sourceError').hidden=true;$('#sourceErrorDetails').hidden=true;$('#sourceErrorDiagnostic').textContent='';$('#sourceCard').classList.add('show');$('#dropZone').hidden=true;if(pickerFocused)$('#replaceButton').focus({preventScroll:true});$('#sourceName').textContent=file.name;$('#sourceDuration').textContent='';$('#sourceSize').textContent=bytesText(file.size);$('#sourceContainer').textContent='';$('#trackList').replaceChildren();$('#audioSummary').replaceChildren();$('#copyUnsupported').hidden=true;$('#resultCard').classList.remove('show');$('#outputFilename').value=defaultOutputBase();state.trimMode='full';state.trimStart='0:00';state.trimEnd='';state.trimEndAuto=true;state.gainMode='none';$('#trimFull').checked=true;$('#trimRange').checked=false;$('#trimStart').value='0:00';$('#trimEnd').value='';$('#gainMode').value='none';$('#timeFields').hidden=true;$('#editNote').hidden=true;$('#editError').hidden=true;$('#waveReady').hidden=true;$('#waveLoadButton').hidden=false;$('#waveStatus').hidden=true;$('#qualityDetails').open=false;$('#editDetails').open=false;state.draftChanged=false;setPhase('inspecting');const controller=new AbortController();state.abort=controller;try{const runner=await getRunner();if(!isCurrentOperation(operationId,gen))return;if(controller.signal.aborted)throw abortError();const inputPath=virtualInputPath(file,gen);const reportPath='/inspect-'+gen+'.json';const sourceBlob=workerFsBlob(file);const out=await runner.run({files:[{name:inputPath,data:sourceBlob,workerfs:true}],outputs:[reportPath],args:BrowserFFmpeg.videoAudioExtractorInspectArgs({input:inputPath,output:reportPath}),signal:controller.signal});if(!isCurrentOperation(operationId,gen))return;const report=BrowserFFmpeg.decodeJsonOutput(out,reportPath);state.report=report;if(state.abort===controller)state.abort=null;if(report.format?.videoStreamCount===0&&report.format?.audioStreamCount>0){setSourceError('audioOnly');setPhase('error');return}if((report.format?.videoStreamCount||0)>0&&(report.format?.audioStreamCount||0)===0){setSourceError('noAudio');setPhase('error');return}if(!(report.format?.videoStreamCount>0)){setSourceError('inspectFailed','Inspection completed but no video stream was reported.');setPhase('error');return}state.selectedIndex=chooseDefaultTrack(report.audioStreams||[]);const initialTrack=selectedTrack();$('#trimEnd').value=sourceAudioDuration(initialTrack)==null?'':waveTime(sourceAudioDuration(initialTrack));state.trimEndAuto=true;$('#mp3Channels').value=String(state.mp3Channels);renderReport();setPhase('ready');announce(t('sourceReady'))}catch(e){if(!isCurrentOperation(operationId,gen))return;if(state.abort===controller)state.abort=null;if(e?.name==='AbortError')return;console.error(e);setSourceError(inspectErrorMessage(e),diagnosticText(e));setPhase('error')}}
+    async function loadSource(file){const pickerFocused=!!document.activeElement?.closest?.('#dropZone');const gen=++state.generation;const operationId=++state.operationId;const previousAbort=state.abort;state.abort=null;if(previousAbort&&!previousAbort.signal.aborted)previousAbort.abort();revokeResult();clearWavePreview();state.result=null;state.attempt=null;state.file=file;document.body.classList.add('has-source');state.report=null;state.selectedIndex=null;renderEditAvailability(null);state.sourceErrorKey=null;$('#sourceError').hidden=true;$('#sourceErrorDetails').hidden=true;$('#sourceErrorDiagnostic').textContent='';$('#sourceCard').classList.add('show');$('#dropZone').hidden=true;if(pickerFocused)$('#replaceButton').focus({preventScroll:true});$('#sourceName').textContent=file.name;$('#sourceDuration').textContent='';$('#sourceSize').textContent=bytesText(file.size);$('#sourceContainer').textContent='';$('#trackList').replaceChildren();$('#audioSummary').replaceChildren();$('#copyUnsupported').hidden=true;$('#resultCard').classList.remove('show');$('#outputFilename').value=defaultOutputBase();state.trimMode='full';state.trimStart='0:00';state.trimEnd='';state.trimEndAuto=true;state.gainMode='none';$('#trimFull').checked=true;$('#trimRange').checked=false;$('#trimStart').value='0:00';$('#trimEnd').value='';$('#gainMode').value='none';$('#timeFields').hidden=true;$('#editNote').hidden=true;$('#editError').hidden=true;$('#waveReady').hidden=true;$('#waveLoadButton').hidden=false;$('#waveStatus').hidden=true;$('#qualityDetails').open=false;$('#editDetails').open=false;state.draftChanged=false;setPhase('inspecting');const controller=new AbortController();state.abort=controller;try{const runner=await getRunner();if(!isCurrentOperation(operationId,gen))return;if(controller.signal.aborted)throw abortError();const inputPath=virtualInputPath(file,gen);const reportPath='/inspect-'+gen+'.json';const sourceBlob=workerFsBlob(file);const out=await runner.run({files:[{name:inputPath,data:sourceBlob,workerfs:true}],outputs:[reportPath],args:BrowserFFmpeg.videoAudioExtractorInspectArgs({input:inputPath,output:reportPath}),signal:controller.signal});if(!isCurrentOperation(operationId,gen))return;const report=BrowserFFmpeg.decodeJsonOutput(out,reportPath);state.report=report;if(state.abort===controller)state.abort=null;if(report.format?.videoStreamCount===0&&report.format?.audioStreamCount>0){setSourceError('audioOnly');setPhase('error');return}if((report.format?.videoStreamCount||0)>0&&(report.format?.audioStreamCount||0)===0){setSourceError('noAudio');setPhase('error');return}if(!(report.format?.videoStreamCount>0)){setSourceError('inspectFailed','Inspection completed but no video stream was reported.');setPhase('error');return}state.selectedIndex=chooseDefaultTrack(report.audioStreams||[]);const initialTrack=selectedTrack();$('#trimEnd').value=sourceAudioDuration(initialTrack)==null?'':boundaryTime(sourceAudioDuration(initialTrack));state.trimEndAuto=true;$('#mp3Channels').value=String(state.mp3Channels);renderReport();setPhase('ready');announce(t('sourceReady'))}catch(e){if(!isCurrentOperation(operationId,gen))return;if(state.abort===controller)state.abort=null;if(e?.name==='AbortError')return;console.error(e);setSourceError(inspectErrorMessage(e),diagnosticText(e));setPhase('error')}}
     function chooseDefaultTrack(tracks){return (tracks.find(x=>x.default)||tracks[0])?.index??null}
     function setSourceError(messageKey,details=''){state.sourceErrorKey=messageKey;const d=String(details||'').trim();$('#sourceErrorText').textContent=t(messageKey);$('#sourceErrorDiagnostic').textContent=d;$('#sourceErrorDetails').hidden=!d;$('#sourceError').hidden=false;renderWorkspace()}
     function renderReport(){
@@ -1529,7 +1577,7 @@
           state.selectedIndex = track.index;
           markSettingsChanged();
           const endTime = sourceAudioDuration(track);
-          $('#trimEnd').value = endTime == null ? '' : waveTime(endTime);
+          $('#trimEnd').value = endTime == null ? '' : boundaryTime(endTime);
           state.trimEndAuto = true;
           $('#mp3Channels').value = String(state.mp3Channels);
           // Keep the native radios mounted so arrow-key selection retains focus.
@@ -1883,11 +1931,13 @@
         }
         if (compressEdit) {
           const input = '/workerfs/clip-' + operationId + '.oga';
-          const blob = await makePcmEncodingInput(data,signal,p => progress(0.60 + 0.10 * p));
+          const shortMp3 = format === 'mp3' && inspectWavePcm(data).frames < 1024;
+          const blob = await makePcmEncodingInput(data,signal,p => progress(0.60 + 0.10 * p),format);
           data = null;
           checkCurrent();
           data = await runAudio(input,blob,output,{...encoding,streamIndex:0},p => progress(0.70 + 0.30 * p));
           if (format === 'm4a') alignEditedM4a(data,duration);
+          if (shortMp3) alignShortEditedMp3(data,duration);
         }
         checkCurrent();
         const types = {m4a:'audio/mp4',wav:'audio/wav',mp3:'audio/mpeg',flac:'audio/flac',ogg:'audio/ogg',opus:'audio/ogg; codecs=opus'};

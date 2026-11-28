@@ -373,14 +373,17 @@ test('source duration prefills End and toggling range prepares waveform without 
 
   const tr=h.state.report.audioStreams.find(x=>x.index===7);
   tr.channels=1;tr.sampleRate=8000;
-  h.setRun(async options=>({files:[{name:options.outputs[0],data:syntheticWav(8000,1,2,1000)}]}));
+  const decodedEnd=2+27/8000;
+  h.setRun(async options=>({files:[{name:options.outputs[0],data:syntheticWav(8000,1,decodedEnd,1000)}]}));
   const change=h.element('#trimMode').listeners.change;
   assert.equal(typeof change,'function');
   change({target:{value:'range'}});
   for(let i=0;i<15&&!h.state.wavePreview;i++)await new Promise(resolve=>setTimeout(resolve,0));
   assert.ok(h.state.wavePreview,'waveform prepared automatically');
-  assert.equal(h.state.wavePreview.duration,2);
-  assert.equal(h.element('#trimEnd').value,'0:02');
+  assert.equal(h.state.wavePreview.duration,decodedEnd);
+  assert.equal(h.element('#trimEnd').value,'0:02.003');
+  assert.equal(h.context.waveBounds().end,decodedEnd,'untouched End previews through the final sample');
+  assert.equal(h.context.editConfiguration(tr).end,decodedEnd);
   assert.equal(h.element('#waveLoadButton').hidden,true,'no extra waveform button');
   assert.equal(h.calls.at(-1).args.format,'wav','preview uses pinned WAV decoder');
 
@@ -409,7 +412,7 @@ test('before waveform decoding, range length follows valid input, clears on erro
   assert.equal(length.textContent,'0:00.50');
   enter('trimEnd','0.255');
   assert.equal(length.textContent,'0:00.005');
-  for(const [invalid,reason] of [['0.25','reversedRange'],['0.24','reversedRange'],['bad','badEnd'],['4','pastEnd']]){
+  for(const [invalid,reason] of [['0.25','reversedRange'],['0.24','reversedRange'],['bad','badEnd'],['2.001','pastEnd'],['4','pastEnd']]){
     enter('trimEnd',invalid);
     assert.equal(length.textContent,'—');
     assert.equal(h.element('#editError').hidden,false);
@@ -481,7 +484,7 @@ test('time entry accepts m:ss and h:mm:ss but rejects malformed input',()=>{
   assert.equal(h.context.parseAudioTime('5:00'),300);
   assert.equal(h.context.parseAudioTime('1:02:03.5'),3723.5);
   assert.equal(h.context.parseAudioTime('20.25'),20.25);
-  for(const value of ['','-1','1:60','1:03:69','1:2:3:4','abc','1:xx'])assert.equal(h.context.parseAudioTime(value),null,value);
+  for(const value of ['','-1','1:60','1:03:69','1:2:3:4','abc','1:xx','1.5:00','1:02.5:03'])assert.equal(h.context.parseAudioTime(value),null,value);
 });
 
 test('turning off edits restores the previously selected audio output',async()=>{
