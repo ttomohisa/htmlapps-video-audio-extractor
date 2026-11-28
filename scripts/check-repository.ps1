@@ -146,7 +146,7 @@ foreach ($token in @("compressionSetting", "Compress-GzipBytes", "build-size-rep
 if ($builderText.Contains("__EMBEDDED_ASSET_BUNDLE_BASE64__")) { throw "build-standalone.ps1 must not wrap the full asset bundle in Base64." }
 
 # Video Audio Extractor application contract.
-foreach ($token in @("videoAudioExtractorInspectArgs", "videoAudioExtractorCopyArgs", "workerfs:true", "connect-src 'none'", 'data-mobile-page="video"', "outputFilename")) {
+foreach ($token in @("videoAudioExtractorInspectArgs", "videoAudioExtractorCopyArgs", "workerfs:true", "connect-src 'none'", 'id="actionDock"', "outputFilename")) {
   if (-not $sourceText.Contains($token)) { throw "Video Audio Extractor source is missing required marker: $token" }
 }
 if ($sourceText -match 'File\s*\.\s*arrayBuffer\s*\(') { throw "Source video must use WORKERFS instead of File.arrayBuffer()." }
@@ -399,9 +399,9 @@ for ($i = 0; $i -lt $rootBytes.Length; $i += 1) {
   if ($rootBytes[$i] -ne $readableBytes[$i]) { throw "Repository-root HTML must be an exact copy of the readable standalone HTML." }
 }
 
-# v1.0 desktop result navigation regression.
-foreach ($token in @("function navigateToStep(page", "extractAgainButton').onclick=()=>navigateToStep('format')", "resultBackButton').onclick=()=>navigateToStep('format')")) {
-  if (-not $sourceText.Contains($token)) { throw "src\index.template.html is missing v1.0 desktop navigation marker: $token" }
+# All viewports share the source, output settings and action dock.
+if ($sourceText -match '\sdata-mobile-page(?:-target)?=' -or $sourceText -match 'class="[^"]*\b(?:mobile-tab|step-number)\b[^"]*"') {
+  throw "Remove the former workflow tabs and numbered stages from the application markup."
 }
 
 # Exercise the generated release variants, including the restored gzip payload.

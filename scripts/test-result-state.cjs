@@ -50,7 +50,7 @@ function harness() {
   };
   const context = vm.createContext({
     state, $, $$:()=>[], document, APP_CONFIG:{name:'Video Audio Extractor',nameJa:'動画から音声抽出'},
-    bytesText:n=>String(n), unlockTabs(){}, renderReport(){}, showToast(){}
+    bytesText:n=>String(n), renderWorkspace(){}, renderReport(){}, showToast(){}
   });
   vm.runInContext('const translations=' + translationsMatch[1] + ';\n' + functionSource, context, {filename});
   const useResult = (url='blob:test') => {

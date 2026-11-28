@@ -32,7 +32,7 @@ GitHub Pages delivers the initial HTML. After it loads, video inspection, audio 
 - **Use one HTML file** — FFmpeg JavaScript, WebAssembly, the browser runtime, and the app UI are embedded in the standalone build.
 - **Work offline after obtaining the HTML** — The standalone file can be opened directly with `file://` in supported browsers.
 - **No runtime external connection** — The generated app uses `connect-src 'none'` and contains no CDN, analytics, telemetry, remote font, or runtime update request.
-- **Japanese / English UI** — Both languages are included in the same HTML, with a desktop and smartphone workflow. The fully local processing label is hidden in the compact mobile layout, and the intro description collapses after a file is selected.
+- **One workspace on desktop and phone** — Choose a video, set the format and save the result on the same screen. Switch between Japanese and English at any time.
 
 ## Quick start
 
@@ -46,8 +46,8 @@ After GitHub Pages is enabled, open the [web demo](https://ttomohisa.github.io/h
 2. Open it in a current Chrome or Edge browser.
 3. Choose or drop a local video.
 4. Select an audio track when the file contains more than one.
-5. Choose **Keep original quality**, **M4A**, **MP3**, or **WAV**.
-6. Select **Extract audio**, review the result, and save the created audio file.
+5. Choose **Original**, **MP3**, **M4A** or **WAV**.
+6. Extract the selected format, review the result, and save the file from the action bar.
 
 No local server or media upload is required.
 
@@ -63,14 +63,12 @@ This wrapper restores the normal standalone HTML locally with `DecompressionStre
 
 ## Usage
 
-1. Add a video with the file picker or drag and drop.
-2. If the video has multiple audio tracks, choose **Listen** beside a track in the Audio step. Seek in the player, then choose **Listen** on another track to compare the same position. Select the track you want to extract separately.
-3. Choose the output method.
-4. For M4A or MP3, choose the available bitrate. MP3 also offers mono or stereo output.
-5. To extract a clip, choose **Set a time range**. Drag the waveform handles, mark the start and end during playback, or type the times. To change volume, select a dB adjustment or **Normalize peak to -1 dBFS**. If you started with **Keep original quality**, the first edit selects WAV. You can then choose MP3 or M4A.
-6. The output filename is filled automatically from the selected video. Edit it if needed, then select **Extract audio**.
-7. In Result, check the exact download filename, source range and duration. Preview the audio if your browser supports it, then save the file.
-8. Use **Change settings and extract again** to return to the Format section without replacing the source video.
+1. Choose or drop a video. The source summary shows its filename and audio track count. A single track is selected automatically.
+2. With two or more tracks, choose **Listen** beside a track. Seek in the player, then listen to another track to compare the same passage. Select the track you want to extract separately.
+3. Choose **Original**, **MP3**, **M4A** or **WAV**. The explanation below the options describes the selected format. To change the M4A or MP3 bitrate, open the quality settings. MP3 also offers mono and stereo.
+4. To trim or change volume, expand **Edit range & volume**. Choose **Set a time range** to mark the start and end on the waveform or type the times. For volume, choose a dB adjustment or **Normalize peak to -1 dBFS**. Starting an edit from **Original** selects WAV. You can also choose MP3 or M4A.
+5. Edit the suggested output filename if needed, then extract the selected format. For example, **Extract MP3** changes to progress and **Cancel** during processing, then to **Save MP3** when the file is ready.
+6. Check the completed file’s name, source range and duration. Preview it if your browser supports the format. To make another version, change the settings on this screen. **Save previous result** still downloads the completed file under its original name while you set up the next extraction.
 
 The filename field applies to the next extraction. For example, `lecture.part1.mov` becomes `lecture.part1-audio.m4a` when saved as M4A. The completed file keeps its name and source range when you change the settings for another extraction. A volume-only edit covers the full track. For a clip, the result shows its source start and end times and preserves fractional seconds in its duration.
 
@@ -78,7 +76,7 @@ If you open a new video while a completed result has not been saved, the app ask
 
 ## Advanced time and volume editing
 
-The app decodes the entire selected track to temporary PCM16 audio, even for a short clip. Time and volume edits require a supported mono or stereo track with a known duration and sample rate. The temporary audio must fit **128 MiB at screen widths up to 560 px** or **256 MiB at wider widths**. If the track exceeds the limit, the Format step explains why editing is unavailable. You can still extract or convert the full track.
+The app decodes the entire selected track to temporary PCM16 audio, even for a short clip. Time and volume edits require a supported mono or stereo track with a known duration and sample rate. The temporary audio must fit **128 MiB at screen widths up to 560 px** or **256 MiB at wider widths**. If the track exceeds the limit, you can see the reason even with the settings closed. You can still extract or convert the full track.
 
 Start and End accept seconds, `m:ss` or `h:mm:ss`, including fractional seconds. End defaults to the end of the track. You can leave it blank to include the rest of the track. If the waveform cannot load, you can still enter times manually. Positive gain can clip loud peaks. Peak normalization scales all samples by the same factor and can also raise background noise.
 

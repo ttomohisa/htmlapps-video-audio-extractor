@@ -56,6 +56,16 @@ async function main() {
     await page.locator('#fileInput').setInputFiles(multi);
     await page.waitForFunction(() => document.querySelectorAll('input[name="audioTrack"]').length === 2);
     assert.equal(await rows.count(), 2, 'each audio track has its own audition');
+    assert.equal(await page.locator('#audioPanel').isVisible(), true, 'multiple tracks open the picker');
+    assert.equal(await page.locator('#formatPanel').isVisible(), true, 'output settings are on the same page');
+    assert.equal(await page.locator('#singleTrackNote').isVisible(), false);
+    const metadata=page.locator('#audioSummary .summary-item');
+    assert.equal(await metadata.count(),4,'the chosen track shows all four audio properties');
+    assert.ok(await metadata.evaluateAll(items=>items.every(item=>{
+      const style=getComputedStyle(item),label=item.querySelector('.summary-label');
+      return parseFloat(style.paddingLeft)>=16 && parseFloat(style.paddingRight)>=16
+        && label.getBoundingClientRect().left-item.getBoundingClientRect().left>=15;
+    })),'track metadata labels have room on the phone');
     await rows.first().click();
     await playing();
     assert.ok(Math.abs(await pitch() - 440) < 4, 'first track contains the 440 Hz tone');
@@ -79,24 +89,29 @@ async function main() {
       const buttons = document.querySelectorAll('[data-audition-track]');
       buttons[0].click(); buttons[1].click(); buttons[1].click();
     });
-    await page.locator('.mobile-tab[data-page="format"]').click();
     await page.locator('#extractButton').click();
-    await page.locator('#resultCard.show').waitFor({ state: 'visible' });
+    await page.locator('#saveButton').waitFor({ state: 'visible' });
     assert.equal(await player.count(), 0, 'cancelled preparation cannot restart over an export');
-    await page.locator('.mobile-tab[data-page="audio"]').click();
     await page.locator('#languageButton').click();
     assert.match(await rows.first().innerText(), /試聴/);
     await rows.first().click();
     await playing();
-    await page.locator('.mobile-tab[data-page="video"]').click();
-    assert.equal(await player.count(), 0, 'leaving the audio tab stops playback');
-    await page.locator('.mobile-tab[data-page="audio"]').click();
-    await rows.first().click();
-    await playing();
+    // Replacing an unsaved result opens a dialog. Its former focus target
+    // can disappear as the source changes; focus must stay in the workspace.
+    await rows.first().focus();
+    await page.locator('#fileInput').setInputFiles(single);
+    await page.locator('#confirmDialog[open]').waitFor();
+    await rows.first().evaluate(button=>{button.hidden=true});
+    await page.locator('#confirmCancel').click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'replaceButton','hidden opener falls back to the visible source control');
+    await rows.first().evaluate(button=>{button.hidden=false});
+    assert.equal(await rows.count(), 2, 'cancelling source replacement preserves the original tracks');
     await page.locator('#fileInput').setInputFiles(single);
     await page.locator('#confirmOk').click();
     await page.waitForFunction(() => !document.querySelector('#singleTrackNote').hidden);
     assert.equal(await rows.count(), 0, 'one-track videos have no comparison controls');
+    assert.equal(await page.locator('#audioPanel').isVisible(), false);
+    assert.equal(await page.locator('#videoPanel #singleTrackNote').isVisible(), true);
     assert.equal(await player.count(), 0, 'source replacement stops the active player');
     assert.equal(await page.evaluate(() => window.previewBlobs.size), 0, 'source replacement releases all audio URLs');
     assert.deepEqual(errors, []);
