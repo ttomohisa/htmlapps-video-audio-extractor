@@ -56,6 +56,8 @@ jobs:
         foreach ($app in @("dist/index.html", "dist/index.self-extract.html")) {
           node scripts/test-track-audition.browser.cjs $app
           if ($LASTEXITCODE -ne 0) { throw "Audio track audition failed for $app." }
+          node scripts/test-range-transport.browser.cjs $app
+          if ($LASTEXITCODE -ne 0) { throw "Range preview playback failed for $app." }
         }
     - name: Upload mobile Help browser evidence
       if: always()

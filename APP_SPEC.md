@@ -40,14 +40,13 @@ Codec expertise is not assumed.
 - The drop-area download-tray SVG is frameless, with no colored tile, border or background behind the icon. Retain the drop-area boundary, button and touch targets.
 - Help Basics is limited to three short steps: choose video/track; select an output method with optional time/volume changes; extract and save. Keep Japanese and English direct and parallel, without multi-sentence feature inventories or repeated modal instructions. The no-audio and save-without-preview caveats belong in Supported scope, not the Basics list. Privacy, stored preferences, offline support, codec details and version information remain unchanged.
 
-## v1.1.0 — Waveform-guided time-range selection
+## v1.2.0 — Waveform and range playback
 
-- Choosing **Set a time range** immediately starts the local waveform preparation; there is no extra Show waveform step. Loading status and cancel action remain available, and Reload waveform is offered only after failure/cancellation. The embedded WASM decodes the selected track to WAV.
-- The waveform displays local PCM sample peaks. Play/pause, click/tap seeking, a moving playhead, a time readout, start/end at the playback position and draggable handles are available. Keyboard arrows, Home/End and Shift+arrows adjust the sliders; manual time fields stay in sync.
-- Use a simple layout with 8px spacing on both desktop and narrow mobile viewports; do not add unnecessary card borders. Do not show explanatory text under the waveform or beneath the time inputs: the labels and controls should suffice. Keep the introductory paragraph near the header without extra top padding.
-- Reuse the preview WAV for edited export instead of decoding twice. Bind the cache to source generation and selected track; abort pending decoding and revoke Blob URLs on source/track replacement or leaving range mode.
-- Prevent concurrent extraction and preview preparation. If preview loading fails or is canceled, manual time entry remains available.
-- Process files in the browser with no additional network use. Real iPhone/Android and long recordings still require device validation.
+- Use native radio buttons to choose the full track or a range. Selecting a range starts local waveform preparation. Show loading and cancellation while decoding, and offer retry after cancellation or failure.
+- Present the waveform and time ruler above the exact time fields. Dim the audio outside the selection. Give the start and end handles distinct visual markers and accessible names. Display the selected duration and current playhead time.
+- Keep each Start or End field next to its action for taking the current playhead time. Dragging handles, marking the playhead or typing a valid time updates the same selection and duration. Support keyboard adjustment of both handles using arrows, Shift+arrows and Home/End. Keep the fields usable if the waveform cannot load.
+- Playing the selection starts at its start and stops at its end. When repeat is enabled, return to the start and play the same interval again. Reset restores the range to the full track length and leaves the range editor open.
+- Use the cached preview WAV for editing and exporting. Bind it to the source generation and selected track. Stop obsolete playback, cancel pending decoding and revoke the preview URL on source/track replacement or leaving range mode. Keep preview preparation and extraction mutually exclusive.
 
 ## Time-range and volume editing (v1.2.0)
 
@@ -279,11 +278,11 @@ At the implementation phase, re-check the current stable LAME upstream release a
 
 Desktop and phone share a single workspace. Start with the file picker. After inspection, show the source summary and the available output controls together. Insert the audio track selector only when there is a choice. Present the completed audio inline so the user can see it and change settings for another extraction on the same screen.
 
-Use one primary action area in a stable location. In the ready state it names the output format, for example **Extract MP3**. During preparation and processing it shows status or progress and **Cancel**. After success it offers **Save** with the actual output format. Changing the draft settings makes extraction the primary action again, with a separate **Save previous result** action. Cancellation or a failed retry preserves that file.
+Align the compact action area with the workspace and leave an inset between it and the viewport edges. Give the primary button a stable position through extraction, progress and saving. In the ready state it names the output format, for example **Extract MP3**. During preparation and processing it shows status or progress and **Cancel**. After success it offers **Save** with the actual output format. Changing the draft settings makes extraction the primary action again, with a separate **Save previous result** action. Cancellation or a failed retry preserves that file.
 
 ## 16. Smartphone layout
 
-At phone widths the same source, format choices, optional settings and completed output reflow into one column. Keep long filenames readable, controls near their preview and the action area reachable as content expands. Account for the bottom safe area and reserve enough scroll space to reach the final controls.
+At phone widths the same source, format choices, optional settings and completed output reflow into one column. Keep long filenames readable and playback controls near the waveform. The primary action stays fixed above the bottom safe area as the user scrolls. Reserve enough space to bring the last field and its controls fully into view.
 
 ## 17. Responsive and accessibility requirements
 

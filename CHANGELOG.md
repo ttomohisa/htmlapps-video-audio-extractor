@@ -4,7 +4,8 @@
 
 - Use one extraction workspace on desktop and phone. The source summary shows the filename and track count. The track picker appears for videos with multiple audio tracks.
 - Choose the output format from compact radio buttons. Show the selected format’s description and keep quality, time range and volume settings folded until needed. Editing limits are visible while the settings are closed.
-- Keep extraction, progress, cancellation and saving in one action area. Changing settings makes the next extraction available and provides a separate action to save the previous file.
+- Keep extraction, progress, cancellation and saving in a compact action bar aligned with the workspace. The primary button stays within reach above the phone’s bottom safe area. Changing settings makes the next extraction available and provides a separate action to save the previous file.
+- Choose the full track or a range with radio buttons. The waveform’s time ruler, marked handles, shaded margins and duration show which audio will be extracted. Enter exact bounds, mark them at the playhead, or reset the range to the full track. Play the selection from its start and optionally repeat it.
 - Compare audio tracks locally at the same playback position before extracting one.
 - Save a trimmed, volume-adjusted or peak-normalized track as PCM16 WAV, MP3 or AAC/M4A. MP3 and M4A use the selected bitrate, and MP3 also uses the selected channel setting.
 - Show why time and volume editing are unavailable before the user chooses an edit. Whole-track extraction remains available when the decoded audio would exceed the editing limit.

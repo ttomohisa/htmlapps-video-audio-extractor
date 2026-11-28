@@ -13,7 +13,7 @@ const payload = html.match(/<script\s+id="self-extract-payload"\s+type="applicat
 if (payload) html = gunzipSync(Buffer.from(payload[1], 'base64')).toString('utf8');
 const lines = html.split('\n');
 const functionNames = ['safeBase', 'defaultOutputBase', 'sourceAudioDuration', 'normalizedOutputBase', 'selectedTrack', 'outputSpec', 'virtualInputPath', 'workerFsBlob', 'isCurrentOperation', 'abortError', 'chooseDefaultTrack', 'loadSource', 'extract', 'saveResult', 'setPhase', 'renderFormat', 'cancelCurrent', 'formatName', 'revokeResult'];
-const functions = [...functionNames,'canExtract','renderWorkspace','markSettingsChanged','startAnotherExtraction'].map(name => {
+const functions = [...functionNames,'canExtract','renderWorkspace','markSettingsChanged','startAnotherExtraction','durationText','resultTime'].map(name => {
   const start = lines.findIndex(line => new RegExp(`^    (?:async )?function ${name}\\(`).test(line));
   assert.ok(start >= 0, 'production function ' + name);
   if (lines[start].trimEnd().endsWith('}')) return lines[start];
@@ -24,7 +24,7 @@ const functions = [...functionNames,'canExtract','renderWorkspace','markSettings
 const editingHelpers = html.match(/    function editsEnabled\(\)[\s\S]*?(?=    function bitrateText\()/)?.[0];
 assert.ok(editingHelpers,'editing helper functions present');
 const actionEvents = lines.find(line => line.trimStart().startsWith("$('#extractButton').onclick=extract;"));
-const fieldEvents = lines.filter(line => line.trimStart().startsWith("$('#formatPanel').addEventListener("));
+const fieldEvents = lines.filter(line => line.trimStart().startsWith("$('#formatPanel').addEventListener(")||line.trimStart().startsWith("$('#rangeReset').onclick="));
 assert.ok(actionEvents && fieldEvents.length, 'The app action and settings handlers must be tested');
 const events = [actionEvents, ...fieldEvents].join('\n');
 const translationCode = html.match(/const translations=(\{[\s\S]*?\n    \});/)[1];
@@ -36,7 +36,7 @@ function harness() {
     {index:7,default:true,title:'Selected',language:'eng',duration:2,channels:6,sampleRate:48000,codec:{name:'aac',bitRate:192000},copy:{supported:true,format:'m4a',extension:'m4a'},transcode:{supported:true,formats:['m4a','mp3','wav']}}
   ]};
   const element = id => {
-    if (!elements.has(id)) elements.set(id, {id:id.slice(1),value:'',disabled:false,hidden:false,textContent:'',style:{},dataset:{},attributes:{},listeners:{},focusCount:0,
+    if (!elements.has(id)) elements.set(id, {id:id.slice(1),value:'',disabled:false,hidden:false,textContent:'',style:{setProperty(name,value){this[name]=value;}},dataset:{},attributes:{},listeners:{},focusCount:0,
       classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attributes[k]=v;},removeAttribute(k){delete this.attributes[k];},replaceChildren(){},pause(){this.paused=true;},load(){},
       addEventListener(k,fn){this.listeners[k]=fn;},focus(){this.focusCount++;context.document.activeElement=this;},click(){if(!this.disabled)return this.onclick?.();}
     });
@@ -392,6 +392,45 @@ test('source duration prefills End and toggling range prepares waveform without 
   assert.equal(h.state.wavePreview,null,'switching off range releases waveform');
 });
 
+test('before waveform decoding, range length follows valid input, clears on errors and resets to the track',async()=>{
+  const h=harness();await h.load('interview.mov');
+  const tr=h.context.selectedTrack();tr.channels=1;tr.sampleRate=8000;
+  let release;h.setGetRunner(()=>new Promise(resolve=>{release=resolve;}));
+  h.element('#trimMode').listeners.change({target:{value:'range'}});
+  const length=h.element('#rangeLength');
+  assert.equal(h.state.waveLoading,true);
+  assert.equal(h.state.wavePreview,null);
+  assert.equal(length.textContent,'0:02');
+  const enter=(id,value)=>{
+    const field=h.element('#'+id);
+    field.value=value;field.listeners.input();
+  };
+  enter('trimStart','0:00.25');enter('trimEnd','0:00.75');
+  assert.equal(length.textContent,'0:00.50');
+  enter('trimEnd','0.255');
+  assert.equal(length.textContent,'0:00.005');
+  for(const [invalid,reason] of [['0.25','reversedRange'],['0.24','reversedRange'],['bad','badEnd'],['4','pastEnd']]){
+    enter('trimEnd',invalid);
+    assert.equal(length.textContent,'—');
+    assert.equal(h.element('#editError').hidden,false);
+    assert.equal(h.element('#editError').textContent,reason);
+    assert.equal(h.element('#trimEnd').attributes['aria-invalid'],'true');
+    assert.equal(h.element('#trimStart').attributes['aria-invalid'],'false');
+  }
+  h.element('#rangeReset').click();
+  assert.equal(h.state.trimMode,'range');
+  assert.equal(h.context.parseAudioTime(h.element('#trimStart').value),0);
+  assert.equal(h.context.parseAudioTime(h.element('#trimEnd').value),2);
+  assert.equal(h.state.trimEndAuto,true);
+  assert.equal(h.element('#editError').hidden,true);
+  assert.equal(length.textContent,'0:02');
+  h.context.cancelWaveLoad();release(h.runner);
+  tr.duration=0;h.state.report.format.duration=null;
+  h.context.renderFormat();
+  assert.equal(length.textContent,'—');
+  assert.equal(h.element('#extractButton').disabled,true);
+});
+
 
 test('cancelling an in-flight waveform load aborts its worker and allows retry',async()=>{
   const h=harness();await h.load('first.mov');
@@ -569,8 +608,8 @@ test('whole-track volume editing includes all decoded frames when the duration e
 test('edit eligibility updates before edits, leaves whole-track extraction available, and preserves field validation',async()=>{
   const h=harness();await h.load('meeting.mov');
   const tr=h.context.selectedTrack();
-  const range={disabled:false},gain={disabled:false};
-  h.context.$$=selector=>selector.includes('option')?[range,gain]:[];
+  const range=h.element('#trimRange'),gain={disabled:false};
+  h.context.$$=selector=>[...(selector.includes('#trimRange')?[range]:[]),...(selector.includes('#gainMode option')?[gain]:[])];
   h.context.t=(key,vars)=>key==='editCapacity'?`${key} ${vars.needed} / ${vars.limit} MiB`:key;
   h.context.renderFormat();
   assert.match(h.element('#editAvailability').textContent,/editMultichannel/);
@@ -582,7 +621,8 @@ test('edit eligibility updates before edits, leaves whole-track extraction avail
   assert.equal(range.disabled,false);assert.equal(gain.disabled,false);
   h.state.trimMode='range';h.element('#trimStart').value='bad';
   h.context.renderFormat();
-  assert.equal(h.element('#editError').textContent,'trimInvalid');
+  assert.equal(h.element('#editError').textContent,'badStart');
+  assert.equal(h.element('#trimStart').attributes['aria-invalid'],'true');
   assert.equal(range.disabled,false);
   h.context.matchMedia=()=>({matches:true});
   h.context.renderFormat();

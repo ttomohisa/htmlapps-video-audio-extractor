@@ -83,3 +83,22 @@ test('the shared action dock contains progress, preview and a single primary act
     assert.ok(dock.includes('id="'+id+'"'),id+' in the action dock');
   }
 });
+
+test('range choices are labeled native radios and the waveform comes before precise time entry',()=>{
+  const options=main.match(/<fieldset\b[^>]*id="trimMode"[^>]*>([\s\S]*?)<\/fieldset>/);
+  assert.ok(options,'range selection uses a fieldset');
+  assert.match(options[1],/<legend\b[^>]*>[^<]+<\/legend>/);
+  const names=[];
+  for(const [id,value] of [['trimFull','full'],['trimRange','range']]){
+    const control=options[1].match(new RegExp('<input\\b(?=[^>]*id="'+id+'")(?=[^>]*type="radio")(?=[^>]*value="'+value+'")[^>]*>'));
+    assert.ok(control,id);
+    assert.equal(/\bchecked\b/.test(control[0]),value==='full');
+    names.push(control[0].match(/\bname="([^"]+)"/)[1]);
+  }
+  assert.equal(names[0],names[1],'keyboard arrows operate on one native radio group');
+  const editor=main.slice(main.indexOf('id="timeFields"'),main.indexOf('id="gainMode"'));
+  const order=['wavePlot','trimStart','waveMarkStart','trimEnd','waveMarkEnd'].map(id=>editor.indexOf('id="'+id+'"'));
+  assert.ok(order.every((pos,i)=>pos>=0&&(!i||pos>order[i-1])),'time fields and mark buttons follow the waveform in reading order');
+  for(const id of ['rangeLength','rangeReset','wavePlayText','waveLoopButton'])assert.ok(editor.includes('id="'+id+'"'),id);
+  assert.match(editor,/<output\b(?=[^>]*id="rangeLength")(?=[^>]*for="trimStart trimEnd")[^>]*>/);
+});

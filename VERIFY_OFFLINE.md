@@ -43,5 +43,5 @@ The starter does not enable WebRTC by default. If the application copies `compon
 7. Open a single-track video. Confirm its filename and track count appear beside the output controls. In the same workspace, extract, watch progress, and save from the action area. Change the output filename or format and confirm you can both extract the new version and save the previous result with its original name. Repeat at a narrow phone width.
 8. Compare the version in the header and Help with `app.config.json`.
 9. With a multi-track video, listen to two tracks at the same position while offline.
-10. Save a short range as WAV, MP3 and M4A. For each download, compare its filename and audible range with the completed Result.
+10. Select a short range on the waveform. Check the duration, play it once and then repeat it. Save as WAV, MP3 and M4A. Compare each download's filename and audible interval with the completed result. Reset the range and confirm the editor still shows the full track.
 11. Switch output formats and confirm only the chosen format’s description is visible. Open the quality and time/volume settings, set a value, and check it survives closing and reopening. On an over-budget track, confirm the restriction appears with settings closed.

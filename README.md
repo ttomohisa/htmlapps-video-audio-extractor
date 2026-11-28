@@ -26,7 +26,7 @@ GitHub Pages delivers the initial HTML. After it loads, video inspection, audio 
 - **Extract without re-encoding when supported** — AAC → M4A, ALAC → M4A, MP3 → MP3, Opus → OPUS, Vorbis → OGG, and FLAC → FLAC use verified stream-copy paths.
 - **Convert to common audio formats** — Convert to M4A/AAC, MP3 with LAME 4.0, or uncompressed PCM16 WAV.
 - **Compare audio tracks** — Listen at the same point in different tracks before choosing one. Language, title and default-track labels are shown when available.
-- **Extract a time range** — Set the start and end on a waveform or enter times directly, then save as M4A, MP3 or WAV.
+- **Extract a time range** — Mark a passage on the waveform, listen to the selection once or on repeat, then save it as M4A, MP3 or WAV.
 - **Adjust volume** — Choose -12, -6, +3 or +6 dB, or normalize the highest peak to -1 dBFS.
 - **Avoid an initial full-file JavaScript copy** — The original `File` / `Blob` is mounted through WORKERFS instead of being read in full with `File.arrayBuffer()`.
 - **Use one HTML file** — FFmpeg JavaScript, WebAssembly, the browser runtime, and the app UI are embedded in the standalone build.
@@ -66,8 +66,8 @@ This wrapper restores the normal standalone HTML locally with `DecompressionStre
 1. Choose or drop a video. The source summary shows its filename and audio track count. A single track is selected automatically.
 2. With two or more tracks, choose **Listen** beside a track. Seek in the player, then listen to another track to compare the same passage. Select the track you want to extract separately.
 3. Choose **Original**, **MP3**, **M4A** or **WAV**. The explanation below the options describes the selected format. To change the M4A or MP3 bitrate, open the quality settings. MP3 also offers mono and stereo.
-4. To trim or change volume, expand **Edit range & volume**. Choose **Set a time range** to mark the start and end on the waveform or type the times. For volume, choose a dB adjustment or **Normalize peak to -1 dBFS**. Starting an edit from **Original** selects WAV. You can also choose MP3 or M4A.
-5. Edit the suggested output filename if needed, then extract the selected format. For example, **Extract MP3** changes to progress and **Cancel** during processing, then to **Save MP3** when the file is ready.
+4. To trim or change volume, expand **Edit range & volume**. Leave **Full track** selected to use all the audio, or choose **Select range** to mark a clip on the waveform. For volume, choose a dB adjustment or **Normalize peak to -1 dBFS**. Starting an edit from **Original** selects WAV. You can also choose MP3 or M4A.
+5. Edit the suggested output filename if needed, then extract the selected format. For example, **Extract MP3** changes to progress and **Cancel** during processing, then to **Save MP3** when the file is ready. On a phone, the action bar stays near the bottom as you scroll.
 6. Check the completed file’s name, source range and duration. Preview it if your browser supports the format. To make another version, change the settings on this screen. **Save previous result** still downloads the completed file under its original name while you set up the next extraction.
 
 The filename field applies to the next extraction. For example, `lecture.part1.mov` becomes `lecture.part1-audio.m4a` when saved as M4A. The completed file keeps its name and source range when you change the settings for another extraction. A volume-only edit covers the full track. For a clip, the result shows its source start and end times and preserves fractional seconds in its duration.
@@ -76,11 +76,13 @@ If you open a new video while a completed result has not been saved, the app ask
 
 ## Advanced time and volume editing
 
+Drag the start and end handles along the waveform’s time ruler. The shaded portions fall outside the clip, and **Selection length** shows how much audio you have selected. To mark a boundary by ear, move the playhead to that point and choose **Use playhead** beside **Start** or **End**. To set it precisely, enter seconds, `m:ss` or `h:mm:ss`, including fractional seconds. A blank End includes the rest of the track. The fields also work if the waveform cannot load.
+
+Choose **Play selected range** to listen from Start to End. Enable **Repeat selection** to hear the same passage several times. **Reset range** restores the full track length and keeps the editor open.
+
 The app decodes the entire selected track to temporary PCM16 audio, even for a short clip. Time and volume edits require a supported mono or stereo track with a known duration and sample rate. The temporary audio must fit **128 MiB at screen widths up to 560 px** or **256 MiB at wider widths**. If the track exceeds the limit, you can see the reason even with the settings closed. You can still extract or convert the full track.
 
-Start and End accept seconds, `m:ss` or `h:mm:ss`, including fractional seconds. End defaults to the end of the track. You can leave it blank to include the rest of the track. If the waveform cannot load, you can still enter times manually. Positive gain can clip loud peaks. Peak normalization scales all samples by the same factor and can also raise background noise.
-
-The app uses the prepared waveform audio for editing when available. WAV saves the edited PCM samples directly. For MP3 or M4A, the app encodes those samples locally at the bitrate you choose. The size estimate uses the selected range and output format.
+Positive gain can clip loud peaks. Peak normalization scales all samples by the same factor and can also raise background noise. WAV saves the edited PCM samples directly. For MP3 or M4A, the app encodes those samples locally at the bitrate you choose. The size estimate uses the selected range and output format.
 
 ## Supported outputs
 

@@ -31,6 +31,33 @@ async function loadSingleTrack(page){
  }
 }
 
+async function checkTouchHandles(page,label){
+ const protocol=await page.context().newCDPSession(page);
+ try{
+   for(const [edge,direction,other] of [['Start',-1,'End'],['End',1,'Start']]){
+     await page.locator('#trimStart').fill('0.700');
+     await page.locator('#trimEnd').fill('0.710');
+     await page.locator('#wavePlot').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+     const handle=page.locator('#wave'+edge+'Handle');
+     const hit=await handle.evaluate(el=>{
+       const rect=el.getBoundingClientRect();
+       const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+       return {id:document.elementFromPoint(x,y)?.closest('[role="slider"]')?.id,x,y,width:rect.width,height:rect.height,
+         plotWidth:document.querySelector('#wavePlot').getBoundingClientRect().width};
+     });
+     assert.equal(hit.id,'wave'+edge+'Handle',label+' '+edge+' has its own touch target for a 10 ms range');
+     assert.ok(hit.width>=44&&hit.height>=44,label+' '+edge+' touch target is at least 44px on both axes');
+     const value=()=>handle.getAttribute('aria-valuenow').then(Number);
+     const before=await value(),otherValue=await page.locator('#trim'+other).inputValue();
+     await protocol.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:hit.x,y:hit.y}]});
+     await protocol.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:hit.x+direction*hit.plotWidth*.1,y:hit.y}]});
+     await protocol.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     assert.ok(direction*((await value())-before)>.02,label+' touch drag moved the '+edge+' boundary');
+     assert.equal(await page.locator('#trim'+other).inputValue(),otherValue,label+' the opposite boundary stayed fixed');
+   }
+ }finally{await protocol.detach();}
+}
+
 async function verifyWorkspace(page,label){
  await loadSingleTrack(page);
  const extract=page.locator('#actionDock #extractButton');
@@ -54,6 +81,20 @@ async function verifyWorkspace(page,label){
      assert.ok(Math.abs(place.after[key]-place.before[key])<=2,label+' stable '+key+' after choosing '+mode+': '+JSON.stringify(place));
    }
  }
+ const slotBeforeRange=await extract.boundingBox();
+ await openDetails(page,'editDetails');
+ assert.equal(await page.locator('#trimFull').isChecked(),true,label+' whole track is initially selected');
+ await page.locator('#trimRange').check();
+ await page.locator('#waveReady').waitFor({state:'visible'});
+ const viewport=page.viewportSize();
+ if(viewport.width<=560&&viewport.height>=500)await checkTouchHandles(page,label);
+ await page.locator('#trimStart').fill('0:00.25');
+ await page.locator('#trimEnd').fill('0:00.75');
+ assert.equal(await page.locator('#rangeLength').textContent(),'0:00.50',label+' half-second selection');
+ const slotInRange=await extract.boundingBox();
+ for(const key of ['x','y','width','height']){
+   assert.ok(Math.abs(slotInRange[key]-slotBeforeRange[key])<=2,label+' stable '+key+' with the wave editor open');
+ }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' no horizontal overflow');
  const facts=await page.locator('.output-facts').evaluate(group=>{
    const method=group.querySelector('#methodSummary'),size=group.querySelector('#outputEstimate');
@@ -74,16 +115,26 @@ async function verifyWorkspace(page,label){
  await extract.click();
  const save=page.locator('#actionDock #saveButton');
  await save.waitFor({state:'visible'});
+ assert.equal(await page.locator('#resultDuration').textContent(),'0:00.50',label+' saved duration matches the selection');
  const result=await save.evaluate(el=>{
-   const rect=el.getBoundingClientRect();
+   const rect=el.getBoundingClientRect(),panel=document.querySelector('#resultPanel').getBoundingClientRect();
+   const name=document.querySelector('#resultFilename').getBoundingClientRect();
    return {before:window.extractionBefore,during:window.progressDuring,after:{x:rect.x,y:rect.y,scrollY},
      fits:rect.left>=0&&rect.right<=innerWidth+1&&rect.top>=0&&rect.bottom<=innerHeight+1,
-     inline:document.querySelector('#resultCard').getBoundingClientRect().bottom<=rect.top+2};
+     inline:panel.top>=0&&panel.bottom<=rect.top+2&&name.top>=panel.top-1&&name.bottom<=panel.bottom+1};
  });
  assert.ok(result.during?.inDock,label+' progress is visible in the same dock');
  assert.ok(result.fits&&result.inline,label+' result and Save fit together: '+JSON.stringify(result));
  assert.ok(Math.abs(result.before.scrollY-result.during.scrollY)<=2&&Math.abs(result.before.scrollY-result.after.scrollY)<=2,label+' extraction keeps scroll position: '+JSON.stringify(result));
  assert.ok(Math.abs(result.before.x-result.after.x)<=2&&Math.abs(result.before.y-result.after.y)<=2,label+' Save takes the Extract position: '+JSON.stringify(result));
+ const previewReachable=await page.locator('#resultPanel').evaluate(panel=>{
+   const original=panel.scrollTop;
+   panel.scrollTop=panel.scrollHeight;
+   const preview=panel.querySelector('#audioPreview').getBoundingClientRect(),clip=panel.getBoundingClientRect();
+   panel.scrollTop=original;
+   return preview.height>0&&preview.top>=clip.top-1&&preview.bottom<=clip.bottom+1;
+ });
+ assert.ok(previewReachable,label+' inline result audio is reachable above Save');
  await page.locator('#extractAgainButton').click();
  assert.equal(await extract.isVisible(),true,label+' change settings restores Extract');
  assert.equal(await page.locator('#previousSaveButton').isVisible(),true,label+' completed output can still be saved');
@@ -131,14 +182,28 @@ async function smoke(page,results,file){
  assert.match(initialEnd,/^\d+:\d\d(?:\.\d+)?$/,'end time is pre-filled from the selected audio duration');
  assert.equal(await page.locator('#trimHint').count(),0,'redundant time format note removed');
  assert.equal(await page.locator('[data-i18n="waveHint"]').count(),0,'redundant waveform gesture note removed');
- await page.locator('#trimMode').selectOption('range');
+ await page.locator('#trimRange').check();
  assert.equal(await page.locator('#waveLoadButton').isVisible(),false,'waveform starts automatically without a Show waveform button');
  await page.waitForFunction(()=>{const ready=document.querySelector('#waveReady');const canvas=document.querySelector('#waveCanvas');return ready&&!ready.hidden&&canvas.width>0;},null,{timeout:60000});
  assert.equal(await page.locator('#waveLoadButton').isVisible(),false,'retry button hidden when waveform is ready');
- const decodedEnd=await page.evaluate(()=>({end:document.querySelector('#trimEnd').value.split(':').map(Number).reduce((total,n)=>total*60+n,0),actual:Number(document.querySelector('#waveEndHandle').getAttribute('aria-valuemax'))}));
+ await page.waitForFunction(()=>Number.isFinite(document.querySelector('#waveAudio').duration));
+ const decodedEnd=await page.evaluate(()=>({end:document.querySelector('#trimEnd').value.split(':').map(Number).reduce((total,n)=>total*60+n,0),actual:document.querySelector('#waveAudio').duration}));
  assert.ok(Math.abs(decodedEnd.end-decodedEnd.actual)<.03,'default end matches decoded audio duration: '+JSON.stringify(decodedEnd));
  const wavCanvas=await page.locator('#waveCanvas').evaluate(el=>{const pixels=el.getContext('2d').getImageData(0,0,el.width,el.height).data;return{width:el.width,hasBars:pixels.some((v,i)=>i%4===3&&v>0)};});
  assert.ok(wavCanvas.width>=200&&wavCanvas.hasBars,'actual waveform contains sampled PCM peaks');
+ await page.locator('#trimStart').fill('0:00.75');
+ await page.locator('#trimEnd').fill('0:00.25');
+ assert.equal(await page.locator('#rangeLength').textContent(),'—');
+ assert.ok(await page.locator('#editError').isVisible(),'reversed end shows its field error');
+ assert.ok(await page.locator('#extractButton').isDisabled(),'invalid range cannot be extracted');
+ await page.locator('#rangeReset').click();
+ assert.ok(await page.locator('#trimRange').isChecked(),'reset keeps the waveform and range editor open');
+ assert.ok(await page.locator('#waveReady').isVisible(),'reset reuses the decoded waveform');
+ const readTime=value=>value.split(':').map(Number).reduce((total,n)=>total*60+n,0);
+ assert.equal(readTime(await page.locator('#trimStart').inputValue()),0);
+ assert.ok(Math.abs(readTime(await page.locator('#trimEnd').inputValue())-decodedEnd.actual)<.011,'reset end matches the decoded track');
+ assert.ok(Math.abs(readTime(await page.locator('#rangeLength').textContent())-decodedEnd.actual)<.001,'reset length covers the decoded track');
+ assert.ok(await page.locator('#extractButton').isEnabled(),'reset restores a valid full-length selection');
  await page.locator('#wavePlayButton').click();
  await page.waitForFunction(()=>{const a=document.querySelector('#waveAudio');return a&&!a.paused&&a.currentTime>.04;},null,{timeout:12000});
  await page.locator('#waveMarkStart').click();
@@ -191,7 +256,7 @@ async function smoke(page,results,file){
  assert.equal(await page.locator('#progressTrack').evaluate(el=>el.classList.contains('indeterminate')),false,'cached WAV editing uses determinate progress');
  for (const edited of [true,false]) {
    if (!edited) {
-     await page.locator('#trimMode').selectOption('full');
+     await page.locator('#trimFull').check();
      await page.locator('#gainMode').selectOption('none');
    }
    for (const format of ['mp3','m4a']) {
@@ -386,7 +451,7 @@ async function main() {
             await page.locator('#helpButton').click();
             await page.mouse.click(2, 1);
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': backdrop');
-            if(file==='dist/index.html' && [320,390,1360].includes(width)) await verifyWorkspace(page,label);
+            if(file==='dist/index.html' && [320,390,393,1360].includes(width)) await verifyWorkspace(page,label);
             if(file==='dist/index.html' && width===390 && language==='en') await verifyLargeTrackNotice(page);
             if(file!=='video-audio-extractor.html' && language==='ja' && width===360) await smoke(page,results,file);
             assert.deepEqual(errors, [], label + ': console errors');

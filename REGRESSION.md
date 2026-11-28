@@ -1,5 +1,14 @@
 # Video Audio Extractor regression checklist
 
+## v1.2.0 range editor and action bar
+
+- [x] On desktop Chrome at narrow and wide viewport sizes, select a range, type a fractional boundary, and check the selection length, the highlighted waveform and the downloaded clip. Both Japanese and English labels were exercised.
+- [x] Use touch input to move the two handles independently on a 10 ms selection. Check that reopening the edit controls after extraction restores their availability.
+- [x] Play from the selected start, pause at the selection end, and repeat an interior interval and the final part of a track. Verify pause, range edits and source replacement stop obsolete playback.
+- [x] Reset both bounds before decoding completes. Check that range mode stays selected, the length is restored and invalid intervals remain blocked.
+- [x] Switch output formats and advance from extraction to saving with an expanded editor. Check the inset action bar at widths of 320, 390 and 1360 pixels and the scrollable result on a short landscape viewport.
+- [ ] Check the system keyboard and bottom safe area on physical iOS and Android devices.
+
 ## v1.2.0 single workspace
 
 Checked in desktop Chrome at desktop and emulated phone widths on 2026-11-29.
