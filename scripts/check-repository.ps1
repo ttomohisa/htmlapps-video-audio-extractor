@@ -374,6 +374,8 @@ $resultStateTestPath = Join-Path $Root "scripts\test-result-state.cjs"
 if ($LASTEXITCODE -ne 0) { throw "Source result state regression failed." }
 & node --test (Join-Path $Root "tests\edited-encoding.test.cjs")
 if ($LASTEXITCODE -ne 0) { throw "Edited audio encoding regression failed." }
+& node --test (Join-Path $Root "tests\publish-release.test.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Release publishing regression failed." }
 $spacingTestPath = Join-Path $Root "scripts\test-spacing.cjs"
 & node $spacingTestPath
 if ($LASTEXITCODE -ne 0) { throw "Source 8px spacing and hero hierarchy regression failed." }
