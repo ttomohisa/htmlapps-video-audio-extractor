@@ -16,10 +16,10 @@ test('Help and confirmation use open-only flex with a fixed header and scrolling
   assert.match(html,/\.dialog-body\{[^}]*min-height:0;flex:1;[^}]*overflow:auto;overscroll-behavior:contain/);
   assert.match(html,/\.icon-button\{[^}]*flex:none/);
 });
-test('narrow header wraps its complete title and keeps version and actions visible',()=>{
+test('narrow header wraps its complete title and keeps actions visible',()=>{
   assert.match(html,/@media\(max-width:560px\)\{[^\n]*\.brand-name\{[^}]*white-space:normal;overflow:visible;overflow-wrap:anywhere/);
   assert.match(html,/\.header-actions\{[^}]*flex-shrink:0/);
-  assert.match(html,/\.version-badge\{[^}]*white-space:nowrap/);
+  assert.doesNotMatch(html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0],/version-badge|versionBadge/);
 });
 test('existing local-processing badge keeps the decorative shared shield',()=>{
   const badge=html.match(/<[^>]+class="local-badge"[^>]*>([\s\S]*?)<\/div>/)?.[1];

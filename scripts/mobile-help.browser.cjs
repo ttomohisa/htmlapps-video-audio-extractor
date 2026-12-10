@@ -6,7 +6,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const buildSelector = "#helpDialog .build-details";
-const disclosureSelector = "#helpDialog .build-details details";
+const disclosureSelector = buildSelector;
 
 
 async function prepareApp(page,width,label){
@@ -318,13 +318,13 @@ async function smoke(page,results,file){
 
 // Check rendered geometry, including clipping by an ancestor (isVisible alone misses it).
 async function auditHeader(page, label) {
-  const badge = page.locator('header #versionBadge');
-  assert.equal(await badge.textContent(), 'v' + require('../app.config.json').version, label + ': current header version');
-  assert.equal(await badge.isVisible(), true, label + ': version visible');
-  const clipped = await badge.evaluate(el => {
+  assert.equal(await page.locator('header #versionBadge').count(), 0, label);
+  const brand = page.locator('header #brandName');
+  assert.equal(await brand.isVisible(), true, label);
+  const clipped = await brand.evaluate(el => {
     const r = el.getBoundingClientRect(), problems = [];
     if (r.width <= 0 || r.height <= 0 || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) problems.push('outside viewport');
-    if (el.scrollWidth > el.clientWidth + 1) problems.push('version text clipped');
+    if (el.scrollWidth > el.clientWidth + 1) problems.push('app name clipped');
     for (let p = el.parentElement; p; p = p.parentElement) {
       const s = getComputedStyle(p), b = p.getBoundingClientRect();
       if (/hidden|clip|auto|scroll/.test(s.overflowX) && (r.left < b.left - 1 || r.right > b.right + 1)) problems.push('ancestor clips x: ' + p.className);
@@ -332,7 +332,7 @@ async function auditHeader(page, label) {
     }
     return problems;
   });
-  assert.deepEqual(clipped, [], label + ': complete header version remains readable');
+  assert.deepEqual(clipped, [], label + ': complete app name remains readable');
   const help = page.locator('#helpButton svg');
   assert.equal(await help.isVisible(), true, label + ': Help icon visible');
   assert.ok(await help.evaluate(svg => {
@@ -366,7 +366,7 @@ async function main() {
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             await page.locator('#languageButton').click();await page.locator('#languageButton').click();
             assert.equal(await page.locator('html').getAttribute('lang'),language,label+': repeated language toggles');
-            for(const id of ["buildVersion", "coreVersion"]){assert.equal(await page.locator('#'+id).count(),1,label+': unique metadata after toggles');assert.ok(!['','—','-'].includes((await page.locator('#'+id).textContent()).trim()),label+': populated metadata after toggles');}
+            for(const id of ["buildVersion", "builtAt", "coreVersion", "lameVersion", "appLicenseText"]){assert.equal(await page.locator('#'+id).count(),1,label+': unique metadata after toggles');assert.ok(!['','—','-'].includes((await page.locator('#'+id).textContent()).trim()),label+': populated metadata after toggles');}
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
             assert.equal(await page.locator('.local-badge').isVisible(),width>560,label+': fully local label only shown on desktop');
             assert.equal(await page.locator('.page-intro p').isVisible(),true,label+': initial description visible before choosing a video');
@@ -401,6 +401,9 @@ async function main() {
             }), label + ': badge text fits');
             assert.equal(await page.locator('main #buildVersion').count(), 0, label);
             assert.equal(await page.locator('footer').isVisible(), width > 560, label);
+            const version = 'v' + require('../app.config.json').version;
+            assert.equal(await page.locator('#footerVersion').textContent(), version, label);
+            assert.equal(await page.locator('footer a').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-video-audio-extractor', label);
             await prepareApp(page, width, label);
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
@@ -422,17 +425,25 @@ async function main() {
             assert.ok(await body.evaluate(el => el.lastElementChild.contains(document.querySelector('#buildVersion'))), label + ': build is final body child');
             assert.equal(await page.locator(buildSelector).count(), 1, label);
             assert.equal(await page.locator(buildSelector).isVisible(), true, label);
-            for (const id of ["buildVersion", "coreVersion"]) assert.equal(await page.locator('#' + id).count(), 1, label);
+            for (const id of ["buildVersion", "builtAt", "coreVersion", "lameVersion", "appLicenseText"]) assert.equal(await page.locator('#' + id).count(), 1, label);
 
-            if (await page.locator(disclosureSelector).getAttribute('open') === null) {
-              const summary = page.locator(disclosureSelector).locator('summary');
-              await summary.press('Enter');
-              assert.equal(await page.locator(disclosureSelector).getAttribute('open'), '', label);
-              assert.notEqual(await page.locator('#buildVersion').innerText(), '—', label);
-              assert.ok(!['','—','-'].includes((await page.locator('#coreVersion').innerText()).trim()),label+': populated metadata');
-            }
+            const disclosure = page.locator(disclosureSelector);
+            const summary = disclosure.locator(':scope > summary');
+            assert.match(await summary.innerText(), language === 'ja' ? /アプリ情報/ : /App information/, label);
+            await summary.press('Enter');
+            assert.equal(await disclosure.getAttribute('open'), '', label);
+            assert.equal(await page.locator('#buildVersion').innerText(), version, label);
+            assert.match(await page.locator('#builtAt').innerText(), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/, label);
+            const fullLicense = disclosure.locator('.license-details').first();
+            await fullLicense.locator('summary').press('Enter');
+            assert.match(await page.locator('#appLicenseText').innerText(), /MIT License[\s\S]*Copyright/, label);
+            await fullLicense.locator('summary').press('Enter');
+            const libraries = disclosure.locator('.license-details').last();
+            await libraries.locator('summary').press('Enter');
+            assert.match(await page.locator('#coreVersion').innerText(), /Builder v[\d.]+.*LGPL/, label);
+            assert.match(await page.locator('#lameVersion').innerText(), /[\d.]+.*LGPL/, label);
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-            const finalItem = page.locator("#helpDialog .build-info [data-i18n=\"none\"]");
+            const finalItem = libraries.locator('a');
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
             console.log('GEOMETRY ' + label + ' ' + JSON.stringify({ finalBox, bodyBox, viewportHeight: height }));
             assert.ok(finalBox && bodyBox && finalBox.y >= 0 && finalBox.y + finalBox.height <= height && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');

@@ -390,6 +390,7 @@ $manifest = [ordered]@{
     name = [string]$appConfig.name
     slug = [string]$appConfig.slug
     version = [string]$appConfig.version
+    licenseText = [System.IO.File]::ReadAllText((Join-Path $Root "LICENSE"), [System.Text.Encoding]::UTF8).TrimEnd()
   }
   dependencies = $manifestDependencies
   embeddedRuntime = [ordered]@{
@@ -397,6 +398,7 @@ $manifest = [ordered]@{
       profile = [string]$ffmpegManifest.profile
       builderVersion = [string]$ffmpegManifest.builderVersion
       binaryLicense = [string]$ffmpegManifest.binaryLicense
+      lameVersion = [string]$ffmpegManifest.versions.lameVersion
       fileProtocolSingleHtml = [bool]$ffmpegManifest.runtime.fileProtocolSingleHtml
       workerFsInput = [bool]$ffmpegManifest.runtime.workerFsInput
       requiresSharedArrayBuffer = [bool]$ffmpegManifest.runtime.requiresSharedArrayBuffer

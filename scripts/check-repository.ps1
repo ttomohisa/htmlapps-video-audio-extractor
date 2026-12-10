@@ -201,7 +201,11 @@ foreach ($token in @(
 foreach ($forbiddenNetworkToken in @("fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon")) {
   if ($sourceText.Contains($forbiddenNetworkToken)) { throw "Authored app source must not initiate runtime network access: $forbiddenNetworkToken" }
 }
-if ($sourceText -match 'https?://') { throw "Authored app source must not contain runtime HTTP(S) URLs." }
+# The two documentation links only navigate when the user activates them.
+$documentationLinks = '<a\b[^>]*\bhref="https://github\.com/ttomohisa/htmlapps-video-audio-extractor(?:/blob/main/THIRD_PARTY_NOTICES\.md)?"[^>]*>'
+if (($sourceText -replace $documentationLinks, '') -match 'https?://') {
+  throw "Authored app source must not contain runtime HTTP(S) URLs."
+}
 if ($sourceText.Contains("state.mp3Channels=track.channels") -or $sourceText.Contains("state.mp3Channels=initialTrack")) {
   throw "Changing a source/track must not overwrite the persisted MP3 mono/stereo preference."
 }

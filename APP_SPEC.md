@@ -480,7 +480,7 @@ Prefer reliable completion of one task over adding features.
 - Native Help and confirmation dialogs keep a fixed header and an internally scrollable body; final content and affirmative/cancel controls remain reachable at short and narrow viewports.
 - Lock both background page scrolling roots only while a native modal is open. Dismiss confirmation by Close, Cancel, Escape or an outside-backdrop click, preserving existing audio and restoring opener focus. Inside and keyboard-generated child clicks do not dismiss it.
 - If resizing hides or removes the confirmation opener, return focus to a visible workspace control or the Help button.
-- The narrow header wraps its complete localized name and version while retaining the language and Help controls. Preserve the existing decorative shared shield and canonical app artwork.
+- The narrow header wraps its complete localized name while retaining the language and Help controls. Preserve the existing decorative shared shield and canonical app artwork.
 
 ## v1.0.5 8px spacing and restrained card hierarchy
 
@@ -507,5 +507,5 @@ Prefer reliable completion of one task over adding features.
 
 ## Shared mobile footer and Help metadata
 
-- Hide the informational page footer at widths of 560px or below. Keep the action area accessible.
-- Keep the entire existing build-information block, IDs, population and privacy text intact as the final Help scroll-body item, available on desktop and mobile.
+- The page header shows the app name and actions. The footer shows the app version, MIT License and a GitHub repository link at widths above 560px. Keep the action area accessible at narrower widths.
+- Keep App information as the final Help disclosure on desktop and mobile. Show the app version, license and UTC build time. Include separate disclosures for the full app license and for the embedded libraries, with a link to their license and source notices.

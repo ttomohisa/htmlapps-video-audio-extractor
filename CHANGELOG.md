@@ -2,6 +2,7 @@
 
 ## [1.2.0]
 
+- Show the app version in Help and the desktop footer. Add the UTC build time, app license text, library notices and GitHub link.
 - Validate fractional seconds in range fields. Minutes and hours must be whole numbers. Reject end times outside the track and use the full decoded duration for an untouched End when previewing.
 - Fix M4A and MP3 encoding for very short selections from high-sample-rate tracks so the exported clips can be played.
 - Resume incomplete release drafts for the same merge commit. Verify both HTML attachments before publishing and preserve existing public releases.
