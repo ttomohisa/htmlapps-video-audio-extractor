@@ -9,11 +9,11 @@
 
 動画に入っている音声トラックを1つ選び、選択した動画をサーバーへアップロードせず、ブラウザー内で音声ファイルとして取り出すBrowser Kittyアプリです。対応する音声は元の音質のまま保存でき、M4A / MP3 / WAVへの変換も端末内で行います。
 
-現在のアプリバージョンは **v1.2.0** です。
+このREADMEは **v1.2.0** の操作を説明しています。公開中の版と配布ファイルは [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest) で確認できます。
 
 ## 🚀 デモ
 
-リポジトリ公開後にGitHub Pagesを有効にすると、次のURLで利用できます。
+ブラウザーで現在の公開版を開けます。
 
 ### [Video Audio ExtractorをGitHub Pagesで開く](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
 
@@ -38,11 +38,11 @@ GitHub Pagesから最初のHTMLを取得した後、動画解析、音声抽出�
 
 ### Webデモを使う
 
-GitHub Pages有効化後は [Webデモ](https://ttomohisa.github.io/htmlapps-video-audio-extractor/) を開くだけです。アカウント登録やインストールは不要です。
+アカウント登録やインストールは不要です。[Webデモ](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
 
 ### 単一HTMLを使う
 
-1. このリポジトリから `video-audio-extractor.html` を取得します。
+1. 最新リリースの通常版HTMLをダウンロードします。表示名は `video-audio-extractor.html`、保存されるファイル名は `index.html` です。[通常版HTMLをダウンロード](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest/download/index.html)
 2. 現行のChromeまたはEdgeで開きます。
 3. 端末内の動画を選択またはドロップします。
 4. 音声が複数ある場合は、取り出す音声を選びます。
@@ -53,13 +53,7 @@ GitHub Pages有効化後は [Webデモ](https://ttomohisa.github.io/htmlapps-vid
 
 ### 小さいSelf-extract版を使う
 
-次を開きます。
-
-```text
-dist/index.self-extract.html
-```
-
-`DecompressionStream` を使って通常版HTMLを端末内で展開します。展開中にサーバーへ通信しません。
+最新リリースの `index.self-extract.html` を保存して開きます。表示名は `video-audio-extractor.self-extract.html` です。`DecompressionStream` で通常版HTMLを端末内で展開します。[自己展開版HTMLをダウンロード](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest/download/index.self-extract.html)
 
 ## 使い方
 
@@ -76,7 +70,7 @@ dist/index.self-extract.html
 
 ## 時間範囲と音量の加工について
 
-波形の時間目盛りに沿って開始と終了のつまみを動かします。範囲外は暗く表示され、**選択区間の長さ** で取り出す秒数を確認できます。音を聴いて位置を決めるには、目的の位置に再生カーソルを合わせ、**開始** または **終了** 欄の **再生位置を使う** を押します。時刻を正確に指定するには、秒数、`分:秒`、`時:分:秒` で入力します（小数秒も可）。終了を空欄にすると最後まで取り出します。波形を読み込めない場合も時刻を入力できます。
+波形の時間目盛りに沿って開始と終了のつまみを動かします。範囲外は暗く表示され、**選択区間の長さ** で取り出す秒数を確認できます。音を聴いて位置を決めるには、目的の位置に再生カーソルを合わせ、**開始** または **終了** 欄の **再生位置を使う** を押します。時刻を正確に指定するには、秒数、`分:秒`、`時:分:秒` で入力します。秒は小数第3位まで、分・時は整数で指定できます。終了を空欄にすると最後まで取り出します。波形を読み込めない場合も時刻を入力できます。
 
 **選択区間を試聴** を押すと、開始位置から終了位置まで再生されます。**区間を繰り返す** を有効にすると同じ箇所を繰り返し聴けます。**全体に戻す** を押すと、編集欄を開いたままトラック全体を選び直せます。
 
@@ -109,22 +103,15 @@ MPEG-TS AAC → M4Aも、`aac_adtstoasc` を含めBuilderの実ブラウザーsm
 
 MP3では3チャンネル以上の元音声を、選択したモノラル / ステレオへ変換します。
 
-## GitHub Pagesで公開する
+## 公開手順
 
-リポジトリには、単一HTMLを再生成・検証し、GitHub Pagesが有効な場合に `dist/` を公開するworkflowを含めています。
+`main` へのプッシュまたは手動実行で、Pagesワークフローがアプリを検証・ビルドし、`dist/` をGitHub Pagesへデプロイします。[Pagesワークフロー](.github/workflows/deploy-pages.yml)
 
-1. リポジトリを `ttomohisa/htmlapps-video-audio-extractor` として公開します。
-2. **Settings → Pages → Build and deployment → Source** で **GitHub Actions** を選びます。
-3. `main` へpushするか、Actionsから **Deploy standalone app to GitHub Pages** を手動実行します。
-4. 成功後は `https://ttomohisa.github.io/htmlapps-video-audio-extractor/` で利用できます。
-
-Pages未設定でもworkflowはビルド検証とstandalone artifactの保存を行います。
-
-PRを `main` へマージすると、`release-on-merge.yml` が単一HTMLを検証・再生成し、`app.config.json` のバージョンに対応する `v<version>` タグとGitHub Releaseを作成します。通常版 `video-audio-extractor.html` と自己展開版 `video-audio-extractor.self-extract.html` を添付し、既存のタグがある場合は重複リリースを行いません。
+PRを `main` にマージすると、リリースワークフローが `app.config.json` のバージョンから `v<version>` タグを自動作成し、通常版と自己展開版の両方を確認してリリースを公開します。同じコミットに未完了の下書きがあれば、再実行で公開処理を続けられます。公開済みのリリースと別のコミットのタグは保護されます。[リリースワークフロー](.github/workflows/release-on-merge.yml)
 
 ## 開発・ビルド構成
 
-リポジトリ検証には、依存パッケージ不要のファイル名回帰テストを実行するため Node.js 20 以降が必要です。
+リポジトリ検証ではNode.jsでアプリとリリース処理のテストを実行します。CIはNode.js 24を使用します。
 
 
 ```text
@@ -229,7 +216,7 @@ Builder manifestが報告する生成profile licenseは `LGPL-2.1-or-later` で�
 
 ## Contributing
 
-リポジトリ公開後の不具合報告・機能提案はGitHub Issuesで受け付けます。開発手順は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
+不具合報告・機能提案は [GitHub Issues](https://github.com/ttomohisa/htmlapps-video-audio-extractor/issues) で受け付けています。開発手順は [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
 
 ## License
 

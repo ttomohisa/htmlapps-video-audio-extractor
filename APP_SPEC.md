@@ -50,7 +50,7 @@ Codec expertise is not assumed.
 
 ## Time-range and volume editing (v1.2.0)
 
-- The time and volume settings allow an optional Start/End time (`seconds`, `m:ss`, `h:mm:ss`, with fractional seconds) and a gain preset (-12 / -6 / +3 / +6 dB) or **peak normalization to -1 dBFS**. Prefill End from the selected track's duration, falling back to the container duration. Refresh it from the decoded WAV length while the user has left End untouched. A blank End means the end of the track. Show validation errors near the affected fields.
+- The time and volume settings allow an optional Start/End time (`seconds`, `m:ss`, `h:mm:ss`, with whole hours/minutes and up to three fractional digits in seconds) and a gain preset (-12 / -6 / +3 / +6 dB) or **peak normalization to -1 dBFS**. Prefill End from the selected track's duration, falling back to the container duration. Refresh it from the decoded WAV length while the user has left End untouched. A blank End means the end of the track. Show validation errors near the affected fields.
 - When either edit is enabled, disable stream copy. When starting from stream copy, default to WAV. Keep a selected conversion format and offer PCM16 WAV, MP3 or AAC/M4A as supported. Use the selected AAC/MP3 bitrate and MP3 channel setting.
 - Decode the full selected track from its WORKERFS-mounted source to PCM16 WAV, or reuse the decoded waveform audio for that source and track. Slice the requested PCM frames. Apply the selected fixed gain with int16 saturation or a two-pass peak scan targeting -1 dBFS. Save the resulting WAV directly, or pass it through the embedded encoder for the selected compressed format. For compressed exports, the app wraps edited samples in verbatim FLAC subframes inside Ogg. This gives the pinned runner a supported, lossless input for its AAC and MP3 encoders.
 - Before edits are selected, evaluate support for WAV decoding, the track duration, channel count, sample rate and estimated full-track PCM size. Require a known duration and rate, mono or stereo, and temporary PCM that fits 128 MiB at widths up to 560 px or 256 MiB at wider widths. When the track is ineligible, explain why even with the edit settings closed and keep whole-track extraction and conversion usable.
@@ -91,7 +91,7 @@ Copy the selected compressed audio stream without decode/re-encode.
 
 Show the selected format’s localized description, for example `元の音声を再圧縮せずに取り出します。`
 
-Only expose stream-copy combinations that are implemented and smoke-tested. Minimum planned matrix for v1.0:
+Expose the following stream-copy mappings supported by the pinned Builder profile.
 
 | Source audio | Default output |
 |---|---|
@@ -101,9 +101,6 @@ Only expose stream-copy combinations that are implemented and smoke-tested. Mini
 | Opus | OPUS |
 | Vorbis | OGG |
 | FLAC | FLAC |
-| supported PCM | WAV |
-| AC-3 | AC3 |
-| E-AC-3 | EAC3 |
 
 Do not guess for an unverified codec. If safe stream copy is unavailable, show that the audio cannot be saved unchanged and offer MP3 / M4A / WAV conversion when the decoder path supports it.
 
@@ -122,7 +119,7 @@ Quality choices:
 
 Do not expose VBR/ABR/psychoacoustic tuning in the normal UI.
 
-MP3 output supports mono/stereo. For inputs with 3+ channels, explain before processing that MP3 output will be stereo; do not silently change it.
+MP3 output supports mono or stereo. For inputs with three or more channels, explain the conversion to the selected layout before processing.
 
 LAME source/version/license/provenance must be pinned and managed in the Builder. Do not add GPL-only components merely to obtain MP3 output. Re-evaluate the final generated core license from the actual build configuration rather than describing it as MIT.
 
@@ -369,7 +366,7 @@ Browser smoke coverage must include:
 - Opus → M4A/AAC;
 - AAC → WAV;
 - 5.1 → MP3 stereo with preflight disclosure;
-- stereo → mono MP3/M4A;
+- stereo → mono MP3 using its channel control;
 - cancel/retry/reprocess;
 - editable output filename;
 - Japanese filename and non-ASCII metadata.

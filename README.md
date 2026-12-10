@@ -9,17 +9,17 @@
 
 A privacy-focused, single-HTML Browser Kitty app for extracting one audio track from a video without uploading the selected media to a server. Supported audio can be saved unchanged, or converted locally to M4A, MP3, or WAV.
 
-This version is **v1.2.0**.
+This guide covers **v1.2.0**. For the current published version and its files, see [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest).
 
 ## 🚀 Live demo
 
-After the repository is published and GitHub Pages is enabled, the app is available at:
+Open the published app in your browser.
 
 ### [Open Video Audio Extractor on GitHub Pages](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
 
 GitHub Pages delivers the initial HTML. After it loads, video inspection, audio extraction, conversion, preview, and output creation are processed locally in the browser. The video you select is not uploaded by the app.
 
-[![Video Audio Extractor screenshot](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
+[![Video Audio Extractor workspace in English](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
 
 ## Features
 
@@ -38,11 +38,11 @@ GitHub Pages delivers the initial HTML. After it loads, video inspection, audio 
 
 ### Use the web demo
 
-After GitHub Pages is enabled, open the [web demo](https://ttomohisa.github.io/htmlapps-video-audio-extractor/). No account or installation is required.
+No account or installation is required. [Web demo](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
 
 ### Use the standalone file
 
-1. Download `video-audio-extractor.html` from this repository.
+1. Download the readable HTML from the latest release. The attachment labeled `video-audio-extractor.html` downloads as `index.html`. [Download readable HTML](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest/download/index.html)
 2. Open it in a current Chrome or Edge browser.
 3. Choose or drop a local video.
 4. Select an audio track when the file contains more than one.
@@ -53,13 +53,7 @@ No local server or media upload is required.
 
 ### Use the smaller self-extracting file
 
-Open:
-
-```text
-dist/index.self-extract.html
-```
-
-This wrapper restores the normal standalone HTML locally with `DecompressionStream`. It does not contact a server while unpacking.
+Download and open `index.self-extract.html` from the latest release. GitHub displays it as `video-audio-extractor.self-extract.html`. It restores the readable HTML locally with `DecompressionStream`. [Download self-extracting HTML](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest/download/index.self-extract.html)
 
 ## Usage
 
@@ -76,7 +70,7 @@ If you open a new video while a completed result has not been saved, the app ask
 
 ## Advanced time and volume editing
 
-Drag the start and end handles along the waveform’s time ruler. The shaded portions fall outside the clip, and **Selection length** shows how much audio you have selected. To mark a boundary by ear, move the playhead to that point and choose **Use playhead** beside **Start** or **End**. To set it precisely, enter seconds, `m:ss` or `h:mm:ss`, including fractional seconds. A blank End includes the rest of the track. The fields also work if the waveform cannot load.
+Drag the start and end handles along the waveform’s time ruler. The shaded portions fall outside the clip, and **Selection length** shows how much audio you have selected. To mark a boundary by ear, move the playhead to that point and choose **Use playhead** beside **Start** or **End**. To set it precisely, enter seconds, `m:ss` or `h:mm:ss`, with up to three decimal places in the seconds field. A blank End includes the rest of the track. The fields also work if the waveform cannot load.
 
 Choose **Play selected range** to listen from Start to End. Enable **Repeat selection** to hear the same passage several times. **Reset range** restores the full track length and keeps the editor open.
 
@@ -109,22 +103,15 @@ MPEG-TS AAC → M4A is covered by the Builder browser smoke test, including the 
 
 For MP3, sources with more than two channels are converted to the selected mono/stereo layout.
 
-## Publish with GitHub Pages
+## Publishing
 
-The repository includes a workflow that rebuilds the standalone HTML, runs repository checks, and deploys `dist/` when GitHub Pages is enabled.
+The Pages workflow validates and builds the app on pushes to `main` and on manual runs, then deploys `dist/` to GitHub Pages. [Pages workflow](.github/workflows/deploy-pages.yml)
 
-1. Publish the repository as `ttomohisa/htmlapps-video-audio-extractor`.
-2. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. Push to `main`, or manually run **Deploy standalone app to GitHub Pages** from the Actions tab.
-4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-video-audio-extractor/`.
-
-The workflow still validates and uploads the standalone build artifact when Pages has not been enabled yet.
-
-When a pull request is merged into `main`, the `release-on-merge.yml` workflow verifies and rebuilds the standalone files and publishes a `v<version>` GitHub tag and Release, attaching the readable `video-audio-extractor.html` and smaller `video-audio-extractor.self-extract.html` variants. The version is read from `app.config.json`; merges that reuse an existing tag do not create another release.
+Merging a pull request into `main` starts the release workflow. It automatically creates the `v<version>` tag from `app.config.json` and checks both HTML assets before publishing the release. A rerun can finish an incomplete draft for the same commit. Published releases and tags belonging to another commit are preserved. [Release workflow](.github/workflows/release-on-merge.yml)
 
 ## Development and build layout
 
-The repository check requires Node.js 20 or newer for the dependency-free synthetic filename regression suite.
+The repository check runs the application and release tests with Node.js. CI uses Node.js 24.
 
 
 ```text
@@ -229,7 +216,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license and source-avai
 
 ## Contributing
 
-Bug reports and feature proposals are welcome through GitHub Issues after the repository is published. See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidance.
+Report bugs and propose features in [GitHub Issues](https://github.com/ttomohisa/htmlapps-video-audio-extractor/issues). Build and contribution instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

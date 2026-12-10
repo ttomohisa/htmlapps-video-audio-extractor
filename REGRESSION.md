@@ -1,5 +1,9 @@
 # Video Audio Extractor regression checklist
 
+## v1.2.0 release browser checks
+
+Windows Chrome, Edge and Firefox completed the main flow on both standalone HTML variants. In Windows Playwright WebKit, local `file://` inspection of valid WebM and MP4 files failed when starting the FFmpeg Blob worker. The same failure occurred with the previous public build. Native Safari and physical iOS/Android device checks remain open.
+
 ## v1.2.0 range editor and action bar
 
 - [x] On desktop Chrome at narrow and wide viewport sizes, select a range, type a fractional boundary, and check the selection length, the highlighted waveform and the downloaded clip. Both Japanese and English labels were exercised.
@@ -48,8 +52,7 @@ Automated checks:
 Manual / release follow-up:
 
 - [ ] Physically test iOS Safari and Android Chrome (touch/seek/playback and longer real recordings), not covered by desktop Chromium simulation.
-- [ ] Refresh representative README screenshots for the substantially changed v1.1.0 UI before publication if current images no longer match.
-- [ ] Confirm the release-on-merge workflow creates v1.1.0 tag and GitHub Release on the actual user merge, and verify attachments after publication; these events cannot run on an open PR.
+- [x] The published v1.1.0 release contains `index.html` and `index.self-extract.html`. [v1.1.0 assets](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/tag/v1.1.0)
 
 
 ## v1.1.0 balanced intro, icon and simplified Help
@@ -144,7 +147,7 @@ Manual release checks:
 
 - [ ] Review actual desktop and mobile screenshots for overly nested boxes, selected states, touch area and contrast.
 - [ ] Verify the readable/self-extract standalone HTML attachments after PR merge.
-- [ ] Verify release workflow creates the v1.1.0 tag and GitHub Release only after the PR is merged into main, and is idempotent when re-run.
+- The v1.1.0 tag and both HTML assets are published. [v1.1.0 release](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/tag/v1.1.0)
 
 
 ## v1.0.5 preview, localization and settings

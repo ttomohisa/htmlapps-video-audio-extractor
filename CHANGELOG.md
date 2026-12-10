@@ -1,7 +1,10 @@
 # Changelog
 
-## [1.2.0] - 2026-11-27
+## [1.2.0]
 
+- Validate fractional seconds in range fields. Minutes and hours must be whole numbers. Reject end times outside the track and use the full decoded duration for an untouched End when previewing.
+- Fix M4A and MP3 encoding for very short selections from high-sample-rate tracks so the exported clips can be played.
+- Resume incomplete release drafts for the same merge commit. Verify both HTML attachments before publishing and preserve existing public releases.
 - Use one extraction workspace on desktop and phone. The source summary shows the filename and track count. The track picker appears for videos with multiple audio tracks.
 - Choose the output format from compact radio buttons. Show the selected format’s description and keep quality, time range and volume settings folded until needed. Editing limits are visible while the settings are closed.
 - Keep extraction, progress, cancellation and saving in a compact action bar aligned with the workspace. The primary button stays within reach above the phone’s bottom safe area. Changing settings makes the next extraction available and provides a separate action to save the previous file.
