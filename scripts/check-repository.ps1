@@ -146,7 +146,7 @@ foreach ($token in @("compressionSetting", "Compress-GzipBytes", "build-size-rep
 if ($builderText.Contains("__EMBEDDED_ASSET_BUNDLE_BASE64__")) { throw "build-standalone.ps1 must not wrap the full asset bundle in Base64." }
 
 # Video Audio Extractor application contract.
-foreach ($token in @("videoAudioExtractorInspectArgs", "videoAudioExtractorCopyArgs", "workerfs:true", "connect-src 'none'", 'data-mobile-page="video"', "outputFilename")) {
+foreach ($token in @("videoAudioExtractorInspectArgs", "videoAudioExtractorCopyArgs", "workerfs:true", "connect-src 'none'", 'id="actionDock"', "outputFilename")) {
   if (-not $sourceText.Contains($token)) { throw "Video Audio Extractor source is missing required marker: $token" }
 }
 if ($sourceText -match 'File\s*\.\s*arrayBuffer\s*\(') { throw "Source video must use WORKERFS instead of File.arrayBuffer()." }
@@ -201,7 +201,11 @@ foreach ($token in @(
 foreach ($forbiddenNetworkToken in @("fetch(", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon")) {
   if ($sourceText.Contains($forbiddenNetworkToken)) { throw "Authored app source must not initiate runtime network access: $forbiddenNetworkToken" }
 }
-if ($sourceText -match 'https?://') { throw "Authored app source must not contain runtime HTTP(S) URLs." }
+# The two documentation links only navigate when the user activates them.
+$documentationLinks = '<a\b[^>]*\bhref="https://github\.com/ttomohisa/htmlapps-video-audio-extractor(?:/blob/main/THIRD_PARTY_NOTICES\.md)?"[^>]*>'
+if (($sourceText -replace $documentationLinks, '') -match 'https?://') {
+  throw "Authored app source must not contain runtime HTTP(S) URLs."
+}
 if ($sourceText.Contains("state.mp3Channels=track.channels") -or $sourceText.Contains("state.mp3Channels=initialTrack")) {
   throw "Changing a source/track must not overwrite the persisted MP3 mono/stereo preference."
 }
@@ -372,6 +376,10 @@ if ($LASTEXITCODE -ne 0) { throw "Source header behavior regression failed." }
 $resultStateTestPath = Join-Path $Root "scripts\test-result-state.cjs"
 & node $resultStateTestPath
 if ($LASTEXITCODE -ne 0) { throw "Source result state regression failed." }
+& node --test (Join-Path $Root "tests\edited-encoding.test.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Edited audio encoding regression failed." }
+& node --test (Join-Path $Root "tests\publish-release.test.cjs")
+if ($LASTEXITCODE -ne 0) { throw "Release publishing regression failed." }
 $spacingTestPath = Join-Path $Root "scripts\test-spacing.cjs"
 & node $spacingTestPath
 if ($LASTEXITCODE -ne 0) { throw "Source 8px spacing and hero hierarchy regression failed." }
@@ -397,9 +405,9 @@ for ($i = 0; $i -lt $rootBytes.Length; $i += 1) {
   if ($rootBytes[$i] -ne $readableBytes[$i]) { throw "Repository-root HTML must be an exact copy of the readable standalone HTML." }
 }
 
-# v1.0 desktop result navigation regression.
-foreach ($token in @("function navigateToStep(page", "extractAgainButton').onclick=()=>navigateToStep('format')", "resultBackButton').onclick=()=>navigateToStep('format')")) {
-  if (-not $sourceText.Contains($token)) { throw "src\index.template.html is missing v1.0 desktop navigation marker: $token" }
+# All viewports share the source, output settings and action dock.
+if ($sourceText -match '\sdata-mobile-page(?:-target)?=' -or $sourceText -match 'class="[^"]*\b(?:mobile-tab|step-number)\b[^"]*"') {
+  throw "Remove the former workflow tabs and numbered stages from the application markup."
 }
 
 # Exercise the generated release variants, including the restored gzip payload.

@@ -1,11 +1,9 @@
 Video Audio Extractor / 動画から音声抽出
 
-Start here:
-1. Read AGENTS.md.
-2. Read APP_SPEC.md.
-3. Edit src/index.template.html, never generated dist HTML directly.
-4. Use the dedicated video-audio-extractor profile from htmlapps-ffmpeg-wasm-builder.
-5. Run build-standalone.bat on Windows for the canonical build.
+Open the app
 
-Current stable app version: v1.0.0.
-The production build pins FFmpeg WASM Builder v1.10.0 and its exact tagged Release asset provenance.
+1. For the published app, visit https://ttomohisa.github.io/htmlapps-video-audio-extractor/.
+2. For offline use, download index.html or index.self-extract.html from https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest and open the file in a current Chrome or Edge browser.
+3. Choose a video, choose an audio track when needed, select a format, then extract and save.
+
+In a repository checkout, video-audio-extractor.html is the readable standalone file. README.md and README.ja.md describe the current checkout. Contributors should start with AGENTS.md and APP_SPEC.md. The source version is in app.config.json.

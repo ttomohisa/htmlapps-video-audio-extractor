@@ -53,6 +53,12 @@ jobs:
         New-Item -ItemType Directory -Force -Path test-results/mobile-help | Out-Null
         node scripts/mobile-help.browser.cjs 2>&1 | Tee-Object -FilePath test-results/mobile-help/results.log
         if ($LASTEXITCODE -ne 0) { throw "Mobile Help browser regression failed." }
+        foreach ($app in @("dist/index.html", "dist/index.self-extract.html")) {
+          node scripts/test-track-audition.browser.cjs $app
+          if ($LASTEXITCODE -ne 0) { throw "Audio track audition failed for $app." }
+          node scripts/test-range-transport.browser.cjs $app
+          if ($LASTEXITCODE -ne 0) { throw "Range preview playback failed for $app." }
+        }
     - name: Upload mobile Help browser evidence
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

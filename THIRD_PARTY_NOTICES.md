@@ -15,6 +15,8 @@ Video Audio Extractor embeds software produced by `ttomohisa/htmlapps-ffmpeg-was
 
 The GitHub Release workflow rebuilt and real-browser smoke-tested the `video-audio-extractor` profile before publishing the tagged assets. Exact release metadata is also recorded in `vendor/ffmpeg/provenance.json`.
 
+The pinned Builder release provides the [binary ZIP](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/v1.10.0/ffmpeg-wasm-video-audio-extractor-v1.10.0.zip) and [corresponding source archive](https://github.com/ttomohisa/htmlapps-ffmpeg-wasm-builder/releases/download/v1.10.0/ffmpeg-wasm-sources-v1.10.0.tar.gz).
+
 ## FFmpeg
 
 - Upstream: https://ffmpeg.org/

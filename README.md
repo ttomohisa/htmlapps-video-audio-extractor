@@ -9,78 +9,74 @@
 
 A privacy-focused, single-HTML Browser Kitty app for extracting one audio track from a video without uploading the selected media to a server. Supported audio can be saved unchanged, or converted locally to M4A, MP3, or WAV.
 
-Current app version: **v1.1.0**.
+This guide covers **v1.2.0**. For the current published version and its files, see [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest).
 
 ## 🚀 Live demo
 
-After the repository is published and GitHub Pages is enabled, the app is available at:
+Open the published app in your browser.
 
 ### [Open Video Audio Extractor on GitHub Pages](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
 
 GitHub Pages delivers the initial HTML. After it loads, video inspection, audio extraction, conversion, preview, and output creation are processed locally in the browser. The video you select is not uploaded by the app.
 
-[![Video Audio Extractor screenshot](assets/screenshot.png)](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
+[![Video Audio Extractor workspace in English](assets/screenshot-en.png)](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
 
 ## Features
 
 - **Extract without re-encoding when supported** — AAC → M4A, ALAC → M4A, MP3 → MP3, Opus → OPUS, Vorbis → OGG, and FLAC → FLAC use verified stream-copy paths.
 - **Convert to common audio formats** — Convert to M4A/AAC, MP3 with LAME 4.0, or uncompressed PCM16 WAV.
-- **Choose the audio track you need** — Multi-audio files expose language, title, and default-track metadata when available.
-- **Extract only a time range** — Show the waveform to play and choose start/end using draggable handles, playhead markers or manual time fields. Edited output is WAV.
-- **Adjust or normalize volume** — Choose -12, -6, +3 or +6 dB, or peak-normalize to -1 dBFS. Edited output is currently WAV; this is peak normalization, not LUFS loudness matching.
+- **Compare audio tracks** — Listen at the same point in different tracks before choosing one. Language, title and default-track labels are shown when available.
+- **Extract a time range** — Mark a passage on the waveform, listen to the selection once or on repeat, then save it as M4A, MP3 or WAV.
+- **Adjust volume** — Choose -12, -6, +3 or +6 dB, or normalize the highest peak to -1 dBFS.
 - **Avoid an initial full-file JavaScript copy** — The original `File` / `Blob` is mounted through WORKERFS instead of being read in full with `File.arrayBuffer()`.
 - **Use one HTML file** — FFmpeg JavaScript, WebAssembly, the browser runtime, and the app UI are embedded in the standalone build.
 - **Work offline after obtaining the HTML** — The standalone file can be opened directly with `file://` in supported browsers.
 - **No runtime external connection** — The generated app uses `connect-src 'none'` and contains no CDN, analytics, telemetry, remote font, or runtime update request.
-- **Japanese / English UI** — Both languages are included in the same HTML, with a desktop and smartphone workflow. The fully local processing label is hidden in the compact mobile layout, and the intro description collapses after a file is selected.
+- **One workspace on desktop and phone** — Choose a video, set the format and save the result on the same screen. Switch between Japanese and English at any time.
 
 ## Quick start
 
 ### Use the web demo
 
-After GitHub Pages is enabled, open the [web demo](https://ttomohisa.github.io/htmlapps-video-audio-extractor/). No account or installation is required.
+No account or installation is required. [Web demo](https://ttomohisa.github.io/htmlapps-video-audio-extractor/)
 
 ### Use the standalone file
 
-1. Download `video-audio-extractor.html` from this repository.
+1. Download the readable HTML from the latest release. The attachment labeled `video-audio-extractor.html` downloads as `index.html`. [Download readable HTML](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest/download/index.html)
 2. Open it in a current Chrome or Edge browser.
 3. Choose or drop a local video.
 4. Select an audio track when the file contains more than one.
-5. Choose **Keep original quality**, **M4A**, **MP3**, or **WAV**.
-6. Select **Extract audio**, review the result, and save the created audio file.
+5. Choose **Original**, **MP3**, **M4A** or **WAV**.
+6. Extract the selected format, review the result, and save the file from the action bar.
 
 No local server or media upload is required.
 
 ### Use the smaller self-extracting file
 
-Open:
-
-```text
-dist/index.self-extract.html
-```
-
-This wrapper restores the normal standalone HTML locally with `DecompressionStream`. It does not contact a server while unpacking.
+Download and open `index.self-extract.html` from the latest release. GitHub displays it as `video-audio-extractor.self-extract.html`. It restores the readable HTML locally with `DecompressionStream`. [Download self-extracting HTML](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest/download/index.self-extract.html)
 
 ## Usage
 
-1. Add a video with the file picker or drag and drop.
-2. Wait for local inspection to finish. If multiple audio tracks are present, choose the track you want.
-3. Choose the output method.
-4. For M4A or MP3, choose the available bitrate. MP3 also offers mono or stereo output.
-5. Choose **Set a time range** to prepare the waveform automatically. Play the audio, tap/click to seek, mark start and end at the playhead, or drag the handles. End initially contains the track's end time; you can edit either time manually. To change volume, select a dB adjustment or **Normalize peak to -1 dBFS**. Either edit switches the result to WAV only.
-6. The output filename is filled automatically from the selected video. Edit it if needed, then select **Extract audio**.
-7. Preview the result when the browser supports the generated audio format, then save it.
-8. Use **Change settings and extract again** to return to the Format section without replacing the source video.
+1. Choose or drop a video. The source summary shows its filename and audio track count. A single track is selected automatically.
+2. With two or more tracks, choose **Listen** beside a track. Seek in the player, then listen to another track to compare the same passage. Select the track you want to extract separately.
+3. Choose **Original**, **MP3**, **M4A** or **WAV**. The explanation below the options describes the selected format. To change the M4A or MP3 bitrate, open the quality settings. MP3 also offers mono and stereo.
+4. To trim or change volume, expand **Edit range & volume**. Leave **Full track** selected to use all the audio, or choose **Select range** to mark a clip on the waveform. For volume, choose a dB adjustment or **Normalize peak to -1 dBFS**. Starting an edit from **Original** selects WAV. You can also choose MP3 or M4A.
+5. Edit the suggested output filename if needed, then extract the selected format. For example, **Extract MP3** changes to progress and **Cancel** during processing, then to **Save MP3** when the file is ready. On a phone, the action bar stays near the bottom as you scroll.
+6. Check the completed file’s name, source range and duration. Preview it if your browser supports the format. To make another version, change the settings on this screen. **Save previous result** still downloads the completed file under its original name while you set up the next extraction.
 
-The filename field applies to the next extraction. Internal dots are preserved (`lecture.part1.mov` → `lecture.part1-audio.m4a`), and the output format adds the extension automatically. A completed result keeps its captured filename when you edit this field. Track, format, encoding settings and output filename cannot be edited during extraction; the settings and filename are captured when extraction starts. Changing language or saving does not restart audio preview. The result uses the selected track's duration when available, and updates to the output's actual duration when browser playback metadata is available.
+The filename field applies to the next extraction. For example, `lecture.part1.mov` becomes `lecture.part1-audio.m4a` when saved as M4A. The completed file keeps its name and source range when you change the settings for another extraction. A volume-only edit covers the full track. For a clip, the result shows its source start and end times and preserves fractional seconds in its duration.
 
 If you open a new video while a completed result has not been saved, the app asks before replacing it.
 
 ## Advanced time and volume editing
 
-Time-range and volume editing first decode the selected audio stream into temporary PCM16 WAV using the embedded FFmpeg WASM core. Selecting a time range automatically prepares the waveform using this decoded audio for local playback and seeking; exporting the edited selection reuses the data without a second decode. If waveform loading is unavailable, the time fields remain usable. The browser then cuts the requested PCM samples and applies a fixed gain or peak normalization; only the modified WAV is saved. The source video is still read with WORKERFS, but **the complete decoded audio is temporarily held in memory**. This is why editing is limited to input audio with one or two channels, a known duration and a predicted temporary WAV size up to **128 MiB on smartphones** or **256 MiB on desktops**. Longer recordings may exceed these limits even when only a short segment is requested. Without edits, normal stream-copy and M4A/MP3/WAV conversion do not have this extra PCM-memory limit.
+Drag the start and end handles along the waveform’s time ruler. The shaded portions fall outside the clip, and **Selection length** shows how much audio you have selected. To mark a boundary by ear, move the playhead to that point and choose **Use playhead** beside **Start** or **End**. To set it precisely, enter seconds, `m:ss` or `h:mm:ss`, with up to three decimal places in the seconds field. A blank End includes the rest of the track. The fields also work if the waveform cannot load.
 
-Start/end accept seconds, `m:ss`, or `h:mm:ss` (optional milliseconds). End is prefilled from the selected track's duration and updated with the decoded WAV length if unchanged. Users may change the time; leaving End empty also includes the remainder of the track. The requested range must be within the detected track duration. Fixed gains can clip loud peaks. Peak normalization scales the highest absolute sample toward -1 dBFS, but does not balance perceived loudness or eliminate background noise. The editing path always produces **WAV**; M4A/MP3 are unavailable while edits are selected. The temporary PCM data is not stored on a server or uploaded.
+Choose **Play selected range** to listen from Start to End. Enable **Repeat selection** to hear the same passage several times. **Reset range** restores the full track length and keeps the editor open.
+
+The app decodes the entire selected track to temporary PCM16 audio, even for a short clip. Time and volume edits require a supported mono or stereo track with a known duration and sample rate. The temporary audio must fit **128 MiB at screen widths up to 560 px** or **256 MiB at wider widths**. If the track exceeds the limit, you can see the reason even with the settings closed. You can still extract or convert the full track.
+
+Positive gain can clip loud peaks. Peak normalization scales all samples by the same factor and can also raise background noise. WAV saves the edited PCM samples directly. For MP3 or M4A, the app encodes those samples locally at the bitrate you choose. The size estimate uses the selected range and output format.
 
 ## Supported outputs
 
@@ -107,22 +103,15 @@ MPEG-TS AAC → M4A is covered by the Builder browser smoke test, including the 
 
 For MP3, sources with more than two channels are converted to the selected mono/stereo layout.
 
-## Publish with GitHub Pages
+## Publishing
 
-The repository includes a workflow that rebuilds the standalone HTML, runs repository checks, and deploys `dist/` when GitHub Pages is enabled.
+The Pages workflow validates and builds the app on pushes to `main` and on manual runs, then deploys `dist/` to GitHub Pages. [Pages workflow](.github/workflows/deploy-pages.yml)
 
-1. Publish the repository as `ttomohisa/htmlapps-video-audio-extractor`.
-2. Open **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
-3. Push to `main`, or manually run **Deploy standalone app to GitHub Pages** from the Actions tab.
-4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-video-audio-extractor/`.
-
-The workflow still validates and uploads the standalone build artifact when Pages has not been enabled yet.
-
-When a pull request is merged into `main`, the `release-on-merge.yml` workflow verifies and rebuilds the standalone files and publishes a `v<version>` GitHub tag and Release, attaching the readable `video-audio-extractor.html` and smaller `video-audio-extractor.self-extract.html` variants. The version is read from `app.config.json`; merges that reuse an existing tag do not create another release.
+Merging a pull request into `main` starts the release workflow. It automatically creates the `v<version>` tag from `app.config.json` and checks both HTML assets before publishing the release. A rerun can finish an incomplete draft for the same commit. Published releases and tags belonging to another commit are preserved. [Release workflow](.github/workflows/release-on-merge.yml)
 
 ## Development and build layout
 
-The repository check requires Node.js 20 or newer for the dependency-free synthetic filename regression suite.
+The repository check runs the application and release tests with Node.js. CI uses Node.js 24.
 
 
 ```text
@@ -169,7 +158,7 @@ Do not edit generated HTML directly. Edit `src/index.template.html` and rebuild.
 
 ### Refresh the pinned FFmpeg Release core
 
-The v1.0.0 production build is pinned to:
+The production build uses the following pinned FFmpeg core.
 
 ```text
 Builder tag: v1.10.0
@@ -206,6 +195,7 @@ The GitHub Pages version needs the initial HTML request to load the app. After t
 - The normal file picker is intended for video input. Selecting an audio-only file is rejected because this tool is specifically for extracting audio from video.
 - AC-3 / E-AC-3 are not exposed as unchanged outputs because dedicated compatibility cases are not part of the verified profile matrix.
 - Very large or long videos can still be limited by browser/WASM memory, output size, device performance, and available storage even though WORKERFS avoids an initial full-file JavaScript copy.
+- Comparing tracks prepares the chosen track locally on demand. Long tracks can take time, and a large or unsupported track may be unavailable for listening. You can still select it for extraction.
 - Preview availability depends on whether the browser can play the generated audio format. Saving can still work when inline preview is unavailable.
 - Processing is single-threaded and does not require `SharedArrayBuffer` or cross-origin isolation.
 
@@ -226,7 +216,7 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license and source-avai
 
 ## Contributing
 
-Bug reports and feature proposals are welcome through GitHub Issues after the repository is published. See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidance.
+Report bugs and propose features in [GitHub Issues](https://github.com/ttomohisa/htmlapps-video-audio-extractor/issues). Build and contribution instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

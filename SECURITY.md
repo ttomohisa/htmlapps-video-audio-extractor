@@ -18,29 +18,11 @@ Include:
 
 ## Trust model
 
-The default template is a static browser application with no backend. Its primary protections are:
-
-- No ordinary runtime CDN/API connection (`connect-src 'none'`). Optional peer-to-peer WebRTC must be explicit in the product specification and must not introduce hidden signaling/STUN/TURN services.
-- Explicitly pinned and embedded third-party files.
-- Committed `dependencies.lock.json` tarball SHA-256 values verified before embedding.
-- SHA-256 records in the generated dependency manifest.
-- No analytics, telemetry, remote fonts, or silent update checks.
-- User-initiated downloads rather than automatic uploads.
-
-A generated HTML file is executable code. Distribute it through a trusted channel and verify hashes for high-trust workflows.
-
-If an app uses `components/webrtc-qr-pairing.html`, treat the paired browser as an explicit data recipient. “No server upload” does not mean “data never leaves this device.” Keep the manual signaling and `iceServers: []` boundary visible in the UI/help text, and do not silently add STUN/TURN later.
+Video Audio Extractor processes media locally. The standalone HTML embeds the FFmpeg runtime and its WebAssembly core. Its Content Security Policy blocks runtime connections with `connect-src 'none'`. The app loads videos selected by the user and saves output through a user-initiated browser download.
 
 ## Input files
 
-Applications created from this template may parse untrusted local files. Implementations should:
-
-- Validate type, size, and structure before expensive processing.
-- Avoid unbounded allocation or recursion.
-- Handle malformed data without exposing stack traces to users.
-- Release Blob URLs, workers, canvas resources, and large buffers.
-- Make destructive transformations reversible where practical.
-- Never upload a selected file unless the product explicitly requires it and the user is clearly informed.
+The app inspects the selected video in a worker and reads it through WORKERFS. Track previews, waveform data and generated audio are temporary. Replacing a source invalidates pending work and releases obsolete Blob URLs. LocalStorage holds only the preferences listed below.
 
 ## Dependency review
 
@@ -55,6 +37,6 @@ Before adding or upgrading a package:
 - Rebuild with a clean cache.
 - Test with the network disabled.
 
-## v0.8.0 local data boundary
+## Local data boundary
 
 The application runtime blocks external connections with `connect-src 'none'`. Media bytes and generated output are not persisted. Browser storage is limited to UI language, last output format, AAC bitrate, MP3 bitrate, and MP3 mono/stereo preference. No filename history or media metadata is stored.

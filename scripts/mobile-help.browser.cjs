@@ -6,47 +6,213 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 const buildSelector = "#helpDialog .build-details";
-const disclosureSelector = "#helpDialog .build-details details";
+const disclosureSelector = buildSelector;
 
 
 async function prepareApp(page,width,label){
- assert.equal(await page.locator('.mobile-tabs').isVisible(),width<=560,label+': functional page tabs');
+ assert.equal(await page.locator('.mobile-tabs').count(),0,label+': the workflow is a single page');
+ assert.equal(await page.locator('#audioPanel').isVisible(),false,label+': no track picker before inspection');
+ assert.equal(await page.locator('#formatPanel').isVisible(),false,label+': no output controls before inspection');
  assert.equal(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches),width<=560,label+': simulate touch-pointer behavior on mobile widths');
- if(width<=560)assert.ok(await page.locator('.mobile-tabs').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}),label+': functional tabs fit');
 }
-async function smoke(page,results,file){
- const encoded=await page.evaluate(async()=>{
-   const canvas=document.createElement('canvas');canvas.width=160;canvas.height=120;const c=canvas.getContext('2d');c.fillStyle='#16624f';c.fillRect(0,0,160,120);
-   const audio=new AudioContext(),dest=audio.createMediaStreamDestination(),osc=audio.createOscillator();osc.frequency.value=440;osc.connect(dest);osc.start();await audio.resume();
-   const stream=canvas.captureStream(10);stream.addTrack(dest.stream.getAudioTracks()[0]);const recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8,opus'}),chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);const stopped=new Promise(resolve=>recorder.onstop=resolve);recorder.start();await new Promise(resolve=>setTimeout(resolve,1000));recorder.stop();await stopped;osc.stop();stream.getTracks().forEach(track=>track.stop());await audio.close();
-   return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(new Blob(chunks,{type:'video/webm'}));});
+async function openDetails(page,id){
+ const details=page.locator('#'+id);
+ if(!await details.evaluate(el=>el.open))await details.locator('summary').click();
+}
+
+async function loadSingleTrack(page){
+ await page.locator('#fileInput').setInputFiles(path.join(__dirname,'../tests/fixtures/tone.webm'));
+ await page.waitForFunction(()=>!document.querySelector('#extractButton').disabled,null,{timeout:60000});
+ assert.equal(await page.locator('#sourceCard #singleTrackNote').isVisible(),true,'one audio track is identified with the source');
+ assert.equal(await page.locator('#audioPanel').isVisible(),false,'one audio track needs no selection panel');
+ assert.equal(await page.locator('#formatPanel').isVisible(),true);
+ for(const id of ['editDetails','qualityDetails']){
+   assert.equal(await page.locator('#'+id).evaluate(el=>el.tagName==='DETAILS'&&!el.open),true,id+' starts collapsed');
+ }
+}
+
+async function checkTouchHandles(page,label){
+ const protocol=await page.context().newCDPSession(page);
+ try{
+   for(const [edge,direction,other] of [['Start',-1,'End'],['End',1,'Start']]){
+     await page.locator('#trimStart').fill('0.700');
+     await page.locator('#trimEnd').fill('0.710');
+     await page.locator('#wavePlot').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+     // Let the compositor apply the scroll and new handle positions before CDP hit-testing.
+     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+     const handle=page.locator('#wave'+edge+'Handle');
+     const hit=await handle.evaluate(el=>{
+       const rect=el.getBoundingClientRect();
+       const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+       return {id:document.elementFromPoint(x,y)?.closest('[role="slider"]')?.id,x,y,width:rect.width,height:rect.height,
+         plotWidth:document.querySelector('#wavePlot').getBoundingClientRect().width};
+     });
+     assert.equal(hit.id,'wave'+edge+'Handle',label+' '+edge+' has its own touch target for a 10 ms range');
+     assert.ok(hit.width>=44&&hit.height>=44,label+' '+edge+' touch target is at least 44px on both axes');
+     const value=()=>handle.getAttribute('aria-valuenow').then(Number);
+     const before=await value(),otherValue=await page.locator('#trim'+other).inputValue();
+     await protocol.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:hit.x,y:hit.y}]});
+     try {
+       for(const distance of [.04,.07,.10]){
+         await protocol.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:hit.x+direction*hit.plotWidth*distance,y:hit.y}]});
+       }
+       await page.waitForFunction(({id,before,direction})=>direction*(Number(document.getElementById(id).getAttribute('aria-valuenow'))-before)>.02,
+         {id:hit.id,before,direction},{timeout:3000});
+     } finally {
+       await protocol.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     }
+     assert.ok(direction*((await value())-before)>.02,label+' touch drag kept the new '+edge+' boundary');
+     assert.equal(await page.locator('#trim'+other).inputValue(),otherValue,label+' the opposite boundary stayed fixed');
+   }
+ }finally{await protocol.detach();}
+}
+
+async function verifyWorkspace(page,label){
+ await loadSingleTrack(page);
+ const extract=page.locator('#actionDock #extractButton');
+ const buttons=page.locator('.format-choice');
+ assert.deepEqual((await buttons.evaluateAll(els=>els.map(el=>el.dataset.mode))).sort(),['copy','m4a','mp3','wav']);
+ for(const mode of ['wav','m4a','copy','mp3']){
+   const choice=page.locator('.format-choice[data-mode="'+mode+'"]');
+   // Playwright may scroll the target into view. Measure from pointerdown so
+   // the comparison includes only the app's response to choosing the format.
+   await choice.evaluate(el=>el.addEventListener('pointerdown',()=>{
+     const rect=document.querySelector('#extractButton').getBoundingClientRect();
+     window.formatBefore={x:rect.x,y:rect.y,width:rect.width,height:rect.height,scrollY};
+   },{once:true}));
+   await choice.click();
+   assert.equal(await choice.locator('input').isChecked(),true,label+' selected '+mode);
+   const place=await extract.evaluate(el=>{
+     const rect=el.getBoundingClientRect();
+     return {before:window.formatBefore,after:{x:rect.x,y:rect.y,width:rect.width,height:rect.height,scrollY}};
+   });
+   for(const key of ['x','y','width','height','scrollY']){
+     assert.ok(Math.abs(place.after[key]-place.before[key])<=2,label+' stable '+key+' after choosing '+mode+': '+JSON.stringify(place));
+   }
+ }
+ const slotBeforeRange=await extract.boundingBox();
+ await openDetails(page,'editDetails');
+ assert.equal(await page.locator('#trimFull').isChecked(),true,label+' whole track is initially selected');
+ await page.locator('#trimRange').check();
+ await page.locator('#waveReady').waitFor({state:'visible'});
+ const viewport=page.viewportSize();
+ if(viewport.width<=560&&viewport.height>=500)await checkTouchHandles(page,label);
+ await page.locator('#trimStart').fill('0:00.25');
+ await page.locator('#trimEnd').fill('0:00.75');
+ assert.equal(await page.locator('#rangeLength').textContent(),'0:00.50',label+' half-second selection');
+ const slotInRange=await extract.boundingBox();
+ for(const key of ['x','y','width','height']){
+   assert.ok(Math.abs(slotInRange[key]-slotBeforeRange[key])<=2,label+' stable '+key+' with the wave editor open');
+ }
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),label+' no horizontal overflow');
+ const facts=await page.locator('.output-facts').evaluate(group=>{
+   const method=group.querySelector('#methodSummary'),size=group.querySelector('#outputEstimate');
+   return !!(group.getAttribute('aria-label')&&method?.textContent.trim()&&size?.textContent.trim());
  });
- await page.locator('#fileInput').setInputFiles({name:'synthetic-video.webm',mimeType:'video/webm',buffer:Buffer.from(encoded.split(',')[1],'base64')});await page.waitForFunction(()=>!document.querySelector('#extractButton').disabled,null,{timeout:60000});
- assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('has-source')),true,'selected video activates compact intro');
- assert.equal(await page.locator('#audioSummary .summary-item').count(),4,'audio metadata has all four values');
- await page.locator('.mobile-tab[data-page="audio"]').click();
- assert.equal(await page.locator('#audioPanel').isVisible(),true,'audio summary is visible before measuring text');
- assert.ok(await page.locator('#audioSummary .summary-item').first().evaluate(el=>{const s=getComputedStyle(el),item=el.getBoundingClientRect(),label=el.querySelector('.summary-label')?.getBoundingClientRect();return s.paddingLeft==='16px'&&s.paddingRight==='16px'&&label?.left-item.left>=15;}),'audio summary labels are inset on the smartphone');
- await page.locator('.mobile-tab[data-page="format"]').click();
+ assert.equal(facts,true,label+' shows the method and estimated size together');
+ await extract.evaluate(el=>el.addEventListener('click',()=>{
+   const start=el.getBoundingClientRect();
+   window.extractionBefore={scrollY,x:start.x,y:start.y};
+   const box=document.querySelector('#processingBox');
+   const observer=new MutationObserver(()=>{
+     if(!box.getClientRects().length)return;
+     window.progressDuring={scrollY,inDock:!!box.closest('#actionDock')};
+     observer.disconnect();
+   });
+   observer.observe(document.querySelector('#actionDock'),{attributes:true,subtree:true});
+ },{once:true,capture:true}));
+ await extract.click();
+ const save=page.locator('#actionDock #saveButton');
+ await save.waitFor({state:'visible'});
+ assert.equal(await page.locator('#resultDuration').textContent(),'0:00.50',label+' saved duration matches the selection');
+ const result=await save.evaluate(el=>{
+   const rect=el.getBoundingClientRect(),panel=document.querySelector('#resultPanel').getBoundingClientRect();
+   const name=document.querySelector('#resultFilename').getBoundingClientRect();
+   return {before:window.extractionBefore,during:window.progressDuring,after:{x:rect.x,y:rect.y,scrollY},
+     fits:rect.left>=0&&rect.right<=innerWidth+1&&rect.top>=0&&rect.bottom<=innerHeight+1,
+     inline:panel.top>=0&&panel.bottom<=rect.top+2&&name.top>=panel.top-1&&name.bottom<=panel.bottom+1};
+ });
+ assert.ok(result.during?.inDock,label+' progress is visible in the same dock');
+ assert.ok(result.fits&&result.inline,label+' result and Save fit together: '+JSON.stringify(result));
+ assert.ok(Math.abs(result.before.scrollY-result.during.scrollY)<=2&&Math.abs(result.before.scrollY-result.after.scrollY)<=2,label+' extraction keeps scroll position: '+JSON.stringify(result));
+ assert.ok(Math.abs(result.before.x-result.after.x)<=2&&Math.abs(result.before.y-result.after.y)<=2,label+' Save takes the Extract position: '+JSON.stringify(result));
+ const previewReachable=await page.locator('#resultPanel').evaluate(panel=>{
+   const original=panel.scrollTop;
+   panel.scrollTop=panel.scrollHeight;
+   const preview=panel.querySelector('#audioPreview').getBoundingClientRect(),clip=panel.getBoundingClientRect();
+   panel.scrollTop=original;
+   return preview.height>0&&preview.top>=clip.top-1&&preview.bottom<=clip.bottom+1;
+ });
+ assert.ok(previewReachable,label+' inline result audio is reachable above Save');
+ await page.locator('#extractAgainButton').click();
+ assert.equal(await extract.isVisible(),true,label+' change settings restores Extract');
+ assert.equal(await page.locator('#previousSaveButton').isVisible(),true,label+' completed output can still be saved');
+ console.log('PASS single workspace geometry and result '+label);
+}
+
+async function verifyLargeTrackNotice(page) {
+ // The WebM Info Duration is a float64 measured in milliseconds. Make the
+ // short fixture advertise a long track without checking in gigabytes of PCM.
+ const bytes=fs.readFileSync(path.join(__dirname,'../tests/fixtures/tone.webm'));
+ const offset=bytes.indexOf(Buffer.from([0x44,0x89,0x88]));
+ assert.ok(offset>=0 && bytes.readDoubleBE(offset+3)===2008,'fixture has a 2.008 second WebM duration');
+ bytes.writeDoubleBE(4*3600*1000,offset+3);
+ for(const timestamp of ['00:00:02.000000000','00:00:02.008000000']){
+   const tag=bytes.indexOf(timestamp);
+   if(tag>=0)bytes.write('04:00:00.000000000',tag,'ascii');
+ }
+ await page.locator('#fileInput').setInputFiles({name:'four-hours.webm',mimeType:'video/webm',buffer:bytes});
+ await page.locator('#confirmOk').click();
+ await page.locator('#editAvailability').waitFor({state:'visible'});
+ assert.equal(await page.locator('#editDetails').evaluate(el=>el.open),false,'capacity information is visible before opening edits');
+ assert.ok((await page.locator('#editAvailability').innerText()).includes('128'),'shows the mobile PCM memory limit');
+ assert.equal(await page.locator('#extractButton').isEnabled(),true,'ordinary extraction remains available');
+}
+
+async function smoke(page,results,file){
+ await loadSingleTrack(page);
  assert.equal(await page.locator('.page-intro').isVisible(),false,'mobile intro disappears entirely after choosing video');
- await page.locator('#outputFilename').fill('mobile-help-audio');await page.locator('#extractButton').click();await page.waitForFunction(()=>!document.querySelector('#saveButton').disabled,null,{timeout:60000});
+ await page.locator('#outputFilename').fill('mobile-help-audio');await page.locator('#extractButton').click();await page.locator('#saveButton').waitFor({state:'visible'});
  const pending=page.waitForEvent('download');await page.locator('#saveButton').click();const download=await pending;assert.equal(download.suggestedFilename(),'mobile-help-audio.opus');const target=path.join(results,file.includes('self-extract')?'synthetic-loader.opus':'synthetic-readable.opus');await download.saveAs(target);const bytes=fs.readFileSync(target);assert.ok(bytes.length>100);assert.equal(bytes.subarray(0,4).toString(),'OggS');
  const duration=await page.evaluate(async encoded=>{const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const context=new AudioContext();try{return(await context.decodeAudioData(bytes.buffer)).duration;}finally{await context.close();}},bytes.toString('base64'));assert.ok(duration>0&&duration<5);
  // The existing embedded core decodes the audio to PCM WAV. Browser-local
  // trimming and peak normalization then operate without any external requests.
- await page.locator('.mobile-tab[data-page="format"]').click();
+ await page.locator('#outputFilename').fill('next-version');
+ assert.equal(await page.locator('#extractButton').isVisible(),true,'changing next output filename restores Extract');
+ const previousPending=page.waitForEvent('download');
+ await page.locator('#previousSaveButton').click();
+ const previous=await previousPending;
+ assert.equal(previous.suggestedFilename(),'mobile-help-audio.opus','previous output retains its captured filename');
+ const previousPath=path.join(results,'previous-'+path.basename(target));
+ await previous.saveAs(previousPath);
+ assert.ok(fs.readFileSync(previousPath).equals(bytes),'previous output still contains the same completed audio');
+ await openDetails(page,'editDetails');
  const initialEnd=await page.locator('#trimEnd').inputValue();
  assert.match(initialEnd,/^\d+:\d\d(?:\.\d+)?$/,'end time is pre-filled from the selected audio duration');
  assert.equal(await page.locator('#trimHint').count(),0,'redundant time format note removed');
  assert.equal(await page.locator('[data-i18n="waveHint"]').count(),0,'redundant waveform gesture note removed');
- await page.locator('#trimMode').selectOption('range');
+ await page.locator('#trimRange').check();
  assert.equal(await page.locator('#waveLoadButton').isVisible(),false,'waveform starts automatically without a Show waveform button');
  await page.waitForFunction(()=>{const ready=document.querySelector('#waveReady');const canvas=document.querySelector('#waveCanvas');return ready&&!ready.hidden&&canvas.width>0;},null,{timeout:60000});
  assert.equal(await page.locator('#waveLoadButton').isVisible(),false,'retry button hidden when waveform is ready');
- const decodedEnd=await page.evaluate(()=>({end:document.querySelector('#trimEnd').value.split(':').map(Number).reduce((total,n)=>total*60+n,0),actual:Number(document.querySelector('#waveEndHandle').getAttribute('aria-valuemax'))}));
+ await page.waitForFunction(()=>Number.isFinite(document.querySelector('#waveAudio').duration));
+ const decodedEnd=await page.evaluate(()=>({end:document.querySelector('#trimEnd').value.split(':').map(Number).reduce((total,n)=>total*60+n,0),actual:document.querySelector('#waveAudio').duration}));
  assert.ok(Math.abs(decodedEnd.end-decodedEnd.actual)<.03,'default end matches decoded audio duration: '+JSON.stringify(decodedEnd));
  const wavCanvas=await page.locator('#waveCanvas').evaluate(el=>{const pixels=el.getContext('2d').getImageData(0,0,el.width,el.height).data;return{width:el.width,hasBars:pixels.some((v,i)=>i%4===3&&v>0)};});
  assert.ok(wavCanvas.width>=200&&wavCanvas.hasBars,'actual waveform contains sampled PCM peaks');
+ await page.locator('#trimStart').fill('0:00.75');
+ await page.locator('#trimEnd').fill('0:00.25');
+ assert.equal(await page.locator('#rangeLength').textContent(),'—');
+ assert.ok(await page.locator('#editError').isVisible(),'reversed end shows its field error');
+ assert.ok(await page.locator('#extractButton').isDisabled(),'invalid range cannot be extracted');
+ await page.locator('#rangeReset').click();
+ assert.ok(await page.locator('#trimRange').isChecked(),'reset keeps the waveform and range editor open');
+ assert.ok(await page.locator('#waveReady').isVisible(),'reset reuses the decoded waveform');
+ const readTime=value=>value.split(':').map(Number).reduce((total,n)=>total*60+n,0);
+ assert.equal(readTime(await page.locator('#trimStart').inputValue()),0);
+ assert.ok(Math.abs(readTime(await page.locator('#trimEnd').inputValue())-decodedEnd.actual)<.011,'reset end matches the decoded track');
+ assert.ok(Math.abs(readTime(await page.locator('#rangeLength').textContent())-decodedEnd.actual)<.001,'reset length covers the decoded track');
+ assert.ok(await page.locator('#extractButton').isEnabled(),'reset restores a valid full-length selection');
  await page.locator('#wavePlayButton').click();
  await page.waitForFunction(()=>{const a=document.querySelector('#waveAudio');return a&&!a.paused&&a.currentTime>.04;},null,{timeout:12000});
  await page.locator('#waveMarkStart').click();
@@ -72,9 +238,9 @@ async function smoke(page,results,file){
  await page.locator('#trimEnd').fill('0:00.7');
  await page.locator('#gainMode').selectOption('normalize');
  assert.equal(await page.locator('.format-choice[data-mode="copy"] input').isDisabled(),true,'copy is unavailable for edited audio');
- assert.equal(await page.locator('.format-choice[data-mode="mp3"] input').isDisabled(),true,'editing is WAV-only');
+ assert.equal(await page.locator('.format-choice[data-mode="mp3"] input').isEnabled(),true,'MP3 is available with edits');
  assert.equal(await page.locator('.format-choice[data-mode="wav"] input').isChecked(),true,'edit visibly chooses WAV');
- assert.equal(await page.locator('#editNote').isVisible(),true,'WAV limitation is explained');
+ assert.equal(await page.locator('#editNote').isVisible(),true,'edited output formats are explained');
  assert.equal(await page.locator('#editError').isVisible(),false,'valid time range');
  await page.locator('#outputFilename').fill('time-and-volume');
  await page.locator('#extractButton').click();
@@ -97,51 +263,68 @@ async function smoke(page,results,file){
  },editedBytes.toString('base64'));
  assert.ok(editedSeconds>=.4&&editedSeconds<=.6,'range length near 0.5 sec');
  assert.equal(await page.locator('#progressTrack').evaluate(el=>el.classList.contains('indeterminate')),false,'cached WAV editing uses determinate progress');
- // Real transcoding checks: unedited MP3 and M4A are still functional after
- // selecting and exporting the new time/volume edit features.
- await page.locator('.mobile-tab[data-page="format"]').click();
- await page.locator('#trimMode').selectOption('full');
- await page.locator('#gainMode').selectOption('none');
- for (const format of ['mp3','m4a']) {
-   const choice=page.locator('.format-choice[data-mode="'+format+'"]');
-   assert.equal(await choice.locator('input').isDisabled(),false,format+': available after clearing edits');
-   await choice.click();
-   assert.equal(await choice.locator('input').isChecked(),true,format+': selected');
-   await page.locator('#outputFilename').fill('convert-'+format);
-   await page.locator('#extractButton').click();
-   await page.waitForFunction(mode=>document.querySelector('#resultFormat')?.textContent===mode.toUpperCase()&&!document.querySelector('#saveButton').disabled,format,{timeout:60000});
-   const pendingConversion=page.waitForEvent('download');
-   await page.locator('#saveButton').click();
-   const converted=await pendingConversion;
-   assert.equal(converted.suggestedFilename(),'convert-'+format+'.'+format);
-   const destination=path.join(results,format+(file.includes('self-extract')?'-self':'-readable')+'.'+format);
-   await converted.saveAs(destination);
-   const content=fs.readFileSync(destination);
-   assert.ok(content.length>200,format+': actual encoded output');
-   if(format==='m4a')assert.equal(content.toString('ascii',4,8),'ftyp','M4A is ISO BMFF');
-   const seconds=await page.evaluate(async encoded=>{
-     const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-     const ctx=new AudioContext();
-     try{return(await ctx.decodeAudioData(bytes.buffer)).duration;}finally{await ctx.close()}
-   },content.toString('base64'));
-   assert.ok(seconds>.3&&seconds<5,format+': browser decodes actual output');
-   await page.locator('.mobile-tab[data-page="format"]').click();
-   console.log('PASS real '+format+' transcode after waveform editing '+file);
+ for (const edited of [true,false]) {
+   if (!edited) {
+     await page.locator('#trimFull').check();
+     await page.locator('#gainMode').selectOption('none');
+   }
+   for (const format of ['mp3','m4a']) {
+     const basename=(edited?'clip.1-':'convert-')+format;
+     const choice=page.locator('.format-choice[data-mode="'+format+'"]');
+     assert.equal(await choice.locator('input').isEnabled(),true,basename+': format available');
+     await choice.click();
+     assert.equal(await choice.locator('input').isChecked(),true,format+': selected');
+     if (edited && format==='mp3') {
+       await openDetails(page,'qualityDetails');
+       await page.locator('#mp3Channels').selectOption('1');
+       await page.locator('#mp3Bitrate').selectOption('128');
+       const smaller=await page.locator('#outputEstimate').textContent();
+       await page.locator('#mp3Bitrate').selectOption('256');
+       assert.notEqual(await page.locator('#outputEstimate').textContent(),smaller,'edited bitrate updates size estimate');
+     }
+     await page.locator('#outputFilename').fill(basename);
+     await page.locator('#extractButton').click();
+     await page.waitForFunction(mode=>document.querySelector('#resultFormat')?.textContent===mode.toUpperCase()&&!document.querySelector('#saveButton').disabled,format,{timeout:60000});
+     const pendingConversion=page.waitForEvent('download');
+     await page.locator('#saveButton').click();
+     const converted=await pendingConversion;
+     assert.equal(converted.suggestedFilename(),basename+'.'+format);
+     const destination=path.join(results,basename+(file.includes('self-extract')?'-self':'-readable')+'.'+format);
+     await converted.saveAs(destination);
+     const content=fs.readFileSync(destination);
+     assert.ok(content.length>200,format+': actual encoded output');
+     if(format==='m4a')assert.equal(content.toString('ascii',4,8),'ftyp','M4A is ISO BMFF');
+     const decoded=await page.evaluate(async encoded=>{
+       const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+       const ctx=new AudioContext();
+       try {
+         const audio=await ctx.decodeAudioData(bytes.buffer);
+         return {seconds:audio.duration,channels:audio.numberOfChannels};
+       } finally {await ctx.close();}
+     },content.toString('base64'));
+     const {seconds}=decoded;
+     assert.equal(await page.locator('#resultFilename').textContent(),basename+'.'+format);
+     if (edited) assert.match(await page.locator('#resultRange').textContent(),/0:00\.20.*0:00\.70/);
+     if (edited && format==='mp3') assert.equal(decoded.channels,1,'edited MP3 channel selection');
+     if (edited) assert.ok(Math.abs(seconds-.5)<.002,basename+': decoded clip duration '+seconds);
+     else assert.ok(Math.abs(seconds-duration)<.1,basename+': full track duration '+seconds);
+     console.log('PASS '+basename+' '+seconds.toFixed(3)+' seconds '+file);
+   }
  }
 
  console.log('PASS generated Opus + WAV time trim and peak normalize '+file);
- console.log('PASS synthetic canvas/oscillator video to edited-name Opus and native audio decode '+file);
+ console.log('PASS local VP8/Opus fixture to named downloads and browser audio decode '+file);
 }
 
 // Check rendered geometry, including clipping by an ancestor (isVisible alone misses it).
 async function auditHeader(page, label) {
-  const badge = page.locator('header #versionBadge');
-  assert.equal(await badge.textContent(), 'v' + require('../app.config.json').version, label + ': current header version');
-  assert.equal(await badge.isVisible(), true, label + ': version visible');
-  const clipped = await badge.evaluate(el => {
+  assert.equal(await page.locator('header #versionBadge').count(), 0, label);
+  const brand = page.locator('header #brandName');
+  assert.equal(await brand.isVisible(), true, label);
+  const clipped = await brand.evaluate(el => {
     const r = el.getBoundingClientRect(), problems = [];
     if (r.width <= 0 || r.height <= 0 || r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1) problems.push('outside viewport');
-    if (el.scrollWidth > el.clientWidth + 1) problems.push('version text clipped');
+    if (el.scrollWidth > el.clientWidth + 1) problems.push('app name clipped');
     for (let p = el.parentElement; p; p = p.parentElement) {
       const s = getComputedStyle(p), b = p.getBoundingClientRect();
       if (/hidden|clip|auto|scroll/.test(s.overflowX) && (r.left < b.left - 1 || r.right > b.right + 1)) problems.push('ancestor clips x: ' + p.className);
@@ -149,7 +332,7 @@ async function auditHeader(page, label) {
     }
     return problems;
   });
-  assert.deepEqual(clipped, [], label + ': complete header version remains readable');
+  assert.deepEqual(clipped, [], label + ': complete app name remains readable');
   const help = page.locator('#helpButton svg');
   assert.equal(await help.isVisible(), true, label + ': Help icon visible');
   assert.ok(await help.evaluate(svg => {
@@ -165,7 +348,7 @@ async function auditHeader(page, label) {
 async function main() {
   const results = path.resolve(__dirname, '..', 'test-results', 'mobile-help');
   fs.mkdirSync(results, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'video-audio-extractor.html']) {
       for (const language of ['ja', 'en']) {
@@ -183,7 +366,7 @@ async function main() {
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#languageButton').click();
             await page.locator('#languageButton').click();await page.locator('#languageButton').click();
             assert.equal(await page.locator('html').getAttribute('lang'),language,label+': repeated language toggles');
-            for(const id of ["buildVersion", "coreVersion"]){assert.equal(await page.locator('#'+id).count(),1,label+': unique metadata after toggles');assert.ok(!['','—','-'].includes((await page.locator('#'+id).textContent()).trim()),label+': populated metadata after toggles');}
+            for(const id of ["buildVersion", "builtAt", "coreVersion", "lameVersion", "appLicenseText"]){assert.equal(await page.locator('#'+id).count(),1,label+': unique metadata after toggles');assert.ok(!['','—','-'].includes((await page.locator('#'+id).textContent()).trim()),label+': populated metadata after toggles');}
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
             assert.equal(await page.locator('.local-badge').isVisible(),width>560,label+': fully local label only shown on desktop');
             assert.equal(await page.locator('.page-intro p').isVisible(),true,label+': initial description visible before choosing a video');
@@ -204,35 +387,6 @@ async function main() {
             assert.equal(await page.locator('.page-intro h1').count(),0,label+': no visible hero title element');
             assert.equal(await page.locator('#useVideoNameButton').count(),0,label+': no unnecessary source-name reset button');
             assert.equal(await page.locator('#filenameHelp').count(),0,label+': no redundant filename helper text');
-            const outputFactLayout = await page.evaluate(language => {
-              const panel=document.querySelector('#formatPanel'), group=document.querySelector('.output-facts');
-              const method=document.querySelector('#methodSummary'), size=document.querySelector('#outputEstimate');
-              const hidden=getComputedStyle(panel).display==='none';
-              if(hidden) panel.classList.add('mobile-active');
-              const oldMethod=method.textContent, oldSize=size.textContent;
-              method.textContent=language==='ja'?'MP3 320 kbps · ステレオ':'MP3 320 kbps · Stereo';
-              size.textContent=language==='ja'?'目安 1.3 MB':'Approx. 1.3 MB';
-              const a=method.getBoundingClientRect(),b=size.getBoundingClientRect(),g=group.getBoundingClientRect();
-              const result={
-                isGrouped:method.parentElement===group&&size.parentElement===group&&group.parentElement.classList.contains('action-row'),
-                flex:getComputedStyle(group).display, direction:getComputedStyle(group).flexDirection,
-                aligned:Math.abs(a.top-b.top)<2&&b.left>a.right&&b.right<=g.right+1,
-                noOverflow:document.documentElement.scrollWidth<=innerWidth,
-                filenameAreaHasEstimate:document.querySelector('.filename-row').contains(size),
-                accessibleLabel:group.getAttribute('aria-label')
-              };
-              method.textContent=oldMethod;size.textContent=oldSize;
-              if(hidden) panel.classList.remove('mobile-active');
-              return result;
-            },language);
-            assert.equal(outputFactLayout.isGrouped,true,label+': estimated size and method share the action row');
-            assert.equal(outputFactLayout.flex,'flex',label+': output facts use flex');
-            assert.equal(outputFactLayout.direction,'row',label+': output facts flow horizontally');
-            assert.equal(outputFactLayout.aligned,true,label+': MP3 facts sit side by side without wrapping');
-            assert.equal(outputFactLayout.noOverflow,true,label+': output facts fit viewport');
-            assert.equal(outputFactLayout.filenameAreaHasEstimate,false,label+': estimate is not beside filename');
-            assert.equal(outputFactLayout.accessibleLabel,language==='ja'?'出力情報':'Output details',label+': group label is localized');
-            assert.ok(await page.evaluate(()=>{const host=document.querySelector('#audioSummary');const item=document.createElement('div');item.className='summary-item';item.innerHTML='<span class="summary-label">Codec</span>';host.append(item);const style=getComputedStyle(item);const rect=item.getBoundingClientRect(),label=item.querySelector('span').getBoundingClientRect();const okay=style.paddingLeft==='16px'&&style.paddingRight==='16px'&&(rect.width===0||label.left-rect.left>=15);item.remove();return okay;}),label+': audio metadata label inset on desktop and mobile');
             assert.equal(await page.locator('main > h1.sr-only').count(),1,label+': retained semantic page heading');
             assert.ok(await page.locator('#videoPanel').evaluate(el=>getComputedStyle(el).boxShadow==='none'&&getComputedStyle(el).borderRadius==='8px'),label+': quiet workflow panel styling');
             assert.equal(await page.locator('#dropZone .drop-icon svg').count(),1,label+': download tray icon');
@@ -247,6 +401,9 @@ async function main() {
             }), label + ': badge text fits');
             assert.equal(await page.locator('main #buildVersion').count(), 0, label);
             assert.equal(await page.locator('footer').isVisible(), width > 560, label);
+            const version = 'v' + require('../app.config.json').version;
+            assert.equal(await page.locator('#footerVersion').textContent(), version, label);
+            assert.equal(await page.locator('footer a').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-video-audio-extractor', label);
             await prepareApp(page, width, label);
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
@@ -262,23 +419,31 @@ async function main() {
         const basics=page.locator('#helpDialog .dialog-body > ul > li');
         assert.equal(await basics.count(),3,label+': three concise basic steps');
         for(const item of await basics.all()){assert.ok((await item.innerText()).length<=90,label+': short, readable basic step')}
-        assert.match(visibleHelpText, language==='ja'?/「音声を取り出す」を押し、完了したら保存します/:/Choose Extract audio, then save the finished file/,label+': finishing action is clear');
+        assert.match(visibleHelpText, language==='ja'?/ファイル名と区間を確認して[^。]*保存/:/check the filename and range[^.]*save/i,label+': finishing action is clear');
 
             const body = page.locator('#helpDialog > .dialog-body');
             assert.ok(await body.evaluate(el => el.lastElementChild.contains(document.querySelector('#buildVersion'))), label + ': build is final body child');
             assert.equal(await page.locator(buildSelector).count(), 1, label);
             assert.equal(await page.locator(buildSelector).isVisible(), true, label);
-            for (const id of ["buildVersion", "coreVersion"]) assert.equal(await page.locator('#' + id).count(), 1, label);
+            for (const id of ["buildVersion", "builtAt", "coreVersion", "lameVersion", "appLicenseText"]) assert.equal(await page.locator('#' + id).count(), 1, label);
 
-            if (await page.locator(disclosureSelector).getAttribute('open') === null) {
-              const summary = page.locator(disclosureSelector).locator('summary');
-              await summary.press('Enter');
-              assert.equal(await page.locator(disclosureSelector).getAttribute('open'), '', label);
-              assert.notEqual(await page.locator('#buildVersion').innerText(), '—', label);
-              assert.ok(!['','—','-'].includes((await page.locator('#coreVersion').innerText()).trim()),label+': populated metadata');
-            }
+            const disclosure = page.locator(disclosureSelector);
+            const summary = disclosure.locator(':scope > summary');
+            assert.match(await summary.innerText(), language === 'ja' ? /アプリ情報/ : /App information/, label);
+            await summary.press('Enter');
+            assert.equal(await disclosure.getAttribute('open'), '', label);
+            assert.equal(await page.locator('#buildVersion').innerText(), version, label);
+            assert.match(await page.locator('#builtAt').innerText(), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/, label);
+            const fullLicense = disclosure.locator('.license-details').first();
+            await fullLicense.locator('summary').press('Enter');
+            assert.match(await page.locator('#appLicenseText').innerText(), /MIT License[\s\S]*Copyright/, label);
+            await fullLicense.locator('summary').press('Enter');
+            const libraries = disclosure.locator('.license-details').last();
+            await libraries.locator('summary').press('Enter');
+            assert.match(await page.locator('#coreVersion').innerText(), /Builder v[\d.]+.*LGPL/, label);
+            assert.match(await page.locator('#lameVersion').innerText(), /[\d.]+.*LGPL/, label);
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
-            const finalItem = page.locator("#helpDialog .build-info [data-i18n=\"none\"]");
+            const finalItem = libraries.locator('a');
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
             console.log('GEOMETRY ' + label + ' ' + JSON.stringify({ finalBox, bodyBox, viewportHeight: height }));
             assert.ok(finalBox && bodyBox && finalBox.y >= 0 && finalBox.y + finalBox.height <= height && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');
@@ -306,6 +471,8 @@ async function main() {
             await page.locator('#helpButton').click();
             await page.mouse.click(2, 1);
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': backdrop');
+            if(file==='dist/index.html' && [320,390,393,1360].includes(width)) await verifyWorkspace(page,label);
+            if(file==='dist/index.html' && width===390 && language==='en') await verifyLargeTrackNotice(page);
             if(file!=='video-audio-extractor.html' && language==='ja' && width===360) await smoke(page,results,file);
             assert.deepEqual(errors, [], label + ': console errors');
             assert.deepEqual(requests, [], label + ': external runtime requests');
