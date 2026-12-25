@@ -10,7 +10,7 @@ The user-provided formal specification dated 2026-09-29 is authoritative. Browse
 - **Repository:** `ttomohisa/htmlapps-video-audio-extractor`
 - **Development version:** `0.1.0`
 - **First stable release:** `1.0.0`
-- **Current version:** `1.2.0`
+- **Current version:** `1.2.1`
 - **Base template:** htmlapps-template v1.3.0 or newer current template at development start
 - **FFmpeg base:** `ttomohisa/htmlapps-ffmpeg-wasm-builder`
 - **Builder profile:** `video-audio-extractor`
@@ -507,5 +507,13 @@ Prefer reliable completion of one task over adding features.
 
 ## Shared mobile footer and Help metadata
 
-- The page header shows the app name and actions. The footer shows the app version, MIT License and a GitHub repository link at widths above 560px. Keep the action area accessible at narrower widths.
-- Keep App information as the final Help disclosure on desktop and mobile. Show the app version, license and UTC build time. Include separate disclosures for the full app license and for the embedded libraries, with a link to their license and source notices.
+- The page header shows the app name and actions. The footer shows the app version, MIT License and a GitHub repository link at widths above 820px. Keep the action area accessible at narrower widths.
+- Keep About this app as the final Help disclosure on desktop and mobile. Show the app version, license and UTC build time. Include separate disclosures for the full app license and for the embedded libraries, with a link to their license and source notices.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

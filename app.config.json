@@ -3,7 +3,7 @@
   "name": "Video Audio Extractor",
   "nameJa": "動画から音声抽出",
   "slug": "video-audio-extractor",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Compare audio tracks in a video and extract one locally. Save the original audio or trim and adjust its volume for M4A, MP3 or WAV export.",
   "descriptionJa": "動画の音声トラックを聴き比べて、端末内で抽出できます。元の音質で保存するほか、範囲や音量を指定してM4A・MP3・WAVに書き出せます。",
   "defaultLanguage": "auto",

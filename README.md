@@ -9,7 +9,7 @@
 
 A privacy-focused, single-HTML Browser Kitty app for extracting one audio track from a video without uploading the selected media to a server. Supported audio can be saved unchanged, or converted locally to M4A, MP3, or WAV.
 
-This guide covers **v1.2.0**. For the current published version and its files, see [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest).
+This guide covers **v1.2.1**. For the current published version and its files, see [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest).
 
 ## 🚀 Live demo
 
@@ -223,3 +223,7 @@ Report bugs and propose features in [GitHub Issues](https://github.com/ttomohisa
 Copyright © 2026 ttomohisa
 
 Application source is licensed under the [MIT License](LICENSE). Embedded FFmpeg/LAME components remain subject to their own license terms; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

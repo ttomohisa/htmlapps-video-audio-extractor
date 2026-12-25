@@ -368,7 +368,7 @@ async function main() {
             assert.equal(await page.locator('html').getAttribute('lang'),language,label+': repeated language toggles');
             for(const id of ["buildVersion", "builtAt", "coreVersion", "lameVersion", "appLicenseText"]){assert.equal(await page.locator('#'+id).count(),1,label+': unique metadata after toggles');assert.ok(!['','—','-'].includes((await page.locator('#'+id).textContent()).trim()),label+': populated metadata after toggles');}
             assert.equal(await page.locator('[data-i18n="localBadge"]').textContent(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
-            assert.equal(await page.locator('.local-badge').isVisible(),width>560,label+': fully local label only shown on desktop');
+            assert.equal(await page.locator('.local-badge').isVisible(),width>820,label+': fully local label only shown on desktop');
             assert.equal(await page.locator('.page-intro p').isVisible(),true,label+': initial description visible before choosing a video');
             assert.equal(await page.locator('main').evaluate(el=>getComputedStyle(el).paddingTop),'8px',label+': balanced eight-pixel space above intro');
             assert.ok(await page.evaluate(()=>{const gap=document.querySelector('.page-intro p').getBoundingClientRect().top-document.querySelector('.app-header').getBoundingClientRect().bottom;return gap>=8&&gap<=16}),label+': balanced intro space below header');
@@ -400,7 +400,7 @@ async function main() {
                 && [...range.getClientRects()].every(rect => rect.left >= box.left - 1 && rect.right <= box.right + 1 && rect.top >= box.top - 1 && rect.bottom <= box.bottom + 1);
             }), label + ': badge text fits');
             assert.equal(await page.locator('main #buildVersion').count(), 0, label);
-            assert.equal(await page.locator('footer').isVisible(), width > 560, label);
+            assert.equal(await page.locator('footer').isVisible(), width > 820, label);
             const version = 'v' + require('../app.config.json').version;
             assert.equal(await page.locator('#footerVersion').textContent(), version, label);
             assert.equal(await page.locator('footer a').getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-video-audio-extractor', label);
@@ -429,7 +429,7 @@ async function main() {
 
             const disclosure = page.locator(disclosureSelector);
             const summary = disclosure.locator(':scope > summary');
-            assert.match(await summary.innerText(), language === 'ja' ? /アプリ情報/ : /App information/, label);
+            assert.match(await summary.innerText(), language === 'ja' ? /アプリ情報/ : /About this app/, label);
             await summary.press('Enter');
             assert.equal(await disclosure.getAttribute('open'), '', label);
             assert.equal(await page.locator('#buildVersion').innerText(), version, label);
@@ -444,6 +444,7 @@ async function main() {
             assert.match(await page.locator('#lameVersion').innerText(), /[\d.]+.*LGPL/, label);
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
             const finalItem = libraries.locator('a');
+            await finalItem.scrollIntoViewIfNeeded();
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
             console.log('GEOMETRY ' + label + ' ' + JSON.stringify({ finalBox, bodyBox, viewportHeight: height }));
             assert.ok(finalBox && bodyBox && finalBox.y >= 0 && finalBox.y + finalBox.height <= height && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');
