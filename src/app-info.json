@@ -1,0 +1,49 @@
+{
+  "license": "MIT License",
+  "licenseHeading": "MIT License",
+  "copyright": "Copyright (c) 2026 ttomohisa",
+  "repository": "",
+  "includeNotices": true,
+  "bundled": [
+    {
+      "name": "Builder-MIT.txt",
+      "file": "licenses/bundled/ffmpeg-Builder-MIT.txt",
+      "sha256": "6aae9298146211ae3215c6b240b1b07b093dd28e31b5f5e4a6cbb1ee81e60e68"
+    },
+    {
+      "name": "Emscripten-LICENSE",
+      "file": "licenses/bundled/ffmpeg-Emscripten-LICENSE",
+      "sha256": "ade0cde45d85897f0264b37e651256428b77b45ef0363d5b97be8fecb4b6805a"
+    },
+    {
+      "name": "Emscripten-compiler-rt-LICENSE.txt",
+      "file": "licenses/bundled/ffmpeg-Emscripten-compiler-rt-LICENSE.txt",
+      "sha256": "84da0b2632d45749f68ac28bdb29a1ee1af85d9d0e9d94a0ffbc867f6bc0f0c4"
+    },
+    {
+      "name": "Emscripten-musl-COPYRIGHT",
+      "file": "licenses/bundled/ffmpeg-Emscripten-musl-COPYRIGHT",
+      "sha256": "0bde53fa8463607dabc042781006df1f3dc8e0f738ccef65e66619559aec6c97"
+    },
+    {
+      "name": "FFmpeg-COPYING.LGPLv2.1",
+      "file": "licenses/bundled/ffmpeg-FFmpeg-COPYING.LGPLv2.1",
+      "sha256": "698d35cd2668df9ac1e8b656a786412ad06ad00a43eac9d10907e7ff3d725ea7"
+    },
+    {
+      "name": "FFmpeg-LICENSE.md",
+      "file": "licenses/bundled/ffmpeg-FFmpeg-LICENSE.md",
+      "sha256": "e708b271eead3b09dc67076baf05ce30a8856f48ba5065cc8cdeafe97b41b21e"
+    },
+    {
+      "name": "LAME-COPYING",
+      "file": "licenses/bundled/ffmpeg-LAME-COPYING",
+      "sha256": "95dd37664cefe39c269c8401300701d619174f38ed14e1b146a055ebae2cd8bc"
+    },
+    {
+      "name": "FFmpeg WASM Builder",
+      "file": "licenses/bundled/ffmpeg-THIRD_PARTY_NOTICES.md",
+      "sha256": "552110eeba91445b1e2c3b95124fd3b49d8932a7386a1835ebe956ce21bf7155"
+    }
+  ]
+}

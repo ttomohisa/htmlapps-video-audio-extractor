@@ -13,7 +13,7 @@ test('Help and confirmation use open-only flex with a fixed header and scrolling
   assert.match(html,/\.help-dialog\[open\],\.confirm-dialog\[open\]\{display:flex;flex-direction:column\}/);
   assert.match(html,/\.help-dialog,\.confirm-dialog\{[^}]*overflow:hidden/);
   assert.match(html,/\.dialog-head\{[^}]*flex:none/);
-  assert.match(html,/\.dialog-body\{[^}]*min-height:0;flex:1;[^}]*overflow:auto;overscroll-behavior:contain/);
+  assert.match(html,/\.dialog-body\{[^}]*min-height:0;flex:1 1 auto;[^}]*overflow:auto;overscroll-behavior:contain/);
   assert.match(html,/\.icon-button\{[^}]*flex:none/);
 });
 test('narrow header wraps its complete title and keeps actions visible',()=>{
