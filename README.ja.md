@@ -9,7 +9,7 @@
 
 動画に入っている音声トラックを1つ選び、選択した動画をサーバーへアップロードせず、ブラウザー内で音声ファイルとして取り出すBrowser Kittyアプリです。対応する音声は元の音質のまま保存でき、M4A / MP3 / WAVへの変換も端末内で行います。
 
-このREADMEは **v1.2.1** の操作を説明しています。公開中の版と配布ファイルは [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest) で確認できます。
+このREADMEは **v1.2.2** の操作を説明しています。公開中の版と配布ファイルは [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest) で確認できます。
 
 ## 🚀 デモ
 
@@ -227,3 +227,7 @@ Copyright © 2026 ttomohisa
 ## バージョンとライセンス
 
 ヘルプの「アプリ情報」で、このファイルの版、生成日時（UTC）、本体のライセンス全文とソースコードの入手先を確認できます。画面幅が820px以下のときも同じ場所から開けます。「バージョン情報をコピー」に含まれるのは公開ビルド情報だけです。入力内容やファイル名は含みません。同梱ソフトウェア・素材の利用条件は、各項目の原文と帰属表示をご確認ください。
+
+## v1.2.2
+
+音声抽出用の動画選択で、Tab移動が画面に見える選択操作だけに止まります。Enter・Spaceでファイルを選べます。
