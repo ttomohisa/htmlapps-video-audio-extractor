@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.2.2] - 2026-12-26
+
+- Video selection for audio extraction now uses the visible picker for keyboard input. Tab skips invisible controls. Enter or Space opens the picker once.
+
 ## [1.2.1] - 2026-12-25
 
 - Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
