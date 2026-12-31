@@ -39,8 +39,6 @@ jobs:
       shell: pwsh
       run: |
         ./scripts/check-repository.ps1
-        node --test tests/mobile-build-info.test.cjs
-        if ($LASTEXITCODE -ne 0) { throw "Mobile build information regression failed." }
     - name: Verify mobile Help in Chromium
       shell: pwsh
       run: |

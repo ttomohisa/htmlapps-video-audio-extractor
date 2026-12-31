@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.3] - 2026-12-31
+
+- Cancel the initial video check, including runtime decompression. A replacement video can start immediately. Show specific guidance if a local browser worker cannot read the file.
+- Keep one waveform WAV Blob and edit the selected audio in chunks. Check temporary buffer sizes before decoding and again before creating the preview or exporting. Some long tracks now qualify only for unedited extraction or conversion.
+- Give both dialog Close buttons a 44 × 44 px target. Keep the time fields and playhead actions above the action bar at 1280 × 900 with a single track.
+- Fix a missed first click on Extract in WebKit after changing the filename.
+- Explain high sample rate conversion in both languages. Run the Help, icon and mobile app information tests in the repository check.
+
 ## [1.2.2] - 2026-12-26
 
 - Video selection for audio extraction now uses the visible picker for keyboard input. Tab skips invisible controls. Enter or Space opens the picker once.
@@ -82,6 +90,7 @@
 
 ## 1.0.4 - 2026-10-27
 
+- Hide the informational mobile footer and move build information to the end of Help.
 - Remove redundant language-switching instructions from Japanese and English Help. Preserve the adjacent state-retention, accessibility, and dialog guidance where present.
 
 
@@ -100,11 +109,7 @@
 - Normalize the canonical app icon to `#16624f` with exact 25% background corner radii, preserving existing artwork and padding.
 - Keep the app header, favicon, and generated standalone variants synchronized.
 
-## Unreleased
-
-- Hide only the informational mobile footer and move the existing build-information block intact to the end of Help.
-
-### 1.0.1 header and Help consistency
+## [1.0.1] - 2026-10-07
 
 - Standardize the language switcher to EN / JA with localized target-language labels/tooltips and add the localized Help tooltip. Preserve fully local processing copy.
 - Fix Help backdrop dismissal through the existing close/focus-restoration path; keep content clicks, Close, and Escape behavior intact.

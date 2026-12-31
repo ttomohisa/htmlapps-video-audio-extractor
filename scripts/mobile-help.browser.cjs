@@ -31,6 +31,31 @@ async function loadSingleTrack(page){
  }
 }
 
+async function cancelFirstInspection(page) {
+  // Keep the first two gzip inputs open until the user cancels. The next
+  // selection must initialize normally without waiting for these streams.
+  await page.evaluate(() => {
+    const original = Blob.prototype.stream;
+    window.cancelledInputs = 0;
+    let opened = 0;
+    Blob.prototype.stream = function() {
+      if (++opened === 2) Blob.prototype.stream = original;
+      return new ReadableStream({cancel() { window.cancelledInputs++; }});
+    };
+  });
+  await page.locator('#fileInput').setInputFiles(path.join(__dirname,'../tests/fixtures/tone.webm'));
+  const cancel = page.locator('#cancelInspection');
+  const box = await cancel.boundingBox();
+  assert.ok(box && box.width>=44 && box.height>=44 && box.x+box.width<=page.viewportSize().width,'inspection Cancel fits');
+  if (page.viewportSize().width <= 560) await cancel.tap();
+  else await cancel.press('Enter');
+  await page.waitForFunction(() => window.cancelledInputs === 2, null, {timeout:5000});
+  assert.equal(await page.locator('#chooseButton').evaluate(el => document.activeElement === el),true);
+  for (const id of ['inspectStatus','sourceCard','sourceError','actionDock']) {
+    assert.equal(await page.locator('#'+id).isVisible(),false,'no stale inspection: '+id);
+  }
+}
+
 async function checkTouchHandles(page,label){
  const protocol=await page.context().newCDPSession(page);
  try{
@@ -96,6 +121,13 @@ async function verifyWorkspace(page,label){
  await page.locator('#trimRange').check();
  await page.locator('#waveReady').waitFor({state:'visible'});
  const viewport=page.viewportSize();
+ if(viewport.width>=1280 && viewport.height>=900){
+   const dock=await page.locator('#actionDock').boundingBox();
+   for(const id of ['trimStart','trimEnd','waveMarkStart','waveMarkEnd']){
+     const box=await page.locator('#'+id).boundingBox();
+     assert.ok(box && box.y+box.height<=dock.y,label+' '+id+' fits above the dock on opening');
+   }
+ }
  if(viewport.width<=560&&viewport.height>=500)await checkTouchHandles(page,label);
  await page.locator('#trimStart').fill('0:00.25');
  await page.locator('#trimEnd').fill('0:00.75');
@@ -162,10 +194,15 @@ async function verifyLargeTrackNotice(page) {
    if(tag>=0)bytes.write('04:00:00.000000000',tag,'ascii');
  }
  await page.locator('#fileInput').setInputFiles({name:'four-hours.webm',mimeType:'video/webm',buffer:bytes});
+ const close=await page.locator('#confirmClose').boundingBox();
+ assert.ok(close && close.width>=44 && close.height>=44,'confirmation Close target');
+ await page.locator('#confirmClose').click();
+ assert.equal(await page.locator('#previousSaveButton').isVisible(),true,'closing confirmation keeps the result');
+ await page.locator('#fileInput').setInputFiles({name:'four-hours.webm',mimeType:'video/webm',buffer:bytes});
  await page.locator('#confirmOk').click();
  await page.locator('#editAvailability').waitFor({state:'visible'});
  assert.equal(await page.locator('#editDetails').evaluate(el=>el.open),false,'capacity information is visible before opening edits');
- assert.ok((await page.locator('#editAvailability').innerText()).includes('128'),'shows the mobile PCM memory limit');
+ assert.ok((await page.locator('#editAvailability').innerText()).includes('128'),'shows the mobile editing memory limit');
  assert.equal(await page.locator('#extractButton').isEnabled(),true,'ordinary extraction remains available');
 }
 
@@ -352,7 +389,7 @@ async function main() {
   try {
     for (const file of ['dist/index.html', 'dist/index.self-extract.html', 'video-audio-extractor.html']) {
       for (const language of ['ja', 'en']) {
-        for (const [width, height] of [[1360, 900], [561, 568], [560, 568], [360, 640], [390,844], [320, 568], [393, 252]]) {
+        for (const [width, height] of [[1360, 900], [1280, 900], [561, 568], [560, 568], [360, 640], [390,844], [320, 568], [393, 252]]) {
           const context = await browser.newContext({ viewport: { width, height }, locale: language, reducedMotion: 'reduce', hasTouch: width <= 560, isMobile: width <= 560 });
           const page = await context.newPage();
           const errors = [], requests = [];
@@ -412,6 +449,7 @@ async function main() {
         if (file === 'dist/index.html' && [320,360,390,1360].includes(width)) await page.screenshot({path:path.join(results, `${language}-${width}-main.png`)});
         await page.locator('#helpButton').click();
         const visibleHelpText = await page.locator('#helpDialog').innerText();
+        assert.match(visibleHelpText,/192 kHz.*96 kHz.*48 kHz/,label+': high-rate conversion is explained');
         assert.doesNotMatch(visibleHelpText, /(?:EN\s*\/\s*JA|JA\s*[\/／]\s*EN|ヘッダーのEN|Use EN in the header)/, label + ': redundant language instructions removed');
         assert.doesNotMatch(visibleHelpText, /(?:ヘルプや確認画面は閉じるボタン|dismissing a confirmation keeps existing audio|Dismiss Help or confirmations)/i, label+': redundant modal instructions removed');
         assert.match(visibleHelpText, language === 'ja' ? /音声がない動画からは抽出できません/ : /Videos without audio cannot be extracted/, label+': useful audio limitation retained in supported scope');
@@ -452,6 +490,7 @@ async function main() {
             const headerBox = await page.locator('#helpDialog .dialog-head').boundingBox();
             assert.ok(headerBox && headerBox.x >= 0 && headerBox.x + headerBox.width <= width && headerBox.y >= 0 && headerBox.y + headerBox.height <= height, label + ': header visible');
             const closeBox=await page.locator('#closeHelpButton').boundingBox();
+            assert.ok(closeBox && closeBox.width>=44 && closeBox.height>=44,label+': Help Close target');
             assert.ok(closeBox && closeBox.x>=0 && closeBox.x+closeBox.width<=width && closeBox.y>=headerBox.y && closeBox.y+closeBox.height<=headerBox.y+headerBox.height+1,label+': Close fits header');
             if (file === 'dist/index.html' && [1360, 320].includes(width)) {
               await page.screenshot({ path: path.join(results, `help-${language}-${width}.png`) });
@@ -472,7 +511,8 @@ async function main() {
             await page.locator('#helpButton').click();
             await page.mouse.click(2, 1);
             assert.equal(await page.locator('#helpDialog').isVisible(), false, label + ': backdrop');
-            if(file==='dist/index.html' && [320,390,393,1360].includes(width)) await verifyWorkspace(page,label);
+            if(file==='dist/index.html' && [320,1280].includes(width)) await cancelFirstInspection(page);
+            if(file==='dist/index.html' && [320,390,393,1280,1360].includes(width)) await verifyWorkspace(page,label);
             if(file==='dist/index.html' && width===390 && language==='en') await verifyLargeTrackNotice(page);
             if(file!=='video-audio-extractor.html' && language==='ja' && width===360) await smoke(page,results,file);
             assert.deepEqual(errors, [], label + ': console errors');

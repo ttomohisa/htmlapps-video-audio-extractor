@@ -9,7 +9,7 @@
 
 A privacy-focused, single-HTML Browser Kitty app for extracting one audio track from a video without uploading the selected media to a server. Supported audio can be saved unchanged, or converted locally to M4A, MP3, or WAV.
 
-This guide covers **v1.2.2**. For the current published version and its files, see [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest).
+This guide covers **v1.2.3**. For the current published version and its files, see [GitHub Releases](https://github.com/ttomohisa/htmlapps-video-audio-extractor/releases/latest).
 
 ## 🚀 Live demo
 
@@ -57,7 +57,7 @@ Download and open `index.self-extract.html` from the latest release. GitHub disp
 
 ## Usage
 
-1. Choose or drop a video. The source summary shows its filename and audio track count. A single track is selected automatically.
+1. Choose or drop a video. With a keyboard, Tab to **Choose video** and press Enter or Space. You can cancel the initial check to return to the video picker. The source summary shows the filename and audio track count. A single track is selected automatically.
 2. With two or more tracks, choose **Listen** beside a track. Seek in the player, then listen to another track to compare the same passage. Select the track you want to extract separately.
 3. Choose **Original**, **MP3**, **M4A** or **WAV**. The explanation below the options describes the selected format. To change the M4A or MP3 bitrate, open the quality settings. MP3 also offers mono and stereo.
 4. To trim or change volume, expand **Edit range & volume**. Leave **Full track** selected to use all the audio, or choose **Select range** to mark a clip on the waveform. For volume, choose a dB adjustment or **Normalize peak to -1 dBFS**. Starting an edit from **Original** selects WAV. You can also choose MP3 or M4A.
@@ -74,7 +74,9 @@ Drag the start and end handles along the waveform’s time ruler. The shaded por
 
 Choose **Play selected range** to listen from Start to End. Enable **Repeat selection** to hear the same passage several times. **Reset range** restores the full track length and keeps the editor open.
 
-The app decodes the entire selected track to temporary PCM16 audio, even for a short clip. Time and volume edits require a supported mono or stereo track with a known duration and sample rate. The temporary audio must fit **128 MiB at screen widths up to 560 px** or **256 MiB at wider widths**. If the track exceeds the limit, you can see the reason even with the settings closed. You can still extract or convert the full track.
+Even for a short clip, the app decodes the entire track to PCM16. Editing requires a supported mono or stereo track with a known duration and sample rate. The estimate covers the decoded audio and temporary buffers for preview and export. The limit is **128 MiB at screen widths up to 560 px** or **256 MiB at wider widths**. Browser and FFmpeg memory use and completed files are separate.
+
+If a track exceeds the limit, the reason appears even with the settings closed. For MP3 or M4A, a lower bitrate or switching to WAV can reduce the estimate. You can still extract or convert the whole track. If needed, choose **Full track** and set volume to **Unchanged**.
 
 Positive gain can clip loud peaks. Peak normalization scales all samples by the same factor and can also raise background noise. WAV saves the edited PCM samples directly. For MP3 or M4A, the app encodes those samples locally at the bitrate you choose. The size estimate uses the selected range and output format.
 
@@ -102,6 +104,8 @@ MPEG-TS AAC → M4A is covered by the Builder browser smoke test, including the 
 | WAV | PCM signed 16-bit little-endian |
 
 For MP3, sources with more than two channels are converted to the selected mono/stereo layout.
+
+Converting a 192 kHz track to M4A resamples it to 96 kHz. MP3 uses 48 kHz. Choose WAV to keep the 192 kHz sample rate when editing.
 
 ## Publishing
 
@@ -192,6 +196,7 @@ The GitHub Pages version needs the initial HTML request to load the app. After t
 
 ## Limitations
 
+- Some WebKit environments cannot read the selected file when the saved HTML is opened via `file://`. If reselecting the file does not help, open the saved HTML in Chrome or Edge, or use the [web demo](https://ttomohisa.github.io/htmlapps-video-audio-extractor/).
 - The normal file picker is intended for video input. Selecting an audio-only file is rejected because this tool is specifically for extracting audio from video.
 - AC-3 / E-AC-3 are not exposed as unchanged outputs because dedicated compatibility cases are not part of the verified profile matrix.
 - Very large or long videos can still be limited by browser/WASM memory, output size, device performance, and available storage even though WORKERFS avoids an initial full-file JavaScript copy.
@@ -228,6 +233,6 @@ Application source is licensed under the [MIT License](LICENSE). Embedded FFmpeg
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
 
-## v1.2.2
+## v1.2.3
 
-Video selection for audio extraction now uses the visible picker for keyboard input. Tab skips invisible controls. Enter or Space opens the picker once.
+You can cancel the initial video check. Editing now uses smaller chunks of audio and checks the memory needed for preview and export. Help and confirmation dialogs have larger Close buttons.

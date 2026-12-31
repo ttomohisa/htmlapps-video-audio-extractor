@@ -1,5 +1,18 @@
 # Video Audio Extractor regression checklist
 
+## v1.2.3 inspection and editing (2026-12-31)
+
+Checked on Linux with Playwright 1.58.2. The browser runs used generated tones and the repository fixtures.
+
+- [x] Hold both gzip streams open on first selection, cancel with Enter, check focus and retry in Chromium, Firefox and WebKit over local HTTP. Verify both streams are cancelled. Repeat with touch in Chromium. The Node tests also delay runner initialization and check that a later completion cannot replace a new runner.
+- [x] Check Help and confirmations for 44 × 44 px Close targets. At 1280 × 900, open the single-track range editor and check both time fields and playhead actions above the action bar. Check Japanese and English, including 320 px portrait and short landscape layouts.
+- [x] Open both standalone variants offline in Chromium 145 and Firefox 146. Save a normalized 1.25 s WAV with a Japanese filename and check the RIFF data length. Check for external requests, console errors and restored file data after reload. Repeat over local HTTP in those engines and WebKit 26.
+- [x] With the keyboard in Chromium, open and close Help, choose a file, rename, extract and save. Check the downloaded Opus codec and duration with ffprobe. Repeat for both HTML variants at 360 px in Japanese and 1280 px in English.
+- [x] Check 48 kHz stereo tracks in Chromium. A six-minute track exceeds the 128 MiB editing budget at 560 px. On desktop, cancel normalization, compare the previous WAV byte for byte and retry as MP3. An eleven-minute track fits at 128 kbps MP3 but exceeds 256 MiB at 320 kbps. A fifteen-minute track still exports in full as FLAC when editing is unavailable.
+- [x] Verify a 192 kHz stereo clip as WAV (192 kHz), M4A (96 kHz) and MP3 (48 kHz). Check MPEG-TS and a four-second MP4 padded with a 3 GiB free box. The latter exercises input size and WORKERFS access. Sustained decoding of a multi-gigabyte recording remains untested.
+- [x] Reproduce the local WebKit limitation on the previous and current builds. In Linux Playwright WebKit the worker starts, then a synchronous Blob read fails with `NotReadableError` on `file://`. Check the new Japanese and English recovery text. The browser itself logs a Blob load error on this path.
+- [ ] Verify native Safari and physical iOS and Android devices, including the system keyboard, safe areas and memory use with long recordings. The estimates above cover application audio buffers. Total browser memory use varies by device and browser.
+
 ## v1.2.0 release browser checks
 
 Windows Chrome, Edge and Firefox completed the main flow on both standalone HTML variants. In Windows Playwright WebKit, local `file://` inspection of valid WebM and MP4 files failed when starting the FFmpeg Blob worker. The same failure occurred with the previous public build. Native Safari and physical iOS/Android device checks remain open.
