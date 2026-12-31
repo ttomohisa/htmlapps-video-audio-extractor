@@ -388,6 +388,15 @@ $buildArguments = @{}
 if ($ForceDownload) { $buildArguments.ForceDownload = $true }
 & (Join-Path $Root "build-standalone.ps1") @buildArguments
 
+# Help and icon checks inspect both the source and the freshly generated HTML.
+$uiTests = @(
+  (Join-Path $Root "tests\help-copy.test.cjs"),
+  (Join-Path $Root "tests\icon-brand.test.mjs"),
+  (Join-Path $Root "tests\mobile-build-info.test.cjs")
+)
+& node --test @uiTests
+if ($LASTEXITCODE -ne 0) { throw "Help, app icon or mobile build information regression failed." }
+
 $repositoryName = [string]$app.repository.name
 if ([string]::IsNullOrWhiteSpace($repositoryName)) { throw "app.config.json: repository.name is required" }
 $rootHtmlBaseName = $repositoryName

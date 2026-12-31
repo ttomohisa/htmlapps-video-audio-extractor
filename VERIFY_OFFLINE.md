@@ -27,7 +27,10 @@ Open `dist/index.html` first and confirm that the browser favicon and upper-left
 5. Repeat with `dist/index.self-extract.html` and verify the restored app behaves the same way.
 6. Confirm `video-audio-extractor.html` is byte-identical to `dist/index.html`.
 7. Open a single-track video. Confirm its filename and track count appear beside the output controls. In the same workspace, extract, watch progress, and save from the action area. Change the output filename or format and confirm you can both extract the new version and save the previous result with its original name. Repeat at a narrow phone width.
-8. Compare the version in the header and Help with `app.config.json`.
+8. Compare the version in the desktop footer and Help with `app.config.json`. At widths up to 820 px, check the version in Help.
 9. With a multi-track video, listen to two tracks at the same position while offline.
 10. Select a short range on the waveform. Check the duration, play it once and then repeat it. Save as WAV, MP3 and M4A. Compare each download's filename and audible interval with the completed result. Reset the range and confirm the editor still shows the full track.
 11. Switch output formats and confirm only the chosen format’s description is visible. Open the quality and time/volume settings, set a value, and check it survives closing and reopening. On an over-budget track, confirm the restriction appears with settings closed.
+12. After a fresh reload, cancel the initial video check. Confirm focus returns to Choose video. Select a video again and confirm only the new selection appears.
+13. With a single track at 1280 × 900, expand the range editor. Check both time fields and playhead buttons above the action bar. Open Help and the unsaved-result confirmation at a narrow width and check both Close targets are at least 44 × 44 px.
+14. Save a short WAV, then cancel a longer normalized export. Download the previous result again and compare the filename and bytes. Retry the export and check the duration.

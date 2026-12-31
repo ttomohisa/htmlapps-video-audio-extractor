@@ -51,7 +51,7 @@ function harness() {
     console:{error(){}},setTimeout,requestAnimationFrame:()=>{},matchMedia:()=>({matches:false}),URL:{createObjectURL:blob=>{const uri=`blob:synthetic-${++url}`;blobs.push({uri,blob});return uri;},revokeObjectURL:u=>revoked.push(u)},
     document:{body:{append(){},classList:{add(){},remove(){}}},createElement(tag){assert.equal(tag,'a');return {href:'',download:'',click(){downloads.push({href:this.href,name:this.download});},remove(){}};}},
     BrowserFFmpeg:{videoAudioExtractorInspectArgs:x=>({kind:'inspect',...x}),videoAudioExtractorCopyArgs:x=>({kind:'copy',...x}),videoAudioExtractorTranscodeArgs:x=>({kind:'transcode',...x}),decodeJsonOutput:()=>currentReport},
-    getRunner:()=>getRunner(),renderReport(){context.renderFormat();},renderResult(){},announce(){},showToast(){},setSourceError(){},clearAudioPreview(){},
+    getRunner:signal=>getRunner(signal),renderReport(){context.renderFormat();},renderResult(){},announce(){},showToast(){},setSourceError(){},clearAudioPreview(){},
     stopTrackAudition(){},updateAuditionControls(){},
     bytesText:String,sourceFormatLabel:()=> 'MP4',t:s=>s,inspectErrorMessage:String,processErrorMessage:String,diagnosticText:String,
     writeStorage:(...args)=>storage.push(args),storageKeys:{outputMode:'output-mode',aacBitrate:'aac-bitrate',mp3Bitrate:'mp3-bitrate',mp3Channels:'mp3-channels'}
@@ -67,6 +67,43 @@ test('baseline: source selection uses the actual default stream index and WORKER
   assert.equal(h.calls[1].files[0].workerfs,true);assert.ok(h.calls[1].files[0].data instanceof Blob);
   assert.equal(h.downloads[0].name,'meeting-audio.m4a');
 });
+
+for (const action of ['cancel','replace']) {
+  test(action+' during initialization releases the caller and disposes only the late runner',async()=>{
+    const h=harness();
+    const runtime=html.slice(html.indexOf('    async function getRunner('),html.indexOf('    function clearAudioPreview('));
+    let started,release,disposed=0;
+    const loading=new Promise(resolve=>{started=resolve;});
+    const stale=new Promise(resolve=>{release=resolve;});
+    let starts=0;
+    h.context.BrowserFFmpeg.loadEmbedded=()=>{
+      if(++starts===1){started();return stale;}
+      return h.runner;
+    };
+    Object.assign(h.context,{window:h.context,TextDecoder,inflateBase64:async()=>new ArrayBuffer(0)});
+    vm.runInContext(runtime,h.context);
+    const first=h.load('first.webm');
+    await loading;
+    if(action==='cancel'){
+      h.context.cancelCurrent();
+      assert.equal(h.state.phase,'empty');
+      assert.equal(h.state.file,null);
+      assert.equal(h.context.document.activeElement,h.element('#chooseButton'));
+    }
+    const second=h.load('second.webm');
+    await Promise.all([first,second]);
+    assert.equal(h.state.phase,'ready');
+    assert.equal(h.state.file.name,'second.webm');
+    assert.equal(h.calls.length,1,'only the new source reaches the worker');
+    release({dispose(){disposed++;}});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(disposed,1);
+    assert.equal(h.state.runner,h.runner);
+    await h.context.extract();
+    assert.equal(starts,2,'future extractions reuse the initialized runner');
+    assert.equal(h.state.result.name,'second-audio.m4a');
+  });
+}
 
 test('single-track sources go straight to output settings and multitrack sources expose the track selector',async()=>{
   const h=harness();
@@ -86,6 +123,18 @@ test('single-track sources go straight to output settings and multitrack sources
   h.setReport({format:{videoStreamCount:1,audioStreamCount:0},audioStreams:[]});
   await h.load('silent.mov');
   for(const id of ['#audioPanel','#formatPanel','#actionDock','#singleTrackNote'])assert.equal(h.element(id).hidden,true,id);
+});
+
+test('committing a filename preserves the pressed action text nodes during a click',async()=>{
+  const h=harness();await h.load('meeting.mov');await h.context.extract();
+  h.element('#outputFilename').value='another';
+  h.element('#formatPanel').listeners.input();
+  for(const id of ['#extractButton','#previousSaveButton']){
+    const button=h.element(id),label=button.textContent;
+    assert.ok(label);
+    Object.defineProperty(button,'textContent',{get:()=>label,set:()=>assert.fail('replaced '+id)});
+  }
+  h.element('#formatPanel').listeners.change();
 });
 
 test('the action slot follows extraction, saving, and a changed draft while keeping a previous download',async()=>{
@@ -335,12 +384,15 @@ function syntheticWav(rate=8000,channels=1,seconds=2,amplitude=1000){
 
 test('waveform envelope reads local WAV and preserves the whole duration',()=>{
   const h=harness(),source=syntheticWav(8000,1,2,1000);
-  const info=h.context.inspectWavePcm(source),peaks=h.context.waveformPeaks(source);
+  const info=h.context.inspectWavePcm(source),preview=h.context.createWavePreview(source,1e7);
   assert.equal(info.frames,16000);
   assert.equal(info.duration,2);
-  assert.equal(peaks.duration,2);
-  assert.equal(peaks.peaks.length,640);
-  assert.ok(peaks.peaks.every(v=>v>0&&v<0.05));
+  assert.equal(preview.duration,2);
+  assert.equal(preview.blob.size,source.length);
+  assert.equal(preview.blob.type,'audio/wav');
+  assert.ok(!Object.values(preview).some(value=>ArrayBuffer.isView(value)&&value.byteLength>=source.length),'no retained decoded WAV view');
+  assert.equal(preview.peaks.length,640);
+  assert.ok(preview.peaks.every(v=>v>0&&v<0.05));
   assert.equal(h.context.waveTime(65.25),'1:05.25');
   assert.equal(h.context.waveTime(3661),'1:01:01');
 });
@@ -349,7 +401,8 @@ test('cached full-track waveform is reused when exporting a time-range WAV',asyn
   const h=harness();await h.load('meeting.mov');
   const tr=h.state.report.audioStreams.find(x=>x.index===7);tr.channels=1;tr.sampleRate=8000;
   const data=syntheticWav(8000,1,2,1250),before=h.calls.length;
-  h.state.wavePreview={data,url:'blob:wave-cache',duration:2,trackIndex:tr.index,generation:h.state.generation,rate:8000,peaks:new Float32Array(640)};
+  h.state.wavePreview={...h.context.createWavePreview(data,1e7),trackIndex:tr.index,generation:h.state.generation};
+  const previewUrl=h.state.wavePreview.url;
   h.state.trimMode='range';h.element('#trimStart').value='0:00.2';h.element('#trimEnd').value='0:00.7';
   h.context.renderFormat();await h.context.extract();
   assert.equal(h.calls.length,before,'cached WAV should avoid a second FFmpeg operation');
@@ -358,8 +411,61 @@ test('cached full-track waveform is reused when exporting a time-range WAV',asyn
   assert.equal(new DataView(exported.buffer).getInt16(44,true),1250);
   assert.equal(exported.length,44+8000);
   await h.load('other.mov');
-  assert.ok(h.revoked.includes('blob:wave-cache'),'new source releases waveform preview');
+  assert.ok(h.revoked.includes(previewUrl),'new source releases waveform preview');
   assert.equal(h.state.wavePreview,null);
+});
+
+test('measured WAV size is checked before caching or writing even a short selection',async()=>{
+  const h=harness(),data=syntheticWav(48000,2,2);
+  const needed=h.context.editBufferBytes(h.context.inspectWavePcm(data));
+  assert.ok(needed>2*data.length,'includes waveform peaks and bounded processing buffers');
+  assert.throws(()=>h.context.createWavePreview(data,needed-1),/memory limit/);
+  assert.equal(h.blobs.length,0,'does not allocate a preview URL over budget');
+  const config={start:0,end:.1,gain:'none',maxBytes:needed-1};
+  await assert.rejects(h.context.editWavPcm16(data,config,null),/memory limit/);
+  const preview=h.context.createWavePreview(data,needed);
+  const wav=await h.context.editWavPcm16(preview,{...config,maxBytes:needed},null);
+  assert.equal(wav.blob.size,44+4800*4);
+});
+
+test('compressed edits include the requested bitrate and temporary encoder output',async()=>{
+  const h=harness();await h.load('meeting.mov');
+  const track=h.context.selectedTrack();
+  Object.assign(track,{duration:660,channels:2,sampleRate:48000});
+  h.state.outputMode='wav';h.state.gainMode='normalize';h.context.renderFormat();
+  const wav=h.context.trackEditCapacity(track);
+  assert.equal(wav.error,null);
+  h.state.outputMode='mp3';h.state.mp3BitrateKbps=320;h.context.renderFormat();
+  const mp3=h.context.trackEditCapacity(track);
+  assert.ok(mp3.bytes>2*660*48000*4 + 660*320000/8,'WAV, Ogg and in-flight MP3');
+  assert.equal(mp3.error,'editTooLarge');
+  assert.equal(h.element('#extractButton').disabled,true);
+  h.element('#mp3Bitrate').listeners.change({target:{value:'128'}});
+  assert.equal(h.element('#extractButton').disabled,false);
+  const smaller=h.context.trackEditCapacity(track);
+  assert.ok(wav.bytes<smaller.bytes && smaller.bytes<mp3.bytes);
+  assert.equal(h.context.editConfiguration(track).bitrateKbps,128);
+  h.state.outputMode='m4a';h.state.aacBitrateKbps=256;h.context.renderFormat();
+  assert.equal(h.context.trackEditCapacity(track).error,'editTooLarge');
+  h.element('#gainMode').listeners.change({target:{value:'none'}});
+  assert.equal(h.element('#extractButton').disabled,false,'whole-track extraction remains available');
+});
+
+test('large cached selections read bounded chunks and can cancel between them',async()=>{
+  const h=harness(),data=syntheticWav(48000,2,5);
+  const preview=h.context.createWavePreview(data,1e7);
+  const reads=[],slice=preview.blob.slice.bind(preview.blob);
+  preview.blob.slice=(from,to)=>{reads.push([from,to]);return slice(from,to);};
+  const config={start:.25,end:4.75,gain:'normalize',maxBytes:1e7};
+  const controller=new AbortController();
+  await assert.rejects(h.context.editWavPcm16(preview,config,controller.signal,()=>controller.abort(),'mp3'),{name:'AbortError'});
+  assert.equal(reads.length,1,'no further reads after cancel');
+  reads.length=0;
+  const result=await h.context.editWavPcm16(preview,config,null);
+  assert.ok(reads.length>=4);
+  assert.ok(reads.every(([from,to])=>from>=44+12000*4 && to<=44+228000*4 && to-from<=256*1024));
+  assert.equal(result.blob.size,44+216000*4);
+  assert.deepEqual(new Uint8Array(await preview.blob.arrayBuffer()),data,'normalization preserves the original preview');
 });
 
 
@@ -620,7 +726,12 @@ test('edit eligibility updates before edits, leaves whole-track extraction avail
   assert.equal(h.element('#extractButton').disabled,false);
   tr.channels=2;tr.sampleRate=48000;tr.duration=900;
   h.context.renderFormat();
-  assert.match(h.element('#editAvailability').textContent,/164\.79 \/ 256 MiB/);
+  assert.match(h.element('#editAvailability').textContent,/editTooLarge/,'900s fits as PCM alone but not with temporary buffers');
+  assert.equal(range.disabled,true);
+  assert.equal(h.element('#extractButton').disabled,false);
+  tr.duration=450;
+  h.context.renderFormat();
+  assert.match(h.element('#editCapacityEstimate').textContent,/165\.3 \/ 256 MiB/);
   assert.equal(range.disabled,false);assert.equal(gain.disabled,false);
   h.state.trimMode='range';h.element('#trimStart').value='bad';
   h.context.renderFormat();
@@ -630,7 +741,7 @@ test('edit eligibility updates before edits, leaves whole-track extraction avail
   h.context.matchMedia=()=>({matches:true});
   h.context.renderFormat();
   assert.match(h.element('#editAvailability').textContent,/editTooLarge/);
-  assert.match(h.element('#editAvailability').textContent,/164\.79 \/ 128 MiB/);
+  assert.match(h.element('#editAvailability').textContent,/165\.3 \/ 128 MiB/);
   assert.equal(range.disabled,true);assert.equal(gain.disabled,true);
   assert.equal(h.state.trimMode,'range','a resize must not silently turn a clip into a whole-track export');
   assert.equal(h.element('#extractButton').disabled,true);
@@ -669,7 +780,7 @@ test('silent peak normalization remains silence, even across stereo channels',as
   const h=harness(),source=syntheticWav(8000,2,0.4,0);
   const done=await h.context.editWavPcm16(source,{start:0,end:.4,gain:'normalize',maxBytes:1e7},null);
   assert.equal(done.duration,.4);
-  const bytes=done.data,view=new DataView(bytes.buffer);
+  const bytes=new Uint8Array(await done.blob.arrayBuffer()),view=new DataView(bytes.buffer);
   assert.equal(view.getUint16(22,true),2);
   assert.equal(view.getUint32(40,true),8000*.4*4);
   assert.equal(view.getInt16(44,true),0);
@@ -679,7 +790,7 @@ test('silent peak normalization remains silence, even across stereo channels',as
 test('positive gain clips safely at PCM16 bounds without wrapping',async()=>{
   const h=harness(),source=syntheticWav(8000,2,.2,25000);
   const edited=await h.context.editWavPcm16(source,{start:0,end:.2,gain:'6',maxBytes:1e7},null);
-  const view=new DataView(edited.data.buffer);
+  const view=new DataView(await edited.blob.arrayBuffer());
   assert.equal(view.getInt16(44,true),32767);
   assert.equal(view.getInt16(46,true),32767);
   assert.equal(new DataView(source.buffer).getInt16(44,true),25000,'original unchanged');
@@ -693,7 +804,7 @@ test('PCM editing rejects malformed and over-budget files, and respects cancella
   await assert.rejects(h.context.editWavPcm16(syntheticWav(),{start:0,end:1,gain:'normalize',maxBytes:1e7},controller.signal),e=>e?.name==='AbortError');
   const done=await h.context.editWavPcm16(syntheticWav(8000,1,.2,100),{start:.05,end:.1,gain:'none',maxBytes:1e7},null);
   assert.ok(Math.abs(done.duration-.05)<1e-8);
-  assert.equal(done.data.length,44+800,'short boundary output');
+  assert.equal(done.blob.size,44+800,'short boundary output');
 });
 
 test('the cached editing path switches progress to determinate and reaches 100%',async()=>{
@@ -702,7 +813,7 @@ test('the cached editing path switches progress to determinate and reaches 100%'
   tr.channels=1;tr.sampleRate=8000;
   const progress=h.element('#progressTrack');
   const removed=[];progress.classList.remove=x=>removed.push(x);
-  h.state.wavePreview={data:syntheticWav(),url:'blob:wave-preview',duration:2,trackIndex:tr.index,generation:h.state.generation,rate:8000,peaks:new Float32Array(640)};
+  h.state.wavePreview={...h.context.createWavePreview(syntheticWav(),1e7),trackIndex:tr.index,generation:h.state.generation};
   h.state.trimMode='range';h.element('#trimStart').value='0:00.1';h.element('#trimEnd').value='0:00.6';
   h.context.renderFormat();await h.context.extract();
   assert.ok(removed.includes('indeterminate'),'WAV PCM pass must leave indeterminate mode');

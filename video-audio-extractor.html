@@ -34,7 +34,7 @@
     .result-empty{padding:24px 16px;text-align:center;color:var(--muted);font-size:12px}.result-empty svg{width:36px;height:36px;margin-bottom:8px}.result-card{display:none}.result-card.show{display:block}.result-attempt{margin-bottom:16px}.result-attempt .diagnostic-details{color:inherit}.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}.result-stat{padding:8px;border-radius:10px;background:var(--surface-muted)}.result-stat span{display:block;color:var(--muted);font-size:10px}.result-stat strong{display:block;margin-top:0px;font-size:13px}.audio-preview{width:100%;margin:0px 0 16px}.preview-note{margin:0 0 16px;color:var(--muted);font-size:11px}.result-save-state{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--muted);font-size:11px}.result-save-state svg{width:16px;height:16px;flex:0 0 auto}.result-save-state.saved{color:var(--accent);font-weight:700}.result-actions{display:flex;flex-wrap:wrap;gap:8px}.save-button{min-width:180px}.result-failure-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
     html:has(dialog:modal),body:has(dialog:modal){overflow:hidden}
     .help-dialog[open],.confirm-dialog[open]{display:flex;flex-direction:column}
-    .help-dialog,.confirm-dialog{width:min(620px,calc(100% - 28px));max-height:min(760px,calc(100dvh - 28px));overflow:hidden;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-md)}.help-dialog::backdrop,.confirm-dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(2px)}.dialog-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:16px;padding:16px 16px;border-bottom:1px solid var(--line)}.dialog-head h2{margin:0;font-size:17px}.dialog-body{min-height:0;flex:1 1 auto;padding:16px 16px 24px;overflow:auto;overscroll-behavior:contain}.dialog-body h3{margin:16px 0 8px;font-size:13px}.dialog-body h3:first-child{margin-top:0}.dialog-body p,.dialog-body li{color:var(--muted);font-size:12px}.dialog-body ul{padding-left:24px}.icon-button{display:grid;flex:none;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}.dialog-close{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:9px;background:transparent;cursor:pointer}.dialog-close svg{width:18px;height:18px}.icon-button svg{width:18px;height:18px}.confirm-dialog{width:min(460px,calc(100% - 28px))}.confirm-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
+    .help-dialog,.confirm-dialog{width:min(620px,calc(100% - 28px));max-height:min(760px,calc(100dvh - 28px));overflow:hidden;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-md)}.help-dialog::backdrop,.confirm-dialog::backdrop{background:rgba(0,0,0,.36);backdrop-filter:blur(2px)}.dialog-head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:16px;padding:16px 16px;border-bottom:1px solid var(--line)}.dialog-head h2{margin:0;font-size:17px}.dialog-body{min-height:0;flex:1 1 auto;padding:16px 16px 24px;overflow:auto;overscroll-behavior:contain}.dialog-body h3{margin:16px 0 8px;font-size:13px}.dialog-body h3:first-child{margin-top:0}.dialog-body p,.dialog-body li{color:var(--muted);font-size:12px}.dialog-body ul{padding-left:24px}.icon-button{display:grid;flex:none;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}.dialog-close{display:grid;flex:none;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:9px;background:transparent;cursor:pointer}.dialog-close svg{width:18px;height:18px}.icon-button svg{width:18px;height:18px}.confirm-dialog{width:min(460px,calc(100% - 28px))}.confirm-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
     .app-toast{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:16px;max-width:min(430px,calc(100vw - 36px));padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transform:translateY(8px);transition:.16s ease}.app-toast.show{opacity:1;pointer-events:auto;transform:none}.app-toast-message{font-size:12px}.app-toast-action{min-width:44px;min-height:44px;margin-left:auto;border:0;background:transparent;color:var(--accent);font-weight:800;cursor:pointer}
     .build-details{margin-top:24px;border-block:1px solid var(--line)}
     .build-details>summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none;font-size:14px;font-weight:650}
@@ -182,6 +182,7 @@
     .panel-body{padding:0 24px 16px}
     .source-card{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0;border:0}
     .source-card .button{width:auto}
+    #cancelInspection{flex:none;margin-left:auto;white-space:nowrap}
     .file-meta{gap:0 8px}
     .format-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border:0}
     .format-choice{position:relative;display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:14px}
@@ -191,6 +192,13 @@
     .format-choice.disabled{opacity:.54;cursor:not-allowed}
     #formatPill{font-size:11px;white-space:nowrap}
     #formatDescription{min-height:2.8em;margin:8px 0;color:var(--muted);font-size:13px;line-height:1.4}
+    @media(min-width:761px){
+      #formatDescription{min-height:1.4em}
+      /* A floated legend still occupies its own line in WebKit. */
+      .range-mode{position:relative;padding-left:64px}
+      .range-mode legend{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+      .boundary-inputs .field{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}
+    }
     .options-disclosure{border-top:1px solid var(--line)}
     .options-disclosure>summary{display:list-item;min-height:44px;padding:8px 0;cursor:pointer;font-size:14px;font-weight:650;line-height:20px}
     .options-disclosure>summary::marker{color:var(--accent)}
@@ -241,7 +249,7 @@
       .dock-emblem{width:24px;height:32px;background:transparent}
       .dock-row .output-facts{font-size:12px}
       .dock-row .processing-top{line-height:1.25}
-      .source-card .button{padding:8px;font-size:13px}
+      .source-card .button,#cancelInspection{padding:8px;font-size:13px}
     }
     @media(max-width:360px){
       .dock-row{grid-template-columns:minmax(0,1fr) 136px}
@@ -353,7 +361,11 @@
         <div class="drop-zone" id="dropZone"><input class="file-input" id="fileInput" type="file" accept="video/*,.mkv,.webm,.avi,.ts,.mts,.m2ts,.mpg,.mpeg,.vob,.flv,.wmv,.asf,.3gp,.m4v,.mov,.mp4" hidden><div><span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg></span><strong data-i18n="dropTitle">動画をここにドロップ</strong><p data-i18n="dropBody">MP4 / MOV / MKV / WebM など</p><button class="button primary" id="chooseButton" type="button" data-i18n="chooseVideo">動画を選択</button><button class="file-fallback-button" id="fileFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button></div></div>
         <input id="fileFallbackInput" type="file" hidden>
         <div class="source-card" id="sourceCard"><div><div class="file-name" id="sourceName"></div><div class="file-meta"><span id="sourceDuration"></span><span id="sourceSize"></span><span id="sourceContainer"></span><span id="singleTrackNote" data-i18n="oneTrack" hidden>音声1トラック</span><span id="multipleTrackCount" hidden></span></div></div><button class="button" id="replaceButton" type="button" data-i18n="replaceVideo">動画を変更</button></div>
-        <div class="status-line" id="inspectStatus" role="status" aria-live="polite" aria-atomic="true" hidden><span class="spinner" aria-hidden="true"></span><span data-i18n="inspecting">動画を確認しています…</span></div>
+        <div class="status-line" id="inspectStatus" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span role="status" data-i18n="inspecting">動画を確認しています…</span>
+          <button class="button ghost" type="button" id="cancelInspection" data-i18n="cancel">キャンセル</button>
+        </div>
         <div class="notice error" id="sourceError" role="alert" aria-live="assertive" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg><div class="notice-body"><span id="sourceErrorText"></span><details class="diagnostic-details" id="sourceErrorDetails" hidden><summary data-i18n="diagnosticTitle">詳細情報</summary><pre id="sourceErrorDiagnostic"></pre></details></div></div>
       </div></section>
 
@@ -474,7 +486,10 @@
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite"><span class="app-toast-message" id="appToastMessage"></span><button class="app-toast-action" id="appToastAction" type="button" hidden></button></div>
 
-  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitleHeading" data-bk-panel="help"><div class="dialog-head"><h2 id="helpTitleHeading" data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="closeHelpButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><h3 data-i18n="helpBasicsTitle">基本操作</h3><ul><li data-i18n="help1">動画を選びます。音声が複数あれば、試聴して取り出すトラックを選べます。</li><li data-i18n="help2">保存形式を選びます。区間を指定すると、波形で範囲を調整して試聴できます。</li><!-- APP:HELP:BEGIN --><li data-i18n="help3">下部のボタンで取り出し、ファイル名と区間を確認して同じ場所で保存します。</li><!-- APP:HELP:END --></ul><h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacyBody">選んだ動画と作成した音声はブラウザー内だけで処理され、このアプリから外部へ送信されません。</p><h3 data-i18n="helpStorageTitle">端末に保存する設定</h3><p data-i18n="helpStorageBody">言語、最後に選んだ保存形式、M4A / MP3のビットレート、MP3のモノラル / ステレオ設定だけをブラウザーに保存します。動画名、ファイル内容、処理履歴、生成音声は保存しません。</p><h3 data-i18n="helpOfflineTitle">オフライン利用</h3><p data-i18n="helpOfflineBody">処理エンジンをHTML内に含み、実行中の外部通信はありません。保存したHTMLは対応ブラウザーで file:// から直接開いて使えます。</p><h3 data-i18n="helpLimitsTitle">対応範囲</h3><p data-i18n="helpLimitsBody">無劣化抽出は AAC→M4A、ALAC→M4A、MP3→MP3、Opus→OPUS、Vorbis→OGG、FLAC→FLAC を検証済みです。変換は M4A（AAC 128 / 192 / 256 kbps）、MP3（128 / 192 / 256 / 320 kbps、モノラル / ステレオ）、WAV（PCM 16bit）に対応します。AC-3 / E-AC-3 はこのバージョンでは未対応です。</p><p data-i18n="helpLimitsNote">音声がない動画からは抽出できません。プレビューできない形式でも、作成した音声は保存できます。</p>
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitleHeading" data-bk-panel="help"><div class="dialog-head"><h2 id="helpTitleHeading" data-i18n="helpTitle">使い方と注意事項</h2><button class="dialog-close" id="closeHelpButton" type="button" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></svg></button></div><div class="dialog-body"><h3 data-i18n="helpBasicsTitle">基本操作</h3><ul><li data-i18n="help1">動画を選びます。音声が複数あれば、試聴して取り出すトラックを選べます。</li><li data-i18n="help2">保存形式を選びます。区間を指定すると、波形で範囲を調整して試聴できます。</li><!-- APP:HELP:BEGIN --><li data-i18n="help3">下部のボタンで取り出し、ファイル名と区間を確認して同じ場所で保存します。</li></ul><h3 data-i18n="helpPrivacyTitle">プライバシー</h3><p data-i18n="helpPrivacyBody">選んだ動画と作成した音声はブラウザー内だけで処理され、このアプリから外部へ送信されません。</p><h3 data-i18n="helpStorageTitle">端末に保存する設定</h3><p data-i18n="helpStorageBody">言語、最後に選んだ保存形式、M4A / MP3のビットレート、MP3のモノラル / ステレオ設定だけをブラウザーに保存します。動画名、ファイル内容、処理履歴、生成音声は保存しません。</p><h3 data-i18n="helpOfflineTitle">オフライン利用</h3><p data-i18n="helpOfflineBody">処理エンジンをHTML内に含み、実行中の外部通信はありません。保存したHTMLは対応ブラウザーで file:// から直接開いて使えます。</p><h3 data-i18n="helpLimitsTitle">対応範囲</h3><p data-i18n="helpLimitsBody">無劣化抽出は AAC→M4A、ALAC→M4A、MP3→MP3、Opus→OPUS、Vorbis→OGG、FLAC→FLAC を検証済みです。変換は M4A（AAC 128 / 192 / 256 kbps）、MP3（128 / 192 / 256 / 320 kbps、モノラル / ステレオ）、WAV（PCM 16bit）に対応します。AC-3 / E-AC-3 はこのバージョンでは未対応です。</p><p data-i18n="helpLimitsNote">音声がない動画からは抽出できません。プレビューできない形式でも、作成した音声は保存できます。</p>
+      <p data-i18n="helpEditing">動画の確認中や音声の抽出中はキャンセルできます。編集時はトラック全体を展開し、保存形式とビットレートに応じて一時メモリを見積もります。上限を超えても、範囲や音量を変えずに全体を取り出せます。</p>
+      <p data-i18n="helpResampling">192 kHzの音声は、M4Aへの変換で96 kHz、MP3への変換で48 kHzになります。</p>
+      <!-- APP:HELP:END -->
       <details data-bk-about class="build-details">
         <summary>
           <svg class="about-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></svg>
@@ -519,7 +534,7 @@ SOFTWARE.</pre>
           <p class="license-text" data-i18n="thirdPartyBody">FFmpegは動画の解析と音声処理に、LAMEはMP3への変換に使っています。</p>
           <p><a href="https://github.com/ttomohisa/htmlapps-video-audio-extractor/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer" data-i18n="thirdPartyNotices">ライセンスとソースコード</a></p>
         </details>
-        <div data-bk-info data-name="Video Audio Extractor" data-version="1.2.2" data-built="2026-12-26 01:55 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Video Audio Extractor" data-version="1.2.3" data-built="2026-12-31 12:05 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-video-audio-extractor" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-video-audio-extractor</a></div>
           <div class="bk-actions">
@@ -2970,20 +2985,20 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
   <script>
   (()=>{
     'use strict';
-    const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Video Audio Extractor","nameJa":"動画から音声抽出","slug":"video-audio-extractor","version":"1.2.2","description":"Compare audio tracks in a video and extract one locally. Save the original audio or trim and adjust its volume for M4A, MP3 or WAV export.","descriptionJa":"動画の音声トラックを聴き比べて、端末内で抽出できます。元の音質で保存するほか、範囲や音量を指定してM4A・MP3・WAVに書き出せます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-video-audio-extractor"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
-    const BUILD_MANIFEST={"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-26T01:55:35.3527499Z","app":{"name":"Video Audio Extractor","slug":"video-audio-extractor","version":"1.2.2","licenseText":"MIT License\n\nCopyright (c) 2026 ttomohisa\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."},"dependencies":[],"embeddedRuntime":{"ffmpeg":{"profile":"video-audio-extractor","builderVersion":"1.10.0","binaryLicense":"LGPL-2.1-or-later","lameVersion":"4.0","fileProtocolSingleHtml":true,"workerFsInput":true,"requiresSharedArrayBuffer":false,"requiresCrossOriginIsolation":false,"source":{"schemaVersion":2,"sourceType":"github-release","repository":"ttomohisa/htmlapps-ffmpeg-wasm-builder","tag":"v1.10.0","releaseCommit":"c0f90882b9b9e5a724f10b1ae3e17a25d0b12d9c","releaseId":400577471,"releaseAsset":{"id":602176850,"name":"ffmpeg-wasm-video-audio-extractor-v1.10.0.zip","sizeBytes":1632881,"sha256":"e7b1f45792b1589b6b7d82f61d0ec3cb06c11e9404e6333d26c5a12bcf216a4f"},"checksumsAsset":{"name":"SHA256SUMS.txt","sha256":"1788c5e1f5717192b2ee7dd62cfae1d76e99bef000e291ef8d98f6ad72b955bf"},"buildInfoAsset":{"name":"BUILDINFO-video-audio-extractor.txt","sha256":"1cc0de3c1240e24fa388b1b859948714c8d3b52e4a4fdacdf99a7845fb9f9612"},"correspondingSource":{"name":"ffmpeg-wasm-sources-v1.10.0.tar.gz","sha256":"0f087fe1e3992f2a6569849e06f41baff0d492a048d5eb86c09fa4c81c7d1493"},"profile":"video-audio-extractor","builderVersion":"1.10.0","lameVersion":"4.0","lameSourceSha256":"3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb","manifestSha256":"0bf0b0d49bf536459233d9024637ec3f341761341db860a958d4b7413fa8460e","embeddedFiles":{"ffmpeg.js":{"bytes":69619,"sha256":"175e8f7cfa5d9c9f0ff234dfe25469148540fdac90678a0f231e74b3d1a05f7d"},"ffmpeg.wasm":{"bytes":1659543,"sha256":"850882b0d7d7703cc40b2de1339586c527c89ee3477089a6eb083849b1d57dbc"},"browser-ffmpeg.js":{"bytes":27886,"sha256":"698798d1401380e4987c34293e6cf45756ef6cc8a9ca21635685fa4afe0fd1dd","gitBlob":"fb653c15b7669c4189ecf9c42418643bc958ffe8"}},"vendorAcquisition":{"method":"same-release-commit-ci-artifact","workflowRunId":36711283268,"artifactId":11094228249,"artifactName":"ffmpeg-wasm-video-audio-extractor-c0f90882b9b9e5a724f10b1ae3e17a25d0b12d9c","artifactDigest":"sha256:01bf79ba9193d07740afe5f1c4ee0d765383d42928b871be03df6f94d19e4f5a","note":"Vendored core files were refreshed from the successful main CI artifact built from the exact v1.10.0 release commit. The production pin above is the tagged GitHub Release asset and its SHA-256."},"developmentOnly":false},"files":{"ffmpeg.js.gz":{"bytes":18941,"sha256":"2bbffacb4f533ba4850140e0ed95c365cc57d815a4f170a0c025ae21f05c0a06"},"ffmpeg.wasm.gz":{"bytes":775785,"sha256":"6374d38009444f03dcfe2bcd3adb60cda274914b3cab798c1cc15dfca9759558"},"browser-ffmpeg.js":{"bytes":27886,"sha256":"698798d1401380e4987c34293e6cf45756ef6cc8a9ca21635685fa4afe0fd1dd"}}}}};
+    const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Video Audio Extractor","nameJa":"動画から音声抽出","slug":"video-audio-extractor","version":"1.2.3","description":"Compare audio tracks in a video and extract one locally. Save the original audio or trim and adjust its volume for M4A, MP3 or WAV export.","descriptionJa":"動画の音声トラックを聴き比べて、端末内で抽出できます。元の音質で保存するほか、範囲や音量を指定してM4A・MP3・WAVに書き出せます。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-video-audio-extractor"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":25,"selfExtractWarningMb":12}}};
+    const BUILD_MANIFEST={"schemaVersion":2,"builder":"single-html-app-template/1.3","generatedAtUtc":"2026-12-31T12:05:41.5322155Z","app":{"name":"Video Audio Extractor","slug":"video-audio-extractor","version":"1.2.3","licenseText":"MIT License\n\nCopyright (c) 2026 ttomohisa\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."},"dependencies":[],"embeddedRuntime":{"ffmpeg":{"profile":"video-audio-extractor","builderVersion":"1.10.0","binaryLicense":"LGPL-2.1-or-later","lameVersion":"4.0","fileProtocolSingleHtml":true,"workerFsInput":true,"requiresSharedArrayBuffer":false,"requiresCrossOriginIsolation":false,"source":{"schemaVersion":2,"sourceType":"github-release","repository":"ttomohisa/htmlapps-ffmpeg-wasm-builder","tag":"v1.10.0","releaseCommit":"c0f90882b9b9e5a724f10b1ae3e17a25d0b12d9c","releaseId":400577471,"releaseAsset":{"id":602176850,"name":"ffmpeg-wasm-video-audio-extractor-v1.10.0.zip","sizeBytes":1632881,"sha256":"e7b1f45792b1589b6b7d82f61d0ec3cb06c11e9404e6333d26c5a12bcf216a4f"},"checksumsAsset":{"name":"SHA256SUMS.txt","sha256":"1788c5e1f5717192b2ee7dd62cfae1d76e99bef000e291ef8d98f6ad72b955bf"},"buildInfoAsset":{"name":"BUILDINFO-video-audio-extractor.txt","sha256":"1cc0de3c1240e24fa388b1b859948714c8d3b52e4a4fdacdf99a7845fb9f9612"},"correspondingSource":{"name":"ffmpeg-wasm-sources-v1.10.0.tar.gz","sha256":"0f087fe1e3992f2a6569849e06f41baff0d492a048d5eb86c09fa4c81c7d1493"},"profile":"video-audio-extractor","builderVersion":"1.10.0","lameVersion":"4.0","lameSourceSha256":"3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb","manifestSha256":"0bf0b0d49bf536459233d9024637ec3f341761341db860a958d4b7413fa8460e","embeddedFiles":{"ffmpeg.js":{"bytes":69619,"sha256":"175e8f7cfa5d9c9f0ff234dfe25469148540fdac90678a0f231e74b3d1a05f7d"},"ffmpeg.wasm":{"bytes":1659543,"sha256":"850882b0d7d7703cc40b2de1339586c527c89ee3477089a6eb083849b1d57dbc"},"browser-ffmpeg.js":{"bytes":27886,"sha256":"698798d1401380e4987c34293e6cf45756ef6cc8a9ca21635685fa4afe0fd1dd","gitBlob":"fb653c15b7669c4189ecf9c42418643bc958ffe8"}},"vendorAcquisition":{"method":"same-release-commit-ci-artifact","workflowRunId":36711283268,"artifactId":11094228249,"artifactName":"ffmpeg-wasm-video-audio-extractor-c0f90882b9b9e5a724f10b1ae3e17a25d0b12d9c","artifactDigest":"sha256:01bf79ba9193d07740afe5f1c4ee0d765383d42928b871be03df6f94d19e4f5a","note":"Vendored core files were refreshed from the successful main CI artifact built from the exact v1.10.0 release commit. The production pin above is the tagged GitHub Release asset and its SHA-256."},"developmentOnly":false},"files":{"ffmpeg.js.gz":{"bytes":18941,"sha256":"2bbffacb4f533ba4850140e0ed95c365cc57d815a4f170a0c025ae21f05c0a06"},"ffmpeg.wasm.gz":{"bytes":775785,"sha256":"6374d38009444f03dcfe2bcd3adb60cda274914b3cab798c1cc15dfca9759558"},"browser-ffmpeg.js":{"bytes":27886,"sha256":"698798d1401380e4987c34293e6cf45756ef6cc8a9ca21635685fa4afe0fd1dd"}}}}};
     const EMBEDDED_ASSET_BUNDLE={"schemaVersion":2,"dependencies":{}};
     window.StandaloneAssets=Object.freeze({
       manifest:BUILD_MANIFEST,
       async bytesAsync(dependencyId,assetKey){const a=EMBEDDED_ASSET_BUNDLE.dependencies?.[dependencyId]?.assets?.[assetKey];if(!a)throw new Error(`Embedded asset not found: ${dependencyId}/${assetKey}`);const b=atob(a.base64);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);if(a.compression!=='gzip')return u;const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())},
       async blobUrlAsync(dependencyId,assetKey){const bytes=await this.bytesAsync(dependencyId,assetKey);return URL.createObjectURL(new Blob([bytes]))}
     });
-    const state={waveLoop:false,trimEndAuto:true,wavePreview:null,waveLoading:false,waveAbort:null,waveRequestId:0,waveErrorKey:null,preEditOutputMode:null,trimMode:'full',trimStart:'0:00',trimEnd:'',gainMode:'none',phase:'empty',generation:0,operationId:0,file:null,report:null,selectedIndex:null,runner:null,runtimePromise:null,abort:null,result:null,attempt:null,sourceErrorKey:null,language:null,draftChanged:false,outputMode:'copy',aacBitrateKbps:192,mp3BitrateKbps:192,mp3Channels:2};
+    const state={waveLoop:false,trimEndAuto:true,wavePreview:null,waveLoading:false,waveAbort:null,waveRequestId:0,waveErrorKey:null,preEditOutputMode:null,trimMode:'full',trimStart:'0:00',trimEnd:'',gainMode:'none',phase:'empty',generation:0,operationId:0,file:null,report:null,selectedIndex:null,runner:null,abort:null,result:null,attempt:null,sourceErrorKey:null,language:null,draftChanged:false,outputMode:'copy',aacBitrateKbps:192,mp3BitrateKbps:192,mp3Channels:2};
     const $=s=>document.querySelector(s); const $$=s=>[...document.querySelectorAll(s)];
     const storageKeys={language:'video-audio-extractor.language',outputMode:'video-audio-extractor.output-mode',aacBitrate:'video-audio-extractor.aac-bitrate',mp3Bitrate:'video-audio-extractor.mp3-bitrate',mp3Channels:'video-audio-extractor.mp3-channels'};
     const translations={
-      ja:{buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'本体ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',thirdPartyTitle:'使用ライブラリ・ライセンス',thirdPartyBody:'FFmpegは動画の解析と音声処理に、LAMEはMP3への変換に使っています。',thirdPartyNotices:'ライセンスとソースコード',wholeRange:'全体',chooseRange:'区間を指定',selectionLength:'選択区間の長さ',resetRange:'全体に戻す',usePlayhead:'再生位置を使う',wavePlayRange:'選択区間を試聴',waveLoop:'区間を繰り返す',badStart:'開始を秒数または 分:秒 で入力してください。',badEnd:'終了を秒数または 分:秒 で入力してください。',pastEnd:'音声の長さ（{time}）の範囲内で指定してください。',reversedRange:'終了を開始より後の時刻にしてください。',sourceTitle:'入力動画',trackSection:'音声トラック',outputFormatTitle:'出力形式',keepFormat:'元のまま',oneTrack:'音声1トラック',trackCount:'音声{count}トラック',qualityTitle:'音質・チャンネル',qualityOnly:'音質',editTitle:'範囲・音量を編集',normalized:'音量を正規化',dockTitle:'抽出と保存',editAgain:'設定を変更',extractFormat:'{format}で取り出す',previousSave:'前の結果を保存 · {name}',copyHint:'元の音声を再圧縮せずに取り出します。',mp3Hint:'幅広い機器やアプリで再生できます。',m4aHint:'AACで音質を保ちながらサイズを抑えます。',wavHint:'編集に使いやすい非圧縮音声です。',wavQuality:'元のトラックのサンプルレートで16ビットPCMに変換します。',copyQuality:'元の音質とチャンネル数を保持します。',sourceReady:'動画を読み込みました。出力形式を選べます。',listenTrack:'試聴',stopListen:'試聴を停止',prepareListen:'{track} の試聴を準備しています…',playingTrack:'試聴中 · {track}',listenReady:'{track} を再生できます。',listenFailed:'このトラックは試聴できません。抽出するトラックとして選択できます。',listenTooLarge:'このトラックは試聴用の容量上限を超えています。全体の抽出は利用できます。',brandMeta:'動画の音声を取り出す・変換する',helpTitle:'使い方と注意事項',close:'閉じる',introTitle:'動画から音声を取り出す',lead:'動画に入っている音声を、そのまま取り出すかM4A / MP3 / WAVへ変換して保存します。',localBadge:'完全ローカル処理',videoTitle:'動画',videoBody:'端末内の動画を選ぶと、音声トラックを確認します。',dropTitle:'動画をここにドロップ',dropBody:'MP4 / MOV / MKV / WebM など',chooseVideo:'動画を選択',fileFallback:'ファイルから選択',replaceVideo:'動画を変更',inspecting:'動画を確認しています…',audioTitle:'音声',audioBody:'音声が複数ある場合だけ、取り出すトラックを選びます。',singleTrack:'音声トラックは1つです。この音声を取り出します。',formatTitle:'形式',formatBody:'保存方法を選びます。元の音質のまま取り出すほか、M4A / MP3 / WAVへ変換できます。',originalQuality:'元の音質のまま',originalQualityBody:'再圧縮せず音声だけを取り出します。速く、音質も変わりません。',m4aBody:'AACへ変換します。互換性とファイルサイズのバランスが取りやすい形式です。',mp3Body:'MP3へ変換します。幅広い機器やアプリで再生しやすい形式です。',wavBody:'PCM 16bitへ変換します。圧縮しないためファイルサイズは大きくなります。',aacBitrate:'M4Aの音質',mp3Bitrate:'MP3の音質',mp3ChannelsSetting:'チャンネル',stereo:'ステレオ',mono:'モノラル',mp3ChannelWarning:'3チャンネル以上の音声は、MP3ではステレオまたはモノラルへ変換されます。',waveRetry:'波形を再読み込み',waveCancelled:'波形の準備をキャンセルしました。',waveLoading:'波形を準備しています…',waveError:'波形を読み込めませんでした。時刻を入力して抽出することはできます。',waveNoPreview:'この音声はプレビューできません。時刻を入力して抽出してください。',wavePlay:'再生',wavePause:'一時停止',waveMarkStart:'現在位置を開始に',waveMarkEnd:'現在位置を終了に',waveStartSlider:'開始位置',waveEndSlider:'終了位置',waveStartShort:'始',waveEndShort:'終',wavePlotLabel:'音声波形。押して再生位置を移動',trimTitle:'抽出する時間',trimModeTitle:'範囲',trimFull:'動画全体',trimRange:'時間を指定',trimStart:'開始',trimEnd:'終了',trimEndPlaceholder:'最後まで',volumeTitle:'音量',gainNone:'変更しない',gainNormalize:'ピークを -1 dBFS に正規化',editFormats:'編集した音声はWAV・MP3・M4Aで保存できます。',trimInvalid:'開始・終了時刻を確認してください。終了は開始より後に指定します。',trimDurationUnknown:'この動画は長さを確認できないため、時間・音量加工ができません。',editTooLarge:'編集用の音声が容量の上限を超えるため、時間・音量を変更できません。',editMultichannel:'3チャンネル以上の音声には、この加工を適用できません。',editUnsupported:'この音声はWAVへの変換に対応していないため、加工できません。',editCapacity:'編集用の音声容量（概算） {needed} MiB / 上限 {limit} MiB',editMetadataMissing:'音声のチャンネル数またはサンプルレートを確認できないため、時間・音量を変更できません。',editSampleRate:'時間・音量の変更は 8～192 kHz の音声に対応しています。',editClearToExtract:'トラック全体を取り出すには、範囲を「動画全体」、音量を「変更しない」に戻してください。',editFullAvailable:'トラック全体の抽出は利用できます。',resultFullTrack:'トラック全体',resultRangeLabel:'抽出範囲',outputFilename:'出力ファイル名',outputDetails:'出力情報',extractAudio:'音声を取り出す',extracting:'音声を取り出しています…',converting:'音声を変換しています…',cancel:'キャンセル',cancelling:'キャンセルしています…',resultTitle:'結果',resultBody:'作成した音声を確認して保存します。',resultEmpty:'音声を取り出すと、ここに結果が表示されます。',complete:'音声を取り出しました。',resultFormat:'形式',resultDuration:'長さ',resultSize:'サイズ',extractAgain:'設定を変えてもう一度',tabVideo:'動画',tabAudio:'音声',tabFormat:'形式',tabResult:'結果',none:'なし',helpBasicsTitle:'基本操作',help1:'動画を選びます。音声が複数あれば、試聴して取り出すトラックを選べます。',help2:'保存形式を選びます。区間を指定すると、波形で範囲を調整して試聴できます。',help3:'下部のボタンで取り出し、ファイル名と区間を確認して同じ場所で保存します。',helpPrivacyTitle:'プライバシー',helpPrivacyBody:'選んだ動画と作成した音声はブラウザー内だけで処理され、このアプリから外部へ送信されません。',helpStorageTitle:'端末に保存する設定',helpStorageBody:'言語、最後に選んだ保存形式、M4A / MP3のビットレート、MP3のモノラル / ステレオ設定だけをブラウザーに保存します。動画名、ファイル内容、処理履歴、生成音声は保存しません。',helpOfflineTitle:'オフライン利用',helpOfflineBody:'処理エンジンをHTML内に含み、実行中の外部通信はありません。保存したHTMLは対応ブラウザーで file:// から直接開いて使えます。',helpLimitsTitle:'対応範囲',helpLimitsNote:'音声がない動画からは抽出できません。プレビューできない形式でも、作成した音声は保存できます。',helpLimitsBody:'無劣化抽出は AAC→M4A、ALAC→M4A、MP3→MP3、Opus→OPUS、Vorbis→OGG、FLAC→FLAC を検証済みです。変換は M4A（AAC 128 / 192 / 256 kbps）、MP3（128 / 192 / 256 / 320 kbps、モノラル / ステレオ）、WAV（PCM 16bit）に対応します。AC-3 / E-AC-3 はこのバージョンでは未対応です。',confirmTitle:'確認',openNewVideo:'開く',replaceConfirm:'新しい動画を開きますか？ まだ保存していない音声があります。',noAudio:'この動画には音声がありません。',audioOnly:'音声ファイルが選ばれています。このツールは動画から音声を取り出すためのものです。',inspectFailed:'動画を確認できませんでした。対応していない形式か、ファイルが壊れている可能性があります。',copyUnavailable:'この音声は元の音質のままでは保存できません。M4A、MP3、WAVのいずれかへの変換を選んでください。',defaultTrack:'標準',unknown:'不明',channels:'ch',saveFormat:'{format}を保存',saved:'保存を開始しました',cancelled:'処理をキャンセルしました',processFailed:'音声を取り出せませんでした。別の音声トラックまたは動画で試してください。',processFailedTitle:'処理に失敗しました',cancelledTitle:'処理をキャンセルしました',previousResultKept:'前回作成した音声はそのまま利用できます。',noResultCreated:'新しい音声ファイルは作成されませんでした。',backToSettings:'設定に戻る',retry:'もう一度試す',notSavedYet:'保存できます',savedState:'保存操作を開始しました',saveAgain:'もう一度保存',previewUnavailable:'このブラウザーでは作成した音声をプレビューできません。ファイルの保存はできます。',approx:'目安 {size}',copyMethod:'再圧縮なし',m4aMethod:'AAC {bitrate} kbps',mp3Method:'MP3 {bitrate} kbps · {channels}',wavMethod:'PCM 16bit',trackLabel:'音声 {n}',runtimeFailed:'音声処理の準備に失敗しました。最新のChromeまたはEdgeで開き直してください。',diagnosticTitle:'詳細情報',workflowNav:'操作手順',audioPreviewLabel:'作成した音声のプレビュー',switchLanguage:'英語に切り替え',processing:'処理中',memoryError:'ブラウザーの利用可能メモリが不足しました。ほかのタブを閉じるか、短い動画で試してください。',formatProcessError:'この音声と選んだ保存形式の組み合わせを処理できませんでした。別の形式を選んでください。',outputWriteError:'音声ファイルの作成を完了できませんでした。設定を変えてもう一度試してください。',genericVideo:'動画',audioCodecLabel:'音声形式',bitrateLabel:'ビットレート',sampleRateLabel:'サンプルレート',channelsLabel:'チャンネル'},
-      en:{buildInfo:'About this app',appVersion:'Version',appLicense:'App license',builtAt:'Built at',licenseTextTitle:'Full license text',thirdPartyTitle:'Libraries and licenses',thirdPartyBody:'FFmpeg inspects videos and processes audio. LAME encodes MP3 files.',thirdPartyNotices:'Licenses and source code',wholeRange:'Full track',chooseRange:'Select range',selectionLength:'Selection length',resetRange:'Reset range',usePlayhead:'Use playhead',wavePlayRange:'Play selected range',waveLoop:'Repeat selection',badStart:'Enter a start time in seconds or m:ss.',badEnd:'Enter an end time in seconds or m:ss.',pastEnd:'Keep both times within the track ({time}).',reversedRange:'Set the end later than the start.',sourceTitle:'Source video',trackSection:'Audio tracks',outputFormatTitle:'Output format',keepFormat:'Original',oneTrack:'1 audio track',trackCount:'{count} audio tracks',qualityTitle:'Quality & channels',qualityOnly:'Audio quality',editTitle:'Edit range & volume',normalized:'Normalized',dockTitle:'Extract and save',editAgain:'Change settings',extractFormat:'Extract {format}',previousSave:'Save previous result · {name}',copyHint:'Keep the original audio without re-encoding.',mp3Hint:'Plays on a wide range of devices and apps.',m4aHint:'AAC balances audio quality and file size.',wavHint:'Uncompressed audio for editing.',wavQuality:'16-bit PCM at the source track’s sample rate.',copyQuality:'Preserves the original quality and channel count.',sourceReady:'Video ready. Choose an output format.',listenTrack:'Listen',stopListen:'Stop preview',prepareListen:'Preparing a preview of {track}…',playingTrack:'Listening to {track}',listenReady:'Ready to play {track}.',listenFailed:'Preview is unavailable. You can still select this track for extraction.',listenTooLarge:'This track exceeds the preview size limit. Whole-track extraction is still available.',brandMeta:'Extract or convert video audio',helpTitle:'How to use & notes',close:'Close',introTitle:'Extract audio from a video',lead:'Save video audio unchanged or convert it to M4A / MP3 / WAV.',localBadge:'Fully local processing',videoTitle:'Video',videoBody:'Choose a video on this device to inspect its audio tracks.',dropTitle:'Drop a video here',dropBody:'MP4 / MOV / MKV / WebM and more',chooseVideo:'Choose video',fileFallback:'Choose from files',replaceVideo:'Change video',inspecting:'Inspecting video…',audioTitle:'Audio',audioBody:'Choose a track only when the video contains multiple audio tracks.',singleTrack:'This video has one audio track. It will be extracted.',formatTitle:'Format',formatBody:'Choose how to save the audio: unchanged, M4A, MP3, or WAV.',originalQuality:'Keep original quality',originalQualityBody:'Copies only the audio without re-encoding. It is fast and does not change audio quality.',m4aBody:'Converts to AAC. A practical balance of compatibility and file size.',mp3Body:'Converts to MP3 for broad playback compatibility across devices and apps.',wavBody:'Converts to 16-bit PCM. It is uncompressed, so files are much larger.',aacBitrate:'M4A quality',mp3Bitrate:'MP3 quality',mp3ChannelsSetting:'Channels',stereo:'Stereo',mono:'Mono',mp3ChannelWarning:'Audio with more than 2 channels is converted to stereo or mono for MP3.',waveRetry:'Reload waveform',waveCancelled:'Waveform preparation was cancelled.',waveLoading:'Preparing waveform…',waveError:'Could not load the waveform. You can still enter the times manually.',waveNoPreview:'Preview unavailable for this audio. Enter the times to extract it.',wavePlay:'Play',wavePause:'Pause',waveMarkStart:'Set start here',waveMarkEnd:'Set end here',waveStartSlider:'Start position',waveEndSlider:'End position',waveStartShort:'IN',waveEndShort:'OUT',wavePlotLabel:'Audio waveform. Click or tap to seek',trimTitle:'Extracted segment',trimModeTitle:'Range',trimFull:'Whole video',trimRange:'Set a time range',trimStart:'Start',trimEnd:'End',trimEndPlaceholder:'To end of video',volumeTitle:'Volume',gainNone:'Unchanged',gainNormalize:'Normalize peak to -1 dBFS',editFormats:'Save edited audio as WAV, MP3 or M4A.',trimInvalid:'Check the start/end times. End must be after Start.',trimDurationUnknown:'The duration of this video is unknown, so time and volume edits are unavailable.',editTooLarge:'The decoded track exceeds the size limit for time and volume edits.',editMultichannel:'Editing audio with more than two channels is not supported.',editUnsupported:'This audio cannot be converted to WAV for editing.',editCapacity:'Estimated decoded audio for editing · {needed} MiB / {limit} MiB limit',editMetadataMissing:'Time and volume edits need a known channel count and sample rate.',editSampleRate:'Time and volume edits support sample rates from 8 to 192 kHz.',editClearToExtract:'To extract the whole track, choose the full video and turn off volume changes.',editFullAvailable:'You can still extract the full track.',resultFullTrack:'Full track',resultRangeLabel:'Extracted range',outputFilename:'Output filename',outputDetails:'Output details',extractAudio:'Extract audio',extracting:'Extracting audio…',converting:'Converting audio…',cancel:'Cancel',cancelling:'Cancelling…',resultTitle:'Result',resultBody:'Review the created audio and save it.',resultEmpty:'The result will appear here after extraction.',complete:'Audio extracted.',resultFormat:'Format',resultDuration:'Duration',resultSize:'Size',extractAgain:'Change settings and extract again',tabVideo:'Video',tabAudio:'Audio',tabFormat:'Format',tabResult:'Result',none:'None',helpBasicsTitle:'Basics',help1:'Choose a video. If it has multiple tracks, listen and select the one to extract.',help2:'Choose a format. Select a range to adjust it on the waveform and listen to it.',help3:'Extract below, check the filename and range, then save in the same place.',helpPrivacyTitle:'Privacy',helpPrivacyBody:'The selected video and created audio are processed only in your browser and are not sent outside this app.',helpStorageTitle:'Settings saved on this device',helpStorageBody:'Only the UI language, last output format, M4A / MP3 bitrate, and MP3 mono / stereo setting are saved in browser storage. Video names, file contents, processing history, and generated audio are not stored.',helpOfflineTitle:'Offline use',helpOfflineBody:'The processing engine is embedded in the HTML and there is no runtime external network access. A saved HTML file can be opened directly with file:// in a supported browser.',helpLimitsTitle:'Supported scope',helpLimitsNote:'Videos without audio cannot be extracted. You can still save generated audio if preview is unavailable.',helpLimitsBody:'Lossless extraction covers AAC→M4A, ALAC→M4A, MP3→MP3, Opus→OPUS, Vorbis→OGG, and FLAC→FLAC. Conversion supports M4A (AAC 128 / 192 / 256 kbps), MP3 (128 / 192 / 256 / 320 kbps, mono / stereo), and WAV (PCM 16-bit). AC-3 / E-AC-3 are not exposed in this version.',confirmTitle:'Confirm',openNewVideo:'Open',replaceConfirm:'Open a new video? You have audio that has not been saved yet.',noAudio:'This video has no audio.',audioOnly:'An audio file was selected. This tool is for extracting audio from a video.',inspectFailed:'The video could not be inspected. The format may be unsupported or the file may be damaged.',copyUnavailable:'This audio cannot be saved unchanged. Choose M4A, MP3, or WAV conversion instead.',defaultTrack:'Default',unknown:'Unknown',channels:'ch',saveFormat:'Save {format}',saved:'Download started',cancelled:'Processing cancelled',processFailed:'The audio could not be created. Change the settings and try again.',processFailedTitle:'Processing failed',cancelledTitle:'Processing cancelled',previousResultKept:'The previously created audio is still available.',noResultCreated:'No new audio file was created.',backToSettings:'Back to settings',retry:'Try again',notSavedYet:'Ready to save',savedState:'Download started',saveAgain:'Save again',previewUnavailable:'This browser cannot preview the created audio, but you can still save the file.',approx:'Approx. {size}',copyMethod:'No re-encoding',m4aMethod:'AAC {bitrate} kbps',mp3Method:'MP3 {bitrate} kbps · {channels}',wavMethod:'PCM 16-bit',trackLabel:'Audio {n}',runtimeFailed:'Could not prepare audio processing. Reopen the app in a current Chrome or Edge browser.',diagnosticTitle:'Technical details',workflowNav:'Workflow steps',audioPreviewLabel:'Preview of created audio',switchLanguage:'Switch to Japanese',processing:'Processing',memoryError:'The browser ran out of available memory. Close other tabs or try a shorter video.',formatProcessError:'This audio could not be processed with the selected output format. Choose another format.',outputWriteError:'The audio file could not be completed. Change the settings and try again.',genericVideo:'Video',audioCodecLabel:'Audio format',bitrateLabel:'Bitrate',sampleRateLabel:'Sample rate',channelsLabel:'Channels'}
+      ja:{buildInfo:'アプリ情報',appVersion:'バージョン',appLicense:'本体ライセンス',builtAt:'生成日時',licenseTextTitle:'ライセンス全文',thirdPartyTitle:'使用ライブラリ・ライセンス',thirdPartyBody:'FFmpegは動画の解析と音声処理に、LAMEはMP3への変換に使っています。',thirdPartyNotices:'ライセンスとソースコード',wholeRange:'全体',chooseRange:'区間を指定',selectionLength:'選択区間の長さ',resetRange:'全体に戻す',usePlayhead:'再生位置を使う',wavePlayRange:'選択区間を試聴',waveLoop:'区間を繰り返す',badStart:'開始を秒数または 分:秒 で入力してください。',badEnd:'終了を秒数または 分:秒 で入力してください。',pastEnd:'音声の長さ（{time}）の範囲内で指定してください。',reversedRange:'終了を開始より後の時刻にしてください。',sourceTitle:'入力動画',trackSection:'音声トラック',outputFormatTitle:'出力形式',keepFormat:'元のまま',oneTrack:'音声1トラック',trackCount:'音声{count}トラック',qualityTitle:'音質・チャンネル',qualityOnly:'音質',editTitle:'範囲・音量を編集',normalized:'音量を正規化',dockTitle:'抽出と保存',editAgain:'設定を変更',extractFormat:'{format}で取り出す',previousSave:'前の結果を保存 · {name}',copyHint:'元の音声を再圧縮せずに取り出します。',mp3Hint:'幅広い機器やアプリで再生できます。',m4aHint:'AACで音質を保ちながらサイズを抑えます。',wavHint:'編集に使いやすい非圧縮音声です。',wavQuality:'元のトラックのサンプルレートで16ビットPCMに変換します。',copyQuality:'元の音質とチャンネル数を保持します。',sourceReady:'動画を読み込みました。出力形式を選べます。',listenTrack:'試聴',stopListen:'試聴を停止',prepareListen:'{track} の試聴を準備しています…',playingTrack:'試聴中 · {track}',listenReady:'{track} を再生できます。',listenFailed:'このトラックは試聴できません。抽出するトラックとして選択できます。',listenTooLarge:'このトラックは試聴用の容量上限を超えています。全体の抽出は利用できます。',brandMeta:'動画の音声を取り出す・変換する',helpTitle:'使い方と注意事項',close:'閉じる',introTitle:'動画から音声を取り出す',lead:'動画に入っている音声を、そのまま取り出すかM4A / MP3 / WAVへ変換して保存します。',localBadge:'完全ローカル処理',videoTitle:'動画',videoBody:'端末内の動画を選ぶと、音声トラックを確認します。',dropTitle:'動画をここにドロップ',dropBody:'MP4 / MOV / MKV / WebM など',chooseVideo:'動画を選択',fileFallback:'ファイルから選択',replaceVideo:'動画を変更',inspecting:'動画を確認しています…',audioTitle:'音声',audioBody:'音声が複数ある場合だけ、取り出すトラックを選びます。',singleTrack:'音声トラックは1つです。この音声を取り出します。',formatTitle:'形式',formatBody:'保存方法を選びます。元の音質のまま取り出すほか、M4A / MP3 / WAVへ変換できます。',originalQuality:'元の音質のまま',originalQualityBody:'再圧縮せず音声だけを取り出します。速く、音質も変わりません。',m4aBody:'AACへ変換します。互換性とファイルサイズのバランスが取りやすい形式です。',mp3Body:'MP3へ変換します。幅広い機器やアプリで再生しやすい形式です。',wavBody:'PCM 16bitへ変換します。圧縮しないためファイルサイズは大きくなります。',aacBitrate:'M4Aの音質',mp3Bitrate:'MP3の音質',mp3ChannelsSetting:'チャンネル',stereo:'ステレオ',mono:'モノラル',mp3ChannelWarning:'3チャンネル以上の音声は、MP3ではステレオまたはモノラルへ変換されます。',waveRetry:'波形を再読み込み',waveCancelled:'波形の準備をキャンセルしました。',waveLoading:'波形を準備しています…',waveError:'波形を読み込めませんでした。時刻を入力して抽出することはできます。',waveNoPreview:'この音声はプレビューできません。時刻を入力して抽出してください。',wavePlay:'再生',wavePause:'一時停止',waveMarkStart:'現在位置を開始に',waveMarkEnd:'現在位置を終了に',waveStartSlider:'開始位置',waveEndSlider:'終了位置',waveStartShort:'始',waveEndShort:'終',wavePlotLabel:'音声波形。押して再生位置を移動',trimTitle:'抽出する時間',trimModeTitle:'範囲',trimFull:'動画全体',trimRange:'時間を指定',trimStart:'開始',trimEnd:'終了',trimEndPlaceholder:'最後まで',volumeTitle:'音量',gainNone:'変更しない',gainNormalize:'ピークを -1 dBFS に正規化',editFormats:'編集した音声はWAV・MP3・M4Aで保存できます。',trimInvalid:'開始・終了時刻を確認してください。終了は開始より後に指定します。',trimDurationUnknown:'この動画は長さを確認できないため、時間・音量加工ができません。',editTooLarge:'編集用の一時メモリが上限を超えるため、範囲や音量を変更できません。',editMultichannel:'3チャンネル以上の音声には、この加工を適用できません。',editUnsupported:'この音声はWAVへの変換に対応していないため、加工できません。',editCapacity:'編集用の一時メモリ（概算） {needed} MiB / 上限 {limit} MiB',editMetadataMissing:'音声のチャンネル数またはサンプルレートを確認できないため、時間・音量を変更できません。',editSampleRate:'時間・音量の変更は 8～192 kHz の音声に対応しています。',editClearToExtract:'トラック全体を取り出すには、範囲を「全体」、音量を「変更しない」に戻してください。',editFullAvailable:'トラック全体の抽出は利用できます。',resultFullTrack:'トラック全体',resultRangeLabel:'抽出範囲',outputFilename:'出力ファイル名',outputDetails:'出力情報',extractAudio:'音声を取り出す',extracting:'音声を取り出しています…',converting:'音声を変換しています…',cancel:'キャンセル',cancelling:'キャンセルしています…',resultTitle:'結果',resultBody:'作成した音声を確認して保存します。',resultEmpty:'音声を取り出すと、ここに結果が表示されます。',complete:'音声を取り出しました。',resultFormat:'形式',resultDuration:'長さ',resultSize:'サイズ',extractAgain:'設定を変えてもう一度',tabVideo:'動画',tabAudio:'音声',tabFormat:'形式',tabResult:'結果',none:'なし',helpBasicsTitle:'基本操作',help1:'動画を選びます。音声が複数あれば、試聴して取り出すトラックを選べます。',help2:'保存形式を選びます。区間を指定すると、波形で範囲を調整して試聴できます。',help3:'下部のボタンで取り出し、ファイル名と区間を確認して同じ場所で保存します。',helpPrivacyTitle:'プライバシー',helpPrivacyBody:'選んだ動画と作成した音声はブラウザー内だけで処理され、このアプリから外部へ送信されません。',helpStorageTitle:'端末に保存する設定',helpStorageBody:'言語、最後に選んだ保存形式、M4A / MP3のビットレート、MP3のモノラル / ステレオ設定だけをブラウザーに保存します。動画名、ファイル内容、処理履歴、生成音声は保存しません。',helpOfflineTitle:'オフライン利用',helpOfflineBody:'処理エンジンをHTML内に含み、実行中の外部通信はありません。保存したHTMLは対応ブラウザーで file:// から直接開いて使えます。',helpLimitsTitle:'対応範囲',helpEditing:'動画の確認中や音声の抽出中はキャンセルできます。編集時はトラック全体を展開し、保存形式とビットレートに応じて一時メモリを見積もります。上限を超えても、範囲や音量を変えずに全体を取り出せます。',helpResampling:'192 kHzの音声は、M4Aへの変換で96 kHz、MP3への変換で48 kHzになります。',helpLimitsNote:'音声がない動画からは抽出できません。プレビューできない形式でも、作成した音声は保存できます。',helpLimitsBody:'無劣化抽出は AAC→M4A、ALAC→M4A、MP3→MP3、Opus→OPUS、Vorbis→OGG、FLAC→FLAC を検証済みです。変換は M4A（AAC 128 / 192 / 256 kbps）、MP3（128 / 192 / 256 / 320 kbps、モノラル / ステレオ）、WAV（PCM 16bit）に対応します。AC-3 / E-AC-3 はこのバージョンでは未対応です。',confirmTitle:'確認',openNewVideo:'開く',replaceConfirm:'新しい動画を開きますか？ まだ保存していない音声があります。',noAudio:'この動画には音声がありません。',audioOnly:'音声ファイルが選ばれています。このツールは動画から音声を取り出すためのものです。',inspectFailed:'動画を確認できませんでした。対応していない形式か、ファイルが壊れている可能性があります。',copyUnavailable:'この音声は元の音質のままでは保存できません。M4A、MP3、WAVのいずれかへの変換を選んでください。',defaultTrack:'標準',unknown:'不明',channels:'ch',saveFormat:'{format}を保存',saved:'保存を開始しました',cancelled:'処理をキャンセルしました',processFailed:'音声を取り出せませんでした。別の音声トラックまたは動画で試してください。',processFailedTitle:'処理に失敗しました',cancelledTitle:'処理をキャンセルしました',previousResultKept:'前回作成した音声はそのまま利用できます。',noResultCreated:'新しい音声ファイルは作成されませんでした。',backToSettings:'設定に戻る',retry:'もう一度試す',notSavedYet:'保存できます',savedState:'保存操作を開始しました',saveAgain:'もう一度保存',previewUnavailable:'このブラウザーでは作成した音声をプレビューできません。ファイルの保存はできます。',approx:'目安 {size}',copyMethod:'再圧縮なし',m4aMethod:'AAC {bitrate} kbps',mp3Method:'MP3 {bitrate} kbps · {channels}',wavMethod:'PCM 16bit',trackLabel:'音声 {n}',fileReadFailed:'動画を読み取れませんでした。ファイルを選び直してください。保存したHTMLで問題が続く場合は、ChromeまたはEdgeで開いてください。',runtimeFailed:'音声処理の準備に失敗しました。最新のChromeまたはEdgeで開き直してください。',diagnosticTitle:'詳細情報',workflowNav:'操作手順',audioPreviewLabel:'作成した音声のプレビュー',switchLanguage:'英語に切り替え',processing:'処理中',memoryError:'ブラウザーの利用可能メモリが不足しました。ほかのタブを閉じるか、短い動画で試してください。',formatProcessError:'この音声と選んだ保存形式の組み合わせを処理できませんでした。別の形式を選んでください。',outputWriteError:'音声ファイルの作成を完了できませんでした。設定を変えてもう一度試してください。',genericVideo:'動画',audioCodecLabel:'音声形式',bitrateLabel:'ビットレート',sampleRateLabel:'サンプルレート',channelsLabel:'チャンネル'},
+      en:{buildInfo:'About this app',appVersion:'Version',appLicense:'App license',builtAt:'Built at',licenseTextTitle:'Full license text',thirdPartyTitle:'Libraries and licenses',thirdPartyBody:'FFmpeg inspects videos and processes audio. LAME encodes MP3 files.',thirdPartyNotices:'Licenses and source code',wholeRange:'Full track',chooseRange:'Select range',selectionLength:'Selection length',resetRange:'Reset range',usePlayhead:'Use playhead',wavePlayRange:'Play selected range',waveLoop:'Repeat selection',badStart:'Enter a start time in seconds or m:ss.',badEnd:'Enter an end time in seconds or m:ss.',pastEnd:'Keep both times within the track ({time}).',reversedRange:'Set the end later than the start.',sourceTitle:'Source video',trackSection:'Audio tracks',outputFormatTitle:'Output format',keepFormat:'Original',oneTrack:'1 audio track',trackCount:'{count} audio tracks',qualityTitle:'Quality & channels',qualityOnly:'Audio quality',editTitle:'Edit range & volume',normalized:'Normalized',dockTitle:'Extract and save',editAgain:'Change settings',extractFormat:'Extract {format}',previousSave:'Save previous result · {name}',copyHint:'Keep the original audio without re-encoding.',mp3Hint:'Plays on a wide range of devices and apps.',m4aHint:'AAC balances audio quality and file size.',wavHint:'Uncompressed audio for editing.',wavQuality:'16-bit PCM at the source track’s sample rate.',copyQuality:'Preserves the original quality and channel count.',sourceReady:'Video ready. Choose an output format.',listenTrack:'Listen',stopListen:'Stop preview',prepareListen:'Preparing a preview of {track}…',playingTrack:'Listening to {track}',listenReady:'Ready to play {track}.',listenFailed:'Preview is unavailable. You can still select this track for extraction.',listenTooLarge:'This track exceeds the preview size limit. Whole-track extraction is still available.',brandMeta:'Extract or convert video audio',helpTitle:'How to use & notes',close:'Close',introTitle:'Extract audio from a video',lead:'Save video audio unchanged or convert it to M4A / MP3 / WAV.',localBadge:'Fully local processing',videoTitle:'Video',videoBody:'Choose a video on this device to inspect its audio tracks.',dropTitle:'Drop a video here',dropBody:'MP4 / MOV / MKV / WebM and more',chooseVideo:'Choose video',fileFallback:'Choose from files',replaceVideo:'Change video',inspecting:'Inspecting video…',audioTitle:'Audio',audioBody:'Choose a track only when the video contains multiple audio tracks.',singleTrack:'This video has one audio track. It will be extracted.',formatTitle:'Format',formatBody:'Choose how to save the audio: unchanged, M4A, MP3, or WAV.',originalQuality:'Keep original quality',originalQualityBody:'Copies only the audio without re-encoding. It is fast and does not change audio quality.',m4aBody:'Converts to AAC. A practical balance of compatibility and file size.',mp3Body:'Converts to MP3 for broad playback compatibility across devices and apps.',wavBody:'Converts to 16-bit PCM. It is uncompressed, so files are much larger.',aacBitrate:'M4A quality',mp3Bitrate:'MP3 quality',mp3ChannelsSetting:'Channels',stereo:'Stereo',mono:'Mono',mp3ChannelWarning:'Audio with more than 2 channels is converted to stereo or mono for MP3.',waveRetry:'Reload waveform',waveCancelled:'Waveform preparation was cancelled.',waveLoading:'Preparing waveform…',waveError:'Could not load the waveform. You can still enter the times manually.',waveNoPreview:'Preview unavailable for this audio. Enter the times to extract it.',wavePlay:'Play',wavePause:'Pause',waveMarkStart:'Set start here',waveMarkEnd:'Set end here',waveStartSlider:'Start position',waveEndSlider:'End position',waveStartShort:'IN',waveEndShort:'OUT',wavePlotLabel:'Audio waveform. Click or tap to seek',trimTitle:'Extracted segment',trimModeTitle:'Range',trimFull:'Whole video',trimRange:'Set a time range',trimStart:'Start',trimEnd:'End',trimEndPlaceholder:'To end of video',volumeTitle:'Volume',gainNone:'Unchanged',gainNormalize:'Normalize peak to -1 dBFS',editFormats:'Save edited audio as WAV, MP3 or M4A.',trimInvalid:'Check the start/end times. End must be after Start.',trimDurationUnknown:'The duration of this video is unknown, so time and volume edits are unavailable.',editTooLarge:'Editing this track would exceed the temporary memory limit.',editMultichannel:'Editing audio with more than two channels is not supported.',editUnsupported:'This audio cannot be converted to WAV for editing.',editCapacity:'Estimated temporary memory for editing · {needed} MiB / {limit} MiB limit',editMetadataMissing:'Time and volume edits need a known channel count and sample rate.',editSampleRate:'Time and volume edits support sample rates from 8 to 192 kHz.',editClearToExtract:'To extract the whole track, select Full track and set volume to Unchanged.',editFullAvailable:'You can still extract the full track.',resultFullTrack:'Full track',resultRangeLabel:'Extracted range',outputFilename:'Output filename',outputDetails:'Output details',extractAudio:'Extract audio',extracting:'Extracting audio…',converting:'Converting audio…',cancel:'Cancel',cancelling:'Cancelling…',resultTitle:'Result',resultBody:'Review the created audio and save it.',resultEmpty:'The result will appear here after extraction.',complete:'Audio extracted.',resultFormat:'Format',resultDuration:'Duration',resultSize:'Size',extractAgain:'Change settings and extract again',tabVideo:'Video',tabAudio:'Audio',tabFormat:'Format',tabResult:'Result',none:'None',helpBasicsTitle:'Basics',help1:'Choose a video. If it has multiple tracks, listen and select the one to extract.',help2:'Choose a format. Select a range to adjust it on the waveform and listen to it.',help3:'Extract below, check the filename and range, then save in the same place.',helpPrivacyTitle:'Privacy',helpPrivacyBody:'The selected video and created audio are processed only in your browser and are not sent outside this app.',helpStorageTitle:'Settings saved on this device',helpStorageBody:'Only the UI language, last output format, M4A / MP3 bitrate, and MP3 mono / stereo setting are saved in browser storage. Video names, file contents, processing history, and generated audio are not stored.',helpOfflineTitle:'Offline use',helpOfflineBody:'The processing engine is embedded in the HTML and there is no runtime external network access. A saved HTML file can be opened directly with file:// in a supported browser.',helpLimitsTitle:'Supported scope',helpEditing:'You can cancel while the app checks a video or extracts audio. Editing decodes the entire track. The memory estimate depends on the output format and bitrate. If it exceeds the limit, you can still extract the whole track without edits.',helpResampling:'Converting 192 kHz audio resamples it to 96 kHz for M4A or 48 kHz for MP3.',helpLimitsNote:'Videos without audio cannot be extracted. You can still save generated audio if preview is unavailable.',helpLimitsBody:'Lossless extraction covers AAC→M4A, ALAC→M4A, MP3→MP3, Opus→OPUS, Vorbis→OGG, and FLAC→FLAC. Conversion supports M4A (AAC 128 / 192 / 256 kbps), MP3 (128 / 192 / 256 / 320 kbps, mono / stereo), and WAV (PCM 16-bit). AC-3 / E-AC-3 are not exposed in this version.',confirmTitle:'Confirm',openNewVideo:'Open',replaceConfirm:'Open a new video? You have audio that has not been saved yet.',noAudio:'This video has no audio.',audioOnly:'An audio file was selected. This tool is for extracting audio from a video.',inspectFailed:'The video could not be inspected. The format may be unsupported or the file may be damaged.',copyUnavailable:'This audio cannot be saved unchanged. Choose M4A, MP3, or WAV conversion instead.',defaultTrack:'Default',unknown:'Unknown',channels:'ch',saveFormat:'Save {format}',saved:'Download started',cancelled:'Processing cancelled',processFailed:'The audio could not be created. Change the settings and try again.',processFailedTitle:'Processing failed',cancelledTitle:'Processing cancelled',previousResultKept:'The previously created audio is still available.',noResultCreated:'No new audio file was created.',backToSettings:'Back to settings',retry:'Try again',notSavedYet:'Ready to save',savedState:'Download started',saveAgain:'Save again',previewUnavailable:'This browser cannot preview the created audio, but you can still save the file.',approx:'Approx. {size}',copyMethod:'No re-encoding',m4aMethod:'AAC {bitrate} kbps',mp3Method:'MP3 {bitrate} kbps · {channels}',wavMethod:'PCM 16-bit',trackLabel:'Audio {n}',fileReadFailed:'Could not read the video. Select the file again. If this keeps happening with a saved HTML file, open it in Chrome or Edge.',runtimeFailed:'Could not prepare audio processing. Reopen the app in a current Chrome or Edge browser.',diagnosticTitle:'Technical details',workflowNav:'Workflow steps',audioPreviewLabel:'Preview of created audio',switchLanguage:'Switch to Japanese',processing:'Processing',memoryError:'The browser ran out of available memory. Close other tabs or try a shorter video.',formatProcessError:'This audio could not be processed with the selected output format. Choose another format.',outputWriteError:'The audio file could not be completed. Change the settings and try again.',genericVideo:'Video',audioCodecLabel:'Audio format',bitrateLabel:'Bitrate',sampleRateLabel:'Sample rate',channelsLabel:'Channels'}
     };
     function readStorage(k){try{return localStorage.getItem(k)}catch{return null}} function writeStorage(k,v){try{localStorage.setItem(k,v)}catch{}}
     function storedChoice(key,allowed,fallback){const value=readStorage(key);return allowed.includes(value)?value:fallback} function storedNumber(key,allowed,fallback){const value=Number(readStorage(key));return allowed.includes(value)?value:fallback}
@@ -3016,18 +3031,47 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       const seconds=parts.length===3?values[0]*3600+values[1]*60+values[2]:parts.length===2?values[0]*60+values[1]:values[0];
       return Number.isFinite(seconds)&&seconds>=0?seconds:null;
     }
+    const FLAC_BLOCK_FRAMES = 4096;
+    const PCM_CHUNK_FRAMES = 16 * FLAC_BLOCK_FRAMES;
+    const WAVE_PEAK_COUNT = 640;
+    function editBufferBytes(wav, bitrateKbps = 0) {
+      // Use the full track so the user can extend the selection without
+      // invalidating the estimate. Compare distinct stages, not their sum.
+      const {frames, align, rate} = wav;
+      const wavBytes = wav.blob?.size ?? wav.src?.byteLength ?? frames * align + 1024;
+      const cached = wavBytes + WAVE_PEAK_COUNT * Float32Array.BYTES_PER_ELEMENT;
+      const preview = wavBytes + cached;
+      const chunk = Math.min(frames, PCM_CHUNK_FRAMES) * align;
+      if (!bitrateKbps) return Math.max(preview, cached + 44 + frames * align + 2 * chunk);
+
+      // Each 4096-frame Ogg page needs at most 112 extra bytes for FLAC
+      // headers, checksums, lacing and the page header. Two headers fit in 128.
+      const padded = Math.max(frames, 1024);
+      const ogg = 128 + padded * align + Math.ceil(padded / FLAC_BLOCK_FRAMES) * 112;
+      const page = Math.min(padded, FLAC_BLOCK_FRAMES) * align + 112;
+      const scratch = 2 * chunk + 2 * page + 256 * (2 + 4); // PCM, FLAC/Ogg, CRC tables
+      // The encoder hands back an array while Ogg is still alive. Release
+      // Ogg before copying the encoded array to the final download Blob.
+      const encoded = Math.ceil(padded / rate * bitrateKbps * 1000 / 8) + 4096 + Math.ceil(padded / 1024) * 4;
+      return Math.max(preview, cached + ogg + Math.max(scratch, encoded), cached + 2 * encoded);
+    }
+    function checkEditBuffers(wav, maxBytes, bitrateKbps) {
+      if (editBufferBytes(wav, bitrateKbps) > maxBytes) throw new Error('Decoded audio exceeds editing memory limit');
+    }
     function trackEditCapacity(track){
       if(!track?.transcode?.supported||!track.transcode.formats?.includes('wav'))return{error:'editUnsupported'};
       const cached=state.wavePreview?.generation===state.generation&&state.wavePreview?.trackIndex===track.index?state.wavePreview:null;
       const duration=cached?.duration||sourceAudioDuration(track);
       if(!Number.isFinite(duration)||duration<=0)return{error:'trimDurationUnknown'};
-      const channels=Number(track.channels),rate=Number(track.sampleRate);
+      const channels=cached?.channels ?? Number(track.channels),rate=cached?.rate ?? Number(track.sampleRate);
       if(channels>2)return{error:'editMultichannel'};
       if(!Number.isInteger(channels)||channels<1||!Number.isInteger(rate)||rate<=0)return{error:'editMetadataMissing'};
       if(rate<8000||rate>192000)return{error:'editSampleRate'};
       const maxBytes=matchMedia('(max-width:560px)').matches?128*1024*1024:256*1024*1024;
-      const bytes=Math.ceil(duration*rate)*channels*2;
-      return{duration,maxBytes,bytes,error:bytes>maxBytes?'editTooLarge':null};
+      // Editing an Original selection defaults to WAV.
+      const bitrateKbps = state.outputMode === 'mp3' ? state.mp3BitrateKbps : state.outputMode === 'm4a' ? state.aacBitrateKbps : 0;
+      const bytes = editBufferBytes(cached ?? {frames:Math.ceil(duration*rate), align:channels*2, rate}, bitrateKbps);
+      return{duration,maxBytes,bytes,bitrateKbps,error:bytes>maxBytes?'editTooLarge':null};
     }
     function renderEditAvailability(track){
       const capacity=trackEditCapacity(track);
@@ -3066,39 +3110,76 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       // A handle at the last sample can round up to the next displayed millisecond.
       if(start>=duration||end>Math.max(duration,Math.round(duration*1000)/1000))return{error:'trimInvalid',field:start>=duration?'trimStart':'trimEnd',reason:'pastEnd',duration};
       if(start>=end)return{error:'trimInvalid',field:'trimEnd',reason:'reversedRange'};
-      return{start,end:Math.min(end,duration),throughTrackEnd,gain:state.gainMode,maxBytes};
+      return{start,end:Math.min(end,duration),throughTrackEnd,gain:state.gainMode,maxBytes,bitrateKbps:capacity.bitrateKbps};
     }
-    // Work on exact sample boundaries before packaging or encoding the result.
-    async function editWavPcm16(data,config,signal,onProgress){
-      const {view,pcm,channels,rate,align,frames}=inspectWavePcm(data);
-      const start=Math.max(0,Math.min(frames,Math.floor(config.start*rate)));
-      const end=config.throughTrackEnd?frames:Math.max(0,Math.min(frames,Math.ceil(config.end*rate)));
-      if(frames*align>config.maxBytes)throw new Error('Decoded audio exceeds safe memory limit');
-      if(end<=start)throw new Error('No audio in selected time range');
-      const bytes=(end-start)*align;
-      const result=new Uint8Array(44+bytes),out=new DataView(result.buffer);
-      const chunk=(at,str)=>{for(let i=0;i<str.length;i++)result[at+i]=str.charCodeAt(i)};
+    // A preview retains only the immutable WAV Blob. Read at most one chunk of
+    // the selection at a time and never apply gain to the cached audio itself.
+    async function readPcmChunk(wav, first, signal, factor = 1) {
+      if (signal?.aborted) throw abortError();
+      const start = wav.pcm + first * wav.align;
+      const end = wav.pcm + Math.min(first + PCM_CHUNK_FRAMES, wav.frames) * wav.align;
+      let bytes;
+      if (wav.blob) {
+        bytes = new Uint8Array(await wav.blob.slice(start, end).arrayBuffer());
+      } else {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        bytes = wav.src.subarray(start, end);
+        if (factor !== 1) bytes = new Uint8Array(bytes);
+      }
+      if (signal?.aborted) throw abortError();
+      if (factor !== 1) {
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        for (let i = 0; i < bytes.length; i += 2) {
+          const sample = Math.round(view.getInt16(i, true) * factor);
+          view.setInt16(i, Math.max(-32768, Math.min(32767, sample)), true);
+        }
+      }
+      return bytes;
+    }
+
+    async function editWavPcm16(data, config, signal, onProgress, format = 'wav') {
+      const wav = data.blob ? data : inspectWavePcm(data);
+      checkEditBuffers(wav, config.maxBytes, config.bitrateKbps);
+      const {rate, align, frames} = wav;
+      const start = Math.max(0, Math.min(frames, Math.floor(config.start * rate)));
+      const end = config.throughTrackEnd ? frames : Math.min(frames, Math.ceil(config.end * rate));
+      if (end <= start) throw new Error('No audio in selected time range');
+      const clip = {...wav, pcm:wav.pcm + start * align, frames:end - start, factor:1};
+      const scanShare = config.gain === 'normalize' ? 0.4 : 0;
+      if (scanShare) {
+        let peak = 0;
+        for (let first = 0; first < clip.frames; first += PCM_CHUNK_FRAMES) {
+          const bytes = await readPcmChunk(clip, first, signal);
+          const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+          for (let i = 0; i < bytes.length; i += 2) peak = Math.max(peak, Math.abs(view.getInt16(i, true)));
+          onProgress?.(scanShare * (first + bytes.length / align) / clip.frames);
+        }
+        if (peak) clip.factor = Math.pow(10, -1 / 20) * 32767 / peak;
+      } else if (config.gain !== 'none') {
+        clip.factor = Math.pow(10, Number(config.gain) / 20);
+      }
+      const progress = p => onProgress?.(scanShare + (1 - scanShare) * p);
+      const blob = format === 'wav'
+        ? await makeWavBlob(clip, signal, progress)
+        : await makePcmEncodingInput(clip, signal, progress, format);
+      onProgress?.(1);
+      return {blob, frames:clip.frames, start:start / rate, end:end / rate, duration:clip.frames / rate};
+    }
+
+    async function makeWavBlob(clip, signal, onProgress) {
+      const {channels, rate, align, frames, factor} = clip;
+      const bytes = frames * align;
+      const header = new Uint8Array(44), out = new DataView(header.buffer);
+      const chunk = (at, str) => { for(let i=0;i<str.length;i++) header[at+i]=str.charCodeAt(i); };
       chunk(0,'RIFF');out.setUint32(4,36+bytes,true);chunk(8,'WAVE');chunk(12,'fmt ');out.setUint32(16,16,true);
       out.setUint16(20,1,true);out.setUint16(22,channels,true);out.setUint32(24,rate,true);out.setUint32(28,rate*align,true);out.setUint16(32,align,true);out.setUint16(34,16,true);chunk(36,'data');out.setUint32(40,bytes,true);
-      let factor=1;
-      const n=(end-start)*channels;
-      const scanShare=config.gain==='normalize'?0.4:0;
-      if(scanShare){
-        let peak=0;
-        for(let i=0;i<n;i++){
-          if((i&65535)===0){await new Promise(resolve=>setTimeout(resolve,0));if(signal?.aborted)throw abortError();onProgress?.(scanShare*i/n)}
-          const sample=Math.abs(view.getInt16(pcm+start*align+i*2,true));
-          if(sample>peak)peak=sample;
-        }
-        if(peak)factor=Math.pow(10,-1/20)*32767/peak;
-      }else if(config.gain!=='none'){factor=Math.pow(10,Number(config.gain)/20)}
-      for(let i=0;i<n;i++){
-        if((i&65535)===0){await new Promise(resolve=>setTimeout(resolve,0));if(signal?.aborted)throw abortError();onProgress?.(scanShare+(1-scanShare)*i/n)}
-        const raw=view.getInt16(pcm+start*align+i*2,true);
-        out.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(raw*factor))),true);
+      const parts = [header];
+      for (let first = 0; first < frames; first += PCM_CHUNK_FRAMES) {
+        const block = await readPcmChunk(clip, first, signal, factor);
+        parts.push(new Blob([block]));
+        onProgress((first + block.length / align) / frames);
       }
-      onProgress?.(1);
-      return{data:result,start:start/rate,end:end/rate,duration:(end-start)/rate};
+      return new Blob(parts, {type:'audio/wav'});
     }
 
     function inspectWavePcm(data){
@@ -3123,12 +3204,11 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
     }
     // The pinned runner decodes FLAC in Ogg, but excludes PCM and native FLAC input.
     // RFC 9639 verbatim subframes keep this handoff sample-exact without another codec.
-    async function makePcmEncodingInput(wavBytes, signal, onProgress, format) {
-      const wav = inspectWavePcm(wavBytes);
+    async function makePcmEncodingInput(wav, signal, onProgress, format) {
       // The encoder's resampler can buffer an entire short clip without emitting audio.
       // The M4A edit list or MP3 gapless tag excludes this silent tail during playback.
       const totalFrames = format === 'm4a' || format === 'mp3' ? Math.max(1024, wav.frames) : wav.frames;
-      const blockSize = 4096;
+      const blockSize = FLAC_BLOCK_FRAMES;
       const info = new Uint8Array(42);
       const meta = new DataView(info.buffer);
       info.set([0x66, 0x4c, 0x61, 0x43, 0, 0, 0, 34]);
@@ -3170,11 +3250,10 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       mapping.set(info, 9);
       addPage(mapping, 2, 0);
       addPage(Uint8Array.of(0x84, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0), 0, 0);
+      let chunk;
       for (let first = 0, number = 0; first < totalFrames; first += blockSize, number++) {
-        if (number % 32 === 0) {
-          await new Promise(resolve => setTimeout(resolve, 0));
-          if (signal?.aborted) throw abortError();
-          onProgress?.(first / totalFrames);
+        if (first % PCM_CHUNK_FRAMES === 0) {
+          chunk = await readPcmChunk(wav, first, signal, wav.factor);
         }
         const count = Math.min(blockSize, totalFrames - first);
         const sourceCount = Math.min(count, wav.frames - first);
@@ -3198,10 +3277,10 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
         frame[pos++] = crc8;
         for (let ch = 0; ch < wav.channels; ch++) {
           frame[pos++] = 2; // Verbatim, without wasted bits.
-          let source = wav.pcm + first * wav.align + ch * 2;
+          let source = (first % PCM_CHUNK_FRAMES) * wav.align + ch * 2;
           for (let i = 0; i < sourceCount; i++, source += wav.align) {
-            frame[pos++] = wav.src[source + 1];
-            frame[pos++] = wav.src[source];
+            frame[pos++] = chunk[source + 1];
+            frame[pos++] = chunk[source];
           }
           pos += 2 * (count - sourceCount); // New frame bytes are already zero.
         }
@@ -3209,7 +3288,9 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
         for (let i = 0; i < pos; i++) crc16 = ((crc16 << 8) ^ frameCrc[((crc16 >> 8) ^ frame[i]) & 255]) & 65535;
         frame[pos++] = crc16 >> 8;
         frame[pos] = crc16 & 255;
-        addPage(frame, first + count === totalFrames ? 4 : 0, first + count);
+        const done = first + count;
+        addPage(frame, done === totalFrames ? 4 : 0, done);
+        if (done % PCM_CHUNK_FRAMES === 0 || done === totalFrames) onProgress?.(done / totalFrames);
       }
       return new Blob(parts, { type: 'audio/ogg' });
     }
@@ -3286,8 +3367,8 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       return data;
     }
 
-    function waveformPeaks(data){
-      const wav=inspectWavePcm(data),count=640,peaks=new Float32Array(count);
+    function waveformPeaks(wav){
+      const count=WAVE_PEAK_COUNT,peaks=new Float32Array(count);
       for(let i=0;i<count;i++){
         const start=Math.floor(i*wav.frames/count),end=Math.max(start+1,Math.floor((i+1)*wav.frames/count));
         const stride=Math.max(1,Math.floor((end-start)/48));
@@ -3298,7 +3379,15 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
         }
         peaks[i]=max/32768;
       }
-      return{peaks,duration:wav.duration};
+      return peaks;
+    }
+    function createWavePreview(data, maxBytes, bitrateKbps) {
+      const wav = inspectWavePcm(data);
+      checkEditBuffers(wav, maxBytes, bitrateKbps);
+      const {pcm, frames, align, channels, rate, duration} = wav;
+      const peaks = waveformPeaks(wav);
+      const blob = new Blob([data], {type:'audio/wav'});
+      return {blob, pcm, frames, align, channels, rate, duration, peaks, url:URL.createObjectURL(blob)};
     }
     function clearWavePreview(){
       state.waveLoop=false;
@@ -3431,7 +3520,7 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       const controller=new AbortController();state.waveAbort=controller;state.waveLoading=true;state.waveErrorKey=null;
       renderFormat();
       try{
-        const runner=await getRunner();
+        const runner=await getRunner(controller.signal);
         if(controller.signal.aborted||generation!==state.generation||requestId!==state.waveRequestId)return;
         const output='/waveform-'+generation+'-'+requestId+'.wav';
         const out=await runner.run({
@@ -3442,14 +3531,13 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
         });
         if(controller.signal.aborted||generation!==state.generation||requestId!==state.waveRequestId||trackIndex!==state.selectedIndex||state.trimMode!=='range')return;
         const file=out.files.find(x=>x.name===output)||out.files[0];
-        if(!file||file.data.length>settings.maxBytes+1024)throw new Error('PCM preview exceeds safe size');
-        const wave=waveformPeaks(file.data),info=inspectWavePcm(file.data);
-        const blob=new Blob([file.data],{type:'audio/wav'});
-        const url=URL.createObjectURL(blob);
-        state.wavePreview={data:file.data,url,peaks:wave.peaks,duration:wave.duration,rate:info.rate,trackIndex,generation};
+        if(!file?.data?.length)throw new Error('No waveform audio');
+        const wave=createWavePreview(file.data,settings.maxBytes,settings.bitrateKbps);
+        file.data=new Uint8Array(0);
+        state.wavePreview={...wave,trackIndex,generation};
         if(state.trimEndAuto)$('#trimEnd').value=boundaryTime(wave.duration);
         const audio=$('#waveAudio');
-        audio.src=url;audio.load();
+        audio.src=wave.url;audio.load();
         $('#waveReady').hidden=false;
         requestAnimationFrame(drawWave);
       }catch(error){
@@ -3473,7 +3561,7 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
     function virtualInputPath(file,generation){const m=(file?.name||'').match(/(\.[A-Za-z0-9]{1,8})$/);return '/workerfs/source-'+generation+(m?m[1].toLowerCase():'')}
     function workerFsBlob(file){if(!(file instanceof Blob))throw new TypeError('Selected input is not a Blob/File.');return file.slice(0,file.size,file.type||'application/octet-stream')}
     function diagnosticText(error){const message=String(error?.message||error||'').replace(/blob:file:\/\/\/[^\s)]+/g,'blob:[worker]');return message.slice(0,6000)}
-    function inspectErrorMessage(error){const m=String(error?.message||error||'');return /DecompressionStream|createFFmpegCore|WebAssembly|Worker|does not support|Content Security|CSP/i.test(m)?'runtimeFailed':'inspectFailed'}
+    function inspectErrorMessage(error){if(error?.name==='NotReadableError')return 'fileReadFailed';const m=String(error?.message||error||'');return /DecompressionStream|createFFmpegCore|WebAssembly|Worker|does not support|Content Security|CSP/i.test(m)?'runtimeFailed':'inspectFailed'}
     function processErrorMessage(error){const m=String(error?.message||error||'');if(/abort|cancel/i.test(m))return 'cancelled';if(/memory|out of memory|OOM|Cannot enlarge memory|allocation/i.test(m))return 'memoryError';if(/encoder|decoder|codec|not implemented|not supported|ENOSYS|Invalid argument/i.test(m))return 'formatProcessError';if(/No output file|mux|write|trailer|I\/O error/i.test(m))return 'outputWriteError';return 'processFailed'}
     function sourceFormatLabel(file,formatName){const m=(file?.name||'').match(/\.([A-Za-z0-9]{1,8})$/);if(m)return m[1].toUpperCase();const f=(formatName||'').toLowerCase();if(f.includes('matroska'))return 'MKV / WebM';if(f.includes('mov'))return 'MP4 / MOV';if(f.includes('mpegts'))return 'MPEG-TS';if(f.includes('avi'))return 'AVI';if(f.includes('flv'))return 'FLV';if(f.includes('asf'))return 'ASF / WMV';if(f.includes('ogg'))return 'OGG';return t('genericVideo')}
     function selectedTrack(){return state.report?.audioStreams?.find(x=>x.index===state.selectedIndex)||null}
@@ -3488,7 +3576,9 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       for (const id of ['waveLoadButton','waveStartHandle','waveEndHandle']) {
         $('#'+id).disabled = busy;
       }
+      const inspectionFocused = document.activeElement === $('#cancelInspection');
       $('#inspectStatus').hidden = phase !== 'inspecting';
+      if (inspectionFocused && phase !== 'inspecting' && phase !== 'empty') $('#replaceButton').focus({preventScroll:true});
       $('#processingBox').classList.toggle('show',busy);
       $('#processingBox').setAttribute('aria-busy',String(busy));
       $('#formatPanel').setAttribute('aria-busy',String(busy));
@@ -3537,10 +3627,17 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       $('#saveButton').hidden = !saving;
       $('#cancelButton').hidden = !busy;
       $('#previousSaveButton').hidden = !previous;
-      if (previous) $('#previousSaveButton').textContent = t('previousSave',{name:state.result.name});
       dock.dataset.mode = busy ? 'busy' : saving ? 'save' : 'extract';
       const spec = outputSpec();
-      $('#extractButton').textContent = spec ? t('extractFormat',{format:formatName(spec.format)}) : t('extractAudio');
+      // A field change can run between pointerdown and click. Replacing the
+      // pressed text node in WebKit loses that first click.
+      const extract = $('#extractButton'), savePrevious = $('#previousSaveButton');
+      const label = spec ? t('extractFormat',{format:formatName(spec.format)}) : t('extractAudio');
+      if (extract.textContent !== label) extract.textContent = label;
+      if (previous) {
+        const name = t('previousSave',{name:state.result.name});
+        if (savePrevious.textContent !== name) savePrevious.textContent = name;
+      }
       // Keep keyboard focus in the action slot when its visible control changes.
       if (ready && active?.hidden && ['extractButton','saveButton','cancelButton'].includes(active.id)) {
         const next = busy ? $('#cancelButton') : saving ? $('#saveButton') : $('#extractButton');
@@ -3558,15 +3655,161 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       const choice = $('#formatOptions input:checked');
       if (choice) choice.focus();
     }
-    async function inflateBase64(id,asText=false){const raw=$('#'+id).textContent.trim();const bin=atob(raw);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);if(typeof DecompressionStream!=='function')throw new Error('DecompressionStream unavailable');const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));const ab=await new Response(stream).arrayBuffer();return asText?new TextDecoder().decode(ab):ab}
-    async function getRunner(){if(state.runner)return state.runner;if(!state.runtimePromise)state.runtimePromise=(async()=>{const [coreJsText,wasmBytes]=await Promise.all([inflateBase64('ffmpeg-js-gzip',true),inflateBase64('ffmpeg-wasm-gzip',false)]);if(!window.BrowserFFmpeg)throw new Error('BrowserFFmpeg unavailable');state.runner=await BrowserFFmpeg.loadEmbedded({coreJsText,wasmBytes});return state.runner})().catch(e=>{state.runtimePromise=null;throw e});return state.runtimePromise}
-    function disposeRunner(){const runner=state.runner;state.runner=null;state.runtimePromise=null;try{runner?.dispose()}catch{}}
+    async function inflateBase64(id, signal) {
+      if (typeof DecompressionStream !== 'function') throw new Error('DecompressionStream unavailable');
+      const bin = atob($('#' + id).textContent.trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      // WebKit can leave an idle pipeThrough input open on signal abort.
+      // Cancelling the reader propagates upstream, including to the Blob.
+      const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      const cancel = () => { reader.cancel().catch(() => {}); };
+      signal.addEventListener('abort', cancel, {once:true});
+      const chunks = [];
+      let size = 0;
+      try {
+        while (true) {
+          const {done, value} = await reader.read();
+          if (signal.aborted) throw abortError();
+          if (done) break;
+          chunks.push(value);
+          size += value.byteLength;
+        }
+      } finally {
+        signal.removeEventListener('abort', cancel);
+        reader.releaseLock();
+      }
+      const inflated = new Uint8Array(size);
+      let offset = 0;
+      for (const chunk of chunks) {
+        inflated.set(chunk, offset);
+        offset += chunk.byteLength;
+      }
+      return inflated.buffer;
+    }
+    async function getRunner(signal) {
+      if (signal.aborted) throw abortError();
+      if (state.runner) return state.runner;
+
+      // Inspection is the first consumer. Share only a ready runner so a replacement
+      // never inherits a cancelled source's pending decompression or initialization.
+      async function prepare() {
+        const [js, wasmBytes] = await Promise.all([
+          inflateBase64('ffmpeg-js-gzip', signal), inflateBase64('ffmpeg-wasm-gzip', signal)
+        ]);
+        if (signal.aborted) throw abortError();
+        if (!window.BrowserFFmpeg) throw new Error('BrowserFFmpeg unavailable');
+        const runner = await BrowserFFmpeg.loadEmbedded({coreJsText:new TextDecoder().decode(js), wasmBytes});
+        if (signal.aborted || state.runner) runner.dispose();
+        else state.runner = runner;
+        if (signal.aborted) throw abortError();
+        return state.runner;
+      }
+
+      // loadEmbedded has no abort hook. Stop waiting immediately and dispose any late result above.
+      let onAbort;
+      const cancelled = new Promise((_, reject) => {
+        onAbort = () => reject(abortError());
+        signal.addEventListener('abort', onAbort, {once:true});
+      });
+      try { return await Promise.race([prepare(), cancelled]); }
+      finally { signal.removeEventListener('abort', onAbort); }
+    }
+    function disposeRunner(){const runner=state.runner;state.runner=null;try{runner?.dispose()}catch{}}
     function clearAudioPreview(url=''){const audio=$('#audioPreview');if(!audio)return;const current=audio.getAttribute('src')||'';if(url&&current!==url&&audio.src!==url)return;try{audio.pause()}catch{}audio.onerror=null;audio.onloadedmetadata=null;audio.removeAttribute('src');try{audio.load()}catch{}audio.hidden=true;$('#previewNote').textContent=''}
     function revokeResult(result=state.result){if(!result?.url)return;const url=result.url;clearAudioPreview(url);result.url='';URL.revokeObjectURL(url)}
     function isCurrentOperation(operationId,generation){return operationId===state.operationId&&generation===state.generation}
     function abortError(){const e=new Error('Operation cancelled.');e.name='AbortError';return e}
     async function requestSource(file){if(!file)return;if(state.result&&!state.result.downloadRequested){const ok=await Confirm.ask(t('replaceConfirm'));if(!ok){$('#fileInput').value='';return}}await loadSource(file)}
-    async function loadSource(file){const pickerFocused=!!document.activeElement?.closest?.('#dropZone');const gen=++state.generation;const operationId=++state.operationId;const previousAbort=state.abort;state.abort=null;if(previousAbort&&!previousAbort.signal.aborted)previousAbort.abort();revokeResult();clearWavePreview();state.result=null;state.attempt=null;state.file=file;document.body.classList.add('has-source');state.report=null;state.selectedIndex=null;renderEditAvailability(null);state.sourceErrorKey=null;$('#sourceError').hidden=true;$('#sourceErrorDetails').hidden=true;$('#sourceErrorDiagnostic').textContent='';$('#sourceCard').classList.add('show');$('#dropZone').hidden=true;if(pickerFocused)$('#replaceButton').focus({preventScroll:true});$('#sourceName').textContent=file.name;$('#sourceDuration').textContent='';$('#sourceSize').textContent=bytesText(file.size);$('#sourceContainer').textContent='';$('#trackList').replaceChildren();$('#audioSummary').replaceChildren();$('#copyUnsupported').hidden=true;$('#resultCard').classList.remove('show');$('#outputFilename').value=defaultOutputBase();state.trimMode='full';state.trimStart='0:00';state.trimEnd='';state.trimEndAuto=true;state.gainMode='none';$('#trimFull').checked=true;$('#trimRange').checked=false;$('#trimStart').value='0:00';$('#trimEnd').value='';$('#gainMode').value='none';$('#timeFields').hidden=true;$('#editNote').hidden=true;$('#editError').hidden=true;$('#waveReady').hidden=true;$('#waveLoadButton').hidden=false;$('#waveStatus').hidden=true;$('#qualityDetails').open=false;$('#editDetails').open=false;state.draftChanged=false;setPhase('inspecting');const controller=new AbortController();state.abort=controller;try{const runner=await getRunner();if(!isCurrentOperation(operationId,gen))return;if(controller.signal.aborted)throw abortError();const inputPath=virtualInputPath(file,gen);const reportPath='/inspect-'+gen+'.json';const sourceBlob=workerFsBlob(file);const out=await runner.run({files:[{name:inputPath,data:sourceBlob,workerfs:true}],outputs:[reportPath],args:BrowserFFmpeg.videoAudioExtractorInspectArgs({input:inputPath,output:reportPath}),signal:controller.signal});if(!isCurrentOperation(operationId,gen))return;const report=BrowserFFmpeg.decodeJsonOutput(out,reportPath);state.report=report;if(state.abort===controller)state.abort=null;if(report.format?.videoStreamCount===0&&report.format?.audioStreamCount>0){setSourceError('audioOnly');setPhase('error');return}if((report.format?.videoStreamCount||0)>0&&(report.format?.audioStreamCount||0)===0){setSourceError('noAudio');setPhase('error');return}if(!(report.format?.videoStreamCount>0)){setSourceError('inspectFailed','Inspection completed but no video stream was reported.');setPhase('error');return}state.selectedIndex=chooseDefaultTrack(report.audioStreams||[]);const initialTrack=selectedTrack();$('#trimEnd').value=sourceAudioDuration(initialTrack)==null?'':boundaryTime(sourceAudioDuration(initialTrack));state.trimEndAuto=true;$('#mp3Channels').value=String(state.mp3Channels);renderReport();setPhase('ready');announce(t('sourceReady'))}catch(e){if(!isCurrentOperation(operationId,gen))return;if(state.abort===controller)state.abort=null;if(e?.name==='AbortError')return;console.error(e);setSourceError(inspectErrorMessage(e),diagnosticText(e));setPhase('error')}}
+    async function loadSource(file) {
+      const pickerFocused = !!document.activeElement?.closest?.('#dropZone');
+      const gen = ++state.generation, operationId = ++state.operationId;
+      state.abort?.abort();
+      const controller = new AbortController();
+      state.abort = controller;
+      revokeResult();
+      clearWavePreview();
+      state.result = null;
+      state.attempt = null;
+      state.file = file;
+      state.report = null;
+      state.selectedIndex = null;
+      state.sourceErrorKey = null;
+      document.body.classList.add('has-source');
+      renderEditAvailability(null);
+      $('#sourceError').hidden = true;
+      $('#sourceErrorDetails').hidden = true;
+      $('#sourceErrorDiagnostic').textContent = '';
+      $('#sourceCard').classList.add('show');
+      $('#dropZone').hidden = true;
+      if (pickerFocused) $('#replaceButton').focus({preventScroll:true});
+      $('#sourceName').textContent = file.name;
+      $('#sourceDuration').textContent = '';
+      $('#sourceSize').textContent = bytesText(file.size);
+      $('#sourceContainer').textContent = '';
+      $('#trackList').replaceChildren();
+      $('#audioSummary').replaceChildren();
+      $('#copyUnsupported').hidden = true;
+      $('#resultCard').classList.remove('show');
+      $('#outputFilename').value = defaultOutputBase();
+      state.trimMode = 'full';
+      state.trimStart = '0:00';
+      state.trimEnd = '';
+      state.trimEndAuto = true;
+      state.gainMode = 'none';
+      $('#trimFull').checked = true;
+      $('#trimRange').checked = false;
+      $('#trimStart').value = state.trimStart;
+      $('#trimEnd').value = state.trimEnd;
+      $('#gainMode').value = state.gainMode;
+      $('#timeFields').hidden = true;
+      $('#editNote').hidden = true;
+      $('#editError').hidden = true;
+      $('#waveReady').hidden = true;
+      $('#waveLoadButton').hidden = false;
+      $('#waveStatus').hidden = true;
+      $('#qualityDetails').open = false;
+      $('#editDetails').open = false;
+      state.draftChanged = false;
+      setPhase('inspecting');
+
+      try {
+        const runner = await getRunner(controller.signal);
+        if (!isCurrentOperation(operationId,gen) || controller.signal.aborted) return;
+        const input = virtualInputPath(file,gen);
+        const output = '/inspect-' + gen + '.json';
+        const out = await runner.run({
+          files:[{name:input,data:workerFsBlob(file),workerfs:true}],
+          outputs:[output],
+          args:BrowserFFmpeg.videoAudioExtractorInspectArgs({input,output}),
+          signal:controller.signal
+        });
+        if (!isCurrentOperation(operationId,gen) || controller.signal.aborted) return;
+        const report = BrowserFFmpeg.decodeJsonOutput(out,output);
+        state.report = report;
+        const {videoStreamCount, audioStreamCount} = report.format || {};
+        if (!(videoStreamCount > 0) || !(audioStreamCount > 0)) {
+          if (videoStreamCount === 0 && audioStreamCount > 0) setSourceError('audioOnly');
+          else if (videoStreamCount > 0) setSourceError('noAudio');
+          else setSourceError('inspectFailed','Inspection completed but no video stream was reported.');
+          setPhase('error');
+          return;
+        }
+        state.selectedIndex = chooseDefaultTrack(report.audioStreams || []);
+        const duration = sourceAudioDuration(selectedTrack());
+        $('#trimEnd').value = duration == null ? '' : boundaryTime(duration);
+        $('#mp3Channels').value = String(state.mp3Channels);
+        renderReport();
+        setPhase('ready');
+        announce(t('sourceReady'));
+      } catch (error) {
+        if (!isCurrentOperation(operationId,gen) || controller.signal.aborted) return;
+        setSourceError(inspectErrorMessage(error),diagnosticText(error));
+        setPhase('error');
+      } finally {
+        if (state.abort === controller) state.abort = null;
+      }
+    }
     function chooseDefaultTrack(tracks){return (tracks.find(x=>x.default)||tracks[0])?.index??null}
     function setSourceError(messageKey,details=''){state.sourceErrorKey=messageKey;const d=String(details||'').trim();$('#sourceErrorText').textContent=t(messageKey);$('#sourceErrorDiagnostic').textContent=d;$('#sourceErrorDetails').hidden=!d;$('#sourceError').hidden=false;renderWorkspace()}
     function renderReport(){
@@ -3717,7 +3960,7 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
         preview.status = 'prepareListen';
         updateAuditionControls();
         try {
-          const runner = await getRunner();
+          const runner = await getRunner(preview.controller.signal);
           if (!current()) return;
           const target = copy ? format : 'mp3';
           const input = virtualInputPath(source,gen), output = '/audition.' + target;
@@ -3781,8 +4024,22 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
     function renderFormat(){
       const track = selectedTrack();
       updateAuditionControls();
-      renderEditAvailability(track);
       const editing = editsEnabled(), ranged = state.trimMode === 'range';
+      if (editing) {
+        if (state.preEditOutputMode == null) state.preEditOutputMode = state.outputMode;
+        if (state.outputMode === 'copy') state.outputMode = 'wav';
+      } else if (state.preEditOutputMode != null) {
+        state.outputMode = state.preEditOutputMode;
+        state.preEditOutputMode = null;
+      }
+      const copyAvailable = !!(track?.copy?.supported && track.copy.format);
+      const formats = track?.transcode?.supported ? track.transcode.formats : [];
+      const available = mode => mode === 'copy' ? !editing && copyAvailable : formats.includes(mode);
+      if (track && !available(state.outputMode)) {
+        const fallback = ['m4a','mp3','wav','copy'].find(available);
+        if (fallback) state.outputMode = fallback;
+      }
+      renderEditAvailability(track);
       $('#timeFields').hidden = !ranged;
       $('#waveEditor').hidden = !ranged;
       $('#waveLoadButton').hidden = !!state.wavePreview || state.waveLoading || !state.waveErrorKey;
@@ -3799,20 +4056,6 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       $('#rangeLength').textContent = ranged && !check?.error ? resultTime(check.end-check.start) : '—';
       syncRangeControls(check);
 
-      if (editing) {
-        if (state.preEditOutputMode == null) state.preEditOutputMode = state.outputMode;
-        if (state.outputMode === 'copy') state.outputMode = 'wav';
-      } else if (state.preEditOutputMode != null) {
-        state.outputMode = state.preEditOutputMode;
-        state.preEditOutputMode = null;
-      }
-      const copyAvailable = !!(track?.copy?.supported && track.copy.format);
-      const formats = track?.transcode?.supported ? track.transcode.formats : [];
-      const available = mode => mode === 'copy' ? !editing && copyAvailable : formats.includes(mode);
-      if (track && !available(state.outputMode)) {
-        const fallback = ['m4a','mp3','wav','copy'].find(available);
-        if (fallback) state.outputMode = fallback;
-      }
       const busy = ['preparing','processing'].includes(state.phase);
       $$('.format-choice').forEach(el => {
         const mode = el.dataset.mode, selected = mode === state.outputMode;
@@ -3911,7 +4154,7 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
       $('#progressTrack').setAttribute('aria-valuetext',t('processing'));
       $('#progressBar').style.width = '0';
       try {
-        const runner = !cachedWave || compressEdit ? await getRunner() : null;
+        const runner = !cachedWave || compressEdit ? await getRunner(signal) : null;
         checkCurrent();
         setPhase('processing');
         const output = '/output-' + operationId + '.' + ext;
@@ -3928,36 +4171,38 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
           return data;
         }
 
-        const editEnd = compressEdit ? 0.60 : 1;
+        const editEnd = compressEdit ? 0.70 : 1;
         const decodeEnd = edit ? (cachedWave ? 0 : 0.8 * editEnd) : 1;
-        let data = cachedWave?.data;
+        let data = cachedWave;
         if (!data) {
           const options = edit ? {format:'wav'} : encoding;
           const destination = edit ? '/decoded-' + operationId + '.wav' : output;
           data = await runAudio(virtualInputPath(source,gen),workerFsBlob(source),destination,
             {...options,streamIndex:track.index}, p => progress(p * decodeEnd));
         }
+        let blob;
         if (edit) {
           const edited = await editWavPcm16(data,edit,signal,
-            p => progress(decodeEnd + (editEnd - decodeEnd) * p));
+            p => progress(decodeEnd + (editEnd - decodeEnd) * p),format);
+          data = null;
           checkCurrent();
           duration = edited.duration;
           if (hasRange) range = {start:edited.start,end:edited.end};
-          data = edited.data;
-        }
-        if (compressEdit) {
-          const input = '/workerfs/clip-' + operationId + '.oga';
-          const shortMp3 = format === 'mp3' && inspectWavePcm(data).frames < 1024;
-          const blob = await makePcmEncodingInput(data,signal,p => progress(0.60 + 0.10 * p),format);
-          data = null;
-          checkCurrent();
-          data = await runAudio(input,blob,output,{...encoding,streamIndex:0},p => progress(0.70 + 0.30 * p));
-          if (format === 'm4a') alignEditedM4a(data,duration);
-          if (shortMp3) alignShortEditedMp3(data,duration);
+          if (compressEdit) {
+            const input = '/workerfs/clip-' + operationId + '.oga';
+            data = await runAudio(input,edited.blob,output,{...encoding,streamIndex:0},p => progress(0.70 + 0.30 * p));
+            edited.blob = null;
+            const retained = cachedWave ? cachedWave.blob.size + cachedWave.peaks.byteLength : 0;
+            if (retained + 2 * data.byteLength > edit.maxBytes) throw new Error('Encoded audio exceeds editing memory limit');
+            if (format === 'm4a') alignEditedM4a(data,duration);
+            if (format === 'mp3' && edited.frames < 1024) alignShortEditedMp3(data,duration);
+          } else {
+            blob = edited.blob;
+          }
         }
         checkCurrent();
         const types = {m4a:'audio/mp4',wav:'audio/wav',mp3:'audio/mpeg',flac:'audio/flac',ogg:'audio/ogg',opus:'audio/ogg; codecs=opus'};
-        const blob = new Blob([data],{type:types[format] || 'application/octet-stream'});
+        if (!blob) blob = new Blob([data],{type:types[format] || 'application/octet-stream'});
         state.result = {url:URL.createObjectURL(blob), format,ext,duration,range,size:blob.size,downloadRequested:false,name};
         state.attempt = {kind:'success'};
         state.abort = null;
@@ -3983,7 +4228,32 @@ The generated `ffmpeg.wasm` for `video-speed-changer` links FFmpeg with x264 and
     }
     function renderResult(){const r=state.result,a=state.attempt;const attempt=$('#resultAttempt');const hasAttempt=!!a&&a.kind!=='success';attempt.hidden=!hasAttempt;if(hasAttempt){attempt.className='result-attempt notice '+(a.kind==='error'?'error':'info');attempt.setAttribute('aria-live',a.kind==='error'?'assertive':'polite');$('#resultAttemptTitle').textContent=a.kind==='error'?t('processFailedTitle'):t('cancelledTitle');$('#resultAttemptText').textContent=(a.messageKey?t(a.messageKey):(a.message||''))+(r?' '+t('previousResultKept'):'');$('#resultAttemptDiagnostic').textContent=a.diagnostic||'';$('#resultAttemptDetails').hidden=!(a.diagnostic&&a.kind==='error');}else{$('#resultAttemptDetails').hidden=true}if(!r){$('#resultCard').classList.remove('show');return}$('#resultCard').classList.add('show');$('#resultFilename').textContent=r.name;$('#resultRange').textContent=r.range?`${resultTime(r.range.start)} – ${resultTime(r.range.end)}`:t('resultFullTrack');$('#resultFormat').textContent=formatName(r.format);$('#resultDuration').textContent=resultTime(r.duration);$('#resultSize').textContent=bytesText(r.size);const audio=$('#audioPreview');if(audio.getAttribute('src')!==r.url){audio.hidden=false;r.previewUnavailable=false;$('#previewNote').textContent='';audio.onerror=()=>{if(state.result!==r)return;r.previewUnavailable=true;$('#previewNote').textContent=t('previewUnavailable');audio.hidden=true};audio.onloadedmetadata=()=>{if(state.result!==r)return;audio.hidden=false;r.previewUnavailable=false;$('#previewNote').textContent='';if(!r.range&&Number.isFinite(audio.duration)&&audio.duration>0){r.duration=audio.duration;$('#resultDuration').textContent=resultTime(r.duration)}};audio.src=r.url}if(r.previewUnavailable)$('#previewNote').textContent=t('previewUnavailable');const save=$('#saveButton');save.textContent=r.downloadRequested?t('saveAgain'):t('saveFormat',{format:formatName(r.format)});save.disabled=false;const saveState=$('#resultSaveState');saveState.classList.toggle('saved',!!r.downloadRequested);$('#resultSaveStateText').textContent=r.downloadRequested?t('savedState'):t('notSavedYet')}
     function saveResult(){const r=state.result;if(!r?.url)return;const a=document.createElement('a');a.href=r.url;a.download=r.name;document.body.append(a);a.click();a.remove();r.downloadRequested=true;renderResult();showToast(t('saved'))}
-    function cancelCurrent(){const controller=state.abort;if(!controller||controller.signal.aborted)return;controller.abort();$('#cancelButton').setAttribute('aria-disabled','true');$('#processingText').textContent=t('cancelling');$('#progressTrack').setAttribute('aria-valuetext',t('cancelling'));announce(t('cancelling'))}
+    function cancelCurrent(){
+      const controller=state.abort;
+      if(!controller||controller.signal.aborted)return;
+      controller.abort();
+      if(state.phase==='inspecting'){
+        // Invalidate even a runner that finishes after its abort signal.
+        state.operationId++;
+        state.abort=null;
+        state.file=null;
+        document.body.classList.remove('has-source');
+        $('#sourceCard').classList.remove('show');
+        $('#sourceName').textContent='';
+        $('#sourceSize').textContent='';
+        $('#outputFilename').value='';
+        $('#dropZone').hidden=false;
+        setPhase('empty');
+        $('#chooseButton').focus();
+        announce(t('cancelled'));
+        return;
+      }
+      $('#cancelButton').setAttribute('aria-disabled','true');
+      $('#processingText').textContent=t('cancelling');
+      $('#progressTrack').setAttribute('aria-valuetext',t('cancelling'));
+      announce(t('cancelling'));
+    }
+    $('#cancelInspection').onclick=cancelCurrent;
     $('#chooseButton').onclick=()=>$('#fileInput').click();$('#replaceButton').onclick=()=>$('#fileInput').click();$('#fileInput').addEventListener('change',e=>{const file=e.target.files?.[0];e.target.value='';requestSource(file)});$('#fileFallbackButton').addEventListener('click',()=>$('#fileFallbackInput').click());$('#fileFallbackInput').addEventListener('change',e=>{const file=e.target.files?.[0];e.target.value='';requestSource(file)});
     const dz=$('#dropZone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('dragover')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('dragover')}));dz.addEventListener('drop',e=>requestSource(e.dataTransfer?.files?.[0]));
     $('#extractButton').onclick=extract;$('#cancelButton').onclick=cancelCurrent;$('#saveButton').onclick=saveResult;$('#extractAgainButton').onclick=startAnotherExtraction;$('#previousSaveButton').onclick=saveResult;$('#outputFilename').addEventListener('blur',normalizedOutputBase);$('#trimMode').addEventListener('change',e=>{state.trimMode=e.target.value==='range'?'range':'full';if(state.trimMode!=='range')clearWavePreview();renderFormat();if(state.trimMode==='range')void loadWavePreview();});$('#gainMode').addEventListener('change',e=>{state.gainMode=e.target.value;renderFormat()});for(const id of ['trimStart','trimEnd'])$('#'+id).addEventListener('input',()=>{if(id==='trimEnd')state.trimEndAuto=false;renderFormat();updateWaveUi()});$$('input[name="outputMode"]').forEach(r=>r.addEventListener('change',()=>{state.outputMode=r.value;if(!editsEnabled())writeStorage(storageKeys.outputMode,state.outputMode);renderFormat()}));$('#aacBitrate').addEventListener('change',e=>{state.aacBitrateKbps=Number(e.target.value)||192;writeStorage(storageKeys.aacBitrate,String(state.aacBitrateKbps));renderFormat()});$('#mp3Bitrate').addEventListener('change',e=>{state.mp3BitrateKbps=Number(e.target.value)||192;writeStorage(storageKeys.mp3Bitrate,String(state.mp3BitrateKbps));renderFormat()});$('#mp3Channels').addEventListener('change',e=>{state.mp3Channels=Number(e.target.value)===1?1:2;writeStorage(storageKeys.mp3Channels,String(state.mp3Channels));renderFormat()});

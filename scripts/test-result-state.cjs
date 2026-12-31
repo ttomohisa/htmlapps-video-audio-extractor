@@ -15,7 +15,7 @@ if (compressed) html = gunzipSync(Buffer.from(compressed[1], 'base64')).toString
 const lines = html.split('\n');
 const translationsMatch = html.match(/const translations=(\{[\s\S]*?\n    \});/);
 assert.ok(translationsMatch, 'production localization dictionary is available');
-const functions = ['t', 'applyLanguage', 'renderDynamicText', 'setSourceError', 'renderResult', 'saveResult', 'formatName', 'durationText','resultTime'];
+const functions = ['t', 'applyLanguage', 'renderDynamicText', 'inspectErrorMessage', 'setSourceError', 'renderResult', 'saveResult', 'formatName', 'durationText','resultTime'];
 const functionSource = functions.map(name => {
   const start = lines.findIndex(line => line.trimStart().startsWith('function ' + name + '('));
   assert.ok(start>=0, name + ' exists in the production app');
@@ -116,6 +116,18 @@ test('result names, range and fractional duration belong to the completed downlo
   assert.equal(h.$('#resultRange').textContent,'Full track');
   h.state.language='ja';h.context.applyLanguage();
   assert.equal(h.$('#resultRange').textContent,'トラック全体');
+});
+
+test('a worker read failure gives localized recovery steps distinct from a damaged video',()=>{
+  const h=harness();
+  const key=h.context.inspectErrorMessage({name:'NotReadableError',message:'Worker could not read the file'});
+  assert.equal(key,'fileReadFailed');
+  h.context.setSourceError(key);
+  assert.match(h.$('#sourceErrorText').textContent,/選び直し.*Chrome.*Edge/);
+  h.state.language='en';h.context.applyLanguage();
+  assert.match(h.$('#sourceErrorText').textContent,/Select the file again.*Chrome.*Edge/);
+  assert.equal(h.context.inspectErrorMessage(new Error('Invalid data')),'inspectFailed');
+  assert.equal(h.context.inspectErrorMessage(new Error('DecompressionStream unavailable')),'runtimeFailed');
 });
 
 test('source errors and cancelled/failed attempt messages switch language',()=>{
